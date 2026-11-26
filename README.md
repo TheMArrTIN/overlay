@@ -105,3 +105,10 @@ README.md  SECURITY.md  CONTRIBUTING.md  .gitignore
 ## Вклад в проект
 
 См. [CONTRIBUTING.md](CONTRIBUTING.md). О найденных уязвимостях сообщайте по [SECURITY.md](SECURITY.md).
+<<<<<<< HEAD
+=======
+
+
+
+TESTTESTTESTTESTTESTTESTTEST
+>>>>>>> a2510f2 (Update)
