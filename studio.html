@@ -26,6 +26,28 @@ body.ov #vp,body.ov .box,body.ov #hint,body.ov #toast,body.ov dialog,body.ov .mo
 #bgs{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:.9;background:#000;color-scheme:normal}
 #ovz{display:none;position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0}
 body.ov #ovz{display:block}
+/* ---- показ курсора на стриме ---- */
+.curmk{position:absolute;left:0;top:0;z-index:9999;pointer-events:none;opacity:0;transition:opacity .16s var(--ease);will-change:transform}
+.curmk.on{opacity:1}
+.curmk svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.curmk .cn{position:absolute;left:24px;top:22px;white-space:nowrap;padding:3px 9px;border-radius:8px;background:rgba(12,12,14,.82);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 20px/26px Inter,sans-serif}
+body.ed #vp.draw{cursor:crosshair}body.ed #vp.draw .it{cursor:crosshair}
+#bar #aDraw.on{background:rgba(223,57,57,.2)!important;color:#fff!important}
+/* ---- док кисти ---- */
+#dbar{position:fixed;left:50%;bottom:calc(124px + var(--sa));transform:translateX(-50%) translateY(8px);z-index:60;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--panel);box-shadow:0 10px 32px rgba(0,0,0,.45);font-size:12px;color:var(--mute)}
+#dbar.on{display:flex;transform:translateX(-50%)}
+#dbar .sw{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);transform:none}
+#dbar .sw:hover{background:var(--c);border-color:rgba(255,255,255,.35)}
+#dbar .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+#dbar .sz{display:flex;align-items:center;gap:6px}
+#dbar input[type=range]{width:90px;accent-color:var(--accL)}
+#dbar .dot{border-radius:50%;background:currentColor;flex:none}
+#dbar .ok{padding:6px 12px;background:var(--text);color:var(--accT);font-weight:700}
+#curOn{position:fixed;left:70px;top:calc(70px + var(--st));right:auto;z-index:60;display:none;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(20,20,24,.92);border:1px solid var(--line2);color:var(--text);font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#curOn.on{display:inline-flex}
+#curOn i{width:8px;height:8px;border-radius:50%;background:var(--accL);box-shadow:0 0 0 4px rgba(223,57,57,.16);animation:curpulse 1.6s ease-in-out infinite}
+@keyframes curpulse{50%{opacity:.35}}
+@media(max-width:700px){#dbar{bottom:calc(112px + var(--sa));gap:6px;padding:7px 9px}#dbar .sz input{width:64px}#curOn{left:8px;top:calc(54px + var(--st))}}
 
 /* ---- items ---- */
 .it{position:absolute;left:0;top:0;transform-origin:0 0;cursor:move;user-select:none;-webkit-user-select:none;transition:opacity var(--d,450ms) ease,filter var(--d,450ms) ease,visibility var(--d,450ms)}
@@ -311,11 +333,17 @@ button{border-color:transparent;background:var(--hi)}
 <div id="top" class="box"><button id="link" type="button" class="pri" data-ic="link" title="Скопировать ссылку для OBS"><span class="lbl">Ссылка для OBS</span></button><span id="st" role="status" aria-live="polite"><i></i><span>локально</span></span></div>
 <div id="zw"><button id="helpB" class="box" type="button" data-ic="help" title="Горячие клавиши (?)" aria-label="Горячие клавиши"></button><div id="zm" class="box"><button id="zOut" type="button" title="Уменьшить" aria-label="Уменьшить">−</button><span id="zPct">40%</span><button id="zIn" type="button" title="Увеличить" aria-label="Увеличить">+</button></div></div>
 <div id="bar" class="box" role="toolbar" aria-label="Инструменты">
-  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
+  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (ПКМ → Рисовать)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
 </div>
+<div id="dbar" role="toolbar" aria-label="Кисть">
+  <span>Кисть</span><span id="dSw" style="display:flex;gap:6px"></span>
+  <span class="sz"><input id="dW" type="range" min="2" max="24" step="1" value="6" aria-label="Толщина линии"><i class="dot" id="dDot" style="width:10px;height:10px"></i></span>
+  <button id="dDone" class="ok" type="button">Готово</button>
+</div>
+<div id="curOn" role="button" tabindex="0" title="Выключить показ курсора"><i></i><span>Курсор в эфире</span></div>
 <div id="ctx" role="menu" hidden><div class="ch" id="ctxH">ЭЛЕМЕНТ</div>
 <div class="has"><button type="button" data-sub data-ic="plus"><span>Добавить</span><i class="more">›</i></button><div class="sub" role="menu">
-<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button></div></div>
+<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-drw data-ic="brush"><span>Рисовать</span></button></div></div>
 <hr><button type="button" data-a="#fLock" data-need data-ic="lock"><span>Заблокировать / разблокировать</span></button><button type="button" data-a="#fEye" data-need data-ic="eye"><span>Показывать в оверлее / скрыть</span></button><button type="button" data-a="#fDup" data-need data-ic="copy"><span>Копия</span></button>
 <hr><button type="button" data-a="#undoB" data-ic="undo"><span>Отменить</span></button><button type="button" class="del" data-a="#fDel" data-need data-ic="trash"><span>Удалить</span></button></div>
 <div id="panel" class="box" role="region" aria-label="Свойства элемента">
@@ -378,7 +406,7 @@ document.body.classList.add(ov?'ov':'ed');if(ov)document.documentElement.classLi
 /*PURE:start*/
 // Чистые функции без DOM: их же проверяют node-тесты (tests/studio.test.js)
 const uid=()=>Math.random().toString(36).slice(2,9);
-const TYPES=['text','img','widget','web','twitch'],ANIMS=['','pulse','float','shake','spin'],FXS=['fade','slide','pop','zoom','blur'],FONTS_OK=['Manrope','Bangers','Pacifico','Press Start 2P','Impact','Georgia','Consolas','Monocraft'];
+const TYPES=['text','img','widget','web','twitch','draw'],ANIMS=['','pulse','float','shake','spin'],FXS=['fade','slide','pop','zoom','blur'],FONTS_OK=['Manrope','Bangers','Pacifico','Press Start 2P','Impact','Georgia','Consolas','Monocraft'];
 const num=(v,d,a,b)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const col=(v,d)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
@@ -392,6 +420,9 @@ function clean(a){
   return a.slice(0,200).map(o=>{
     if(!o||typeof o!=='object'||!TYPES.includes(o.type))return null;
     let id=str(o.id,24).replace(/[^\w-]/g,'')||uid();while(seen.has(id))id=uid();seen.add(id);
+    const pt=[];
+    if(o.type==='draw'&&Array.isArray(o.pt)){const n=Math.min(o.pt.length,3200);for(let i=0;i<n;i++){const v=parseFloat(o.pt[i]);if(isFinite(v))pt.push(Math.round(Math.min(20000,Math.max(-20000,v))*10)/10)}}
+    const au=String(o.author||'').trim().replace(/[\u0000-\u001f]/g,'').slice(0,25);
     return {id,type:o.type,
       x:num(o.x,0,-20000,20000),y:num(o.y,0,-20000,20000),s:num(o.s,1,.05,20),rot:num(o.rot,0,-360,360),op:num(o.op,1,0,1),
       visible:o.visible!==false,locked:!!o.locked,anim:ANIMS.includes(o.anim)?o.anim:'',fx:FXS.includes(o.fx)?o.fx:'fade',dur:num(o.dur,450,50,3000),
@@ -400,8 +431,9 @@ function clean(a){
       w:num(o.w,800,60,4000),h:num(o.h,450,40,4000),mute:o.mute==='false'?'false':'true',
       channel:typeof o.channel==='string'&&/^[a-z0-9_]{1,25}$/i.test(o.channel)?o.channel.toLowerCase():'',t0:num(o.t0,Date.now(),0,4e12),
       src:typeof o.src==='string'&&/^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/.test(o.src)?o.src.slice(0,400000):'',
-      url:typeof o.url==='string'&&/^https:\/\//i.test(o.url)?o.url.slice(0,2000):''};
-  }).filter(it=>it&&!(it.type==='img'&&!it.src)&&!(it.type==='web'&&!it.url)&&!(it.type==='twitch'&&!it.channel));
+      url:typeof o.url==='string'&&/^https:\/\//i.test(o.url)?o.url.slice(0,2000):'',
+      pt,lw:num(o.lw,6,1,40),author:au};
+  }).filter(it=>it&&!(it.type==='img'&&!it.src)&&!(it.type==='web'&&!it.url)&&!(it.type==='twitch'&&!it.channel)&&!(it.type==='draw'&&it.pt.length<2));
 }
 // Realtime-сообщение ограничено по размеру: большую сцену (с вставленными картинками) шлём как 'refresh'
 const RT_LIMIT=150000;
@@ -448,7 +480,7 @@ function mkHist(max){
 
 let items=[],sel=null,view={x:80,y:110,k:.4},bc=null,ch=null,chReady=false,sess=null,myKey='';
 try{bc=new BroadcastChannel('hs-scene')}catch(e){}
-const base={w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false};
+const base={w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,author:'',pt:[]};
 const mkItem=o=>Object.assign({id:uid()},base,o);
 const demo=()=>[mkItem({type:'text',text:'Привет, стрим!',x:640,y:420,s:1.6,color:'#ffffff',anim:'float',glow:24}),mkItem({type:'widget',x:70,y:60,t0:Date.now()})];
 const DEMO=Q.has('demo');
@@ -483,11 +515,41 @@ const IC={
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
  refresh:'<path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/>',
  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>',
- menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>'
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+ brush:'<path d="M9.06 11.9 17.13 3.83a2.85 2.85 0 1 1 4.03 4.03l-8.07 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
+ cursor:'m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z'
 };
 // только статичные строки из IC — никаких пользовательских данных
 const ico=(n,s)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-const TYPE_IC={text:'type',img:'image',web:'globe',twitch:'video',widget:'timer'};
+const TYPE_IC={text:'type',img:'image',web:'globe',twitch:'video',widget:'timer',draw:'brush'};
+
+// ---- SVG-помощники: рисунки на сцене и маркер курсора ----
+const SVGNS='http://www.w3.org/2000/svg';
+const svgEl=(t,a)=>{const e=document.createElementNS(SVGNS,t);if(a)for(const k in a)e.setAttribute(k,a[k]);return e};
+// маркер «показ курсора»: стрелка и ник того, кто ведёт мышью
+function mkCursor(parent){
+  const d=document.createElement('div');d.className='curmk';
+  d.setAttribute('aria-hidden','true');
+  const sv=svgEl('svg',{viewBox:'0 0 24 24',width:28,height:28});
+  sv.append(svgEl('path',{d:IC.cursor,fill:'#fff',stroke:'#111','stroke-width':1.5,'stroke-linejoin':'round'}));
+  const lab=document.createElement('span');lab.className='cn';
+  d.append(sv,lab);parent.append(d);return d;
+}
+let curEd=null,curOv=null,curTid=0,curOn=false,curClock=0;
+function curHide(){if(curEd)curEd.classList.remove('on');if(curOv)curOv.classList.remove('on')}
+function curShow(p){
+  if(!p)return;
+  const x=parseFloat(p.x),y=parseFloat(p.y);if(!isFinite(x)||!isFinite(y))return;
+  const nx=Math.min(20000,Math.max(-20000,x)),ny=Math.min(20000,Math.max(-20000,y));
+  const name=str(p.n,25)||'';
+  [curEd,curOv].forEach(el=>{
+    if(!el)return;
+    el.style.transform='translate('+nx+'px,'+ny+'px)';
+    const l=el.querySelector('.cn');if(l&&l.textContent!==name)l.textContent=name;
+    el.classList.add('on');
+  });
+  clearTimeout(curTid);curTid=setTimeout(curHide,1600);
+}
 
 // ---- уведомления: очередь без дублей ----
 const TQ=[];let tBusy=false,tLast='';const tOnce=new Set();
@@ -524,6 +586,7 @@ function onMsg(e,p){
     it.x=num(p.x,it.x,-20000,20000);it.y=num(p.y,it.y,-20000,20000);it.s=num(p.s,it.s,.05,20);
     if(it.type==='web'||it.type==='twitch'){it.w=num(p.w,it.w,60,4000);it.h=num(p.h,it.h,40,4000)}
     const el=$('#ovz').querySelector('[data-id="'+it.id+'"]');if(el)fill(el,it)}}
+  else if(e==='cur'){lastLive=Date.now();curShow(p)}
 }
 if(bc)bc.onmessage=m=>{try{onMsg(m.data.e,m.data.p)}catch(_){}};
 let SB=null;
@@ -573,7 +636,7 @@ function ovSubscribe(){
   let c;
   try{
     c=sb.channel('ov:'+OKEY,{config:{private:true}});ovCh=c;
-    ['scene','pos','geo','refresh'].forEach(ev=>c.on('broadcast',{event:ev},m=>onMsg(ev,m.payload)));
+    ['scene','pos','geo','refresh','cur'].forEach(ev=>c.on('broadcast',{event:ev},m=>onMsg(ev,m.payload)));
     c.subscribe(st=>{
       if(c!==ovCh)return;
       if(st==='SUBSCRIBED'){ovTry=0;fetchOverlay()}
@@ -599,6 +662,22 @@ function fill(el,it){
   }else if(it.type==='img'){
     if(n._src!==it.src){n._src=it.src;n.textContent='';const i=new Image();i.alt='';i.src=it.src;n.appendChild(i)}
     n.firstChild.style.borderRadius=it.radius+'px';
+  }else if(it.type==='draw'){
+    const p=it.pt||[];
+    let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
+    for(let i=0;i<p.length;i+=2){const px=p[i],py=p[i+1];if(px<mnx)mnx=px;if(px>mxx)mxx=px;if(py<mny)mny=py;if(py>mxy)mxy=py}
+    if(!isFinite(mnx)){mnx=mny=0;mxx=mxy=1}
+    const lw=it.lw||6,pad=lw/2+3,w=Math.max(1,mxx-mnx)+pad*2,h=Math.max(1,mxy-mny)+pad*2,cap=it.author?26:0;
+    const sig=it.color+'|'+lw+'|'+it.author+'|'+p.length+'|'+mnx+','+mny+','+mxx+','+mxy;
+    if(n._dsig!==sig){
+      n._dsig=sig;n.textContent='';
+      const sv=svgEl('svg',{width:w,height:h+cap,viewBox:'0 0 '+w+' '+(h+cap)});
+      sv.style.display='block';sv.style.overflow='visible';let d='';
+      for(let i=0;i<p.length;i+=2){const px=p[i]-mnx+pad,py=p[i+1]-mny+pad;d+=(i?'L':'M')+Math.round(px*10)/10+' '+Math.round(py*10)/10}
+      sv.append(svgEl('path',{d,fill:'none',stroke:it.color,'stroke-width':lw,'stroke-linecap':'round','stroke-linejoin':'round'}));
+      if(it.author){const tx=svgEl('text',{x:w/2,y:h+17,fill:it.color,'font-size':18,'font-family':'Inter,sans-serif','font-weight':600,'text-anchor':'middle'});tx.textContent=it.author;sv.append(tx)}
+      n.append(sv);
+    }
   }else if(it.type==='web'||it.type==='twitch'){
     const src=it.type==='web'?it.url:'https://player.twitch.tv/?channel='+encodeURIComponent(it.channel)+'&parent='+encodeURIComponent(location.hostname)+'&muted='+(it.mute==='false'?'false':'true')+'&autoplay=true';
     Object.assign(n.style,{width:it.w+'px',height:it.h+'px',borderRadius:it.radius+'px',overflow:'hidden'});
@@ -708,6 +787,7 @@ const modal=(()=>{
 
 if(ov){
   const z=$('#ovz');const fit=()=>{z.style.transform='scale('+Math.min(innerWidth/1920,innerHeight/1080)+')'};
+  curOv=mkCursor(z);
   fit();addEventListener('resize',fit);sync(z);requestAnimationFrame(loop);if(keyed)connectOverlay();
 }else{
   const vp=$('#vp'),world=$('#world');
@@ -733,8 +813,9 @@ if(ov){
     {k:'x',l:'X',t:'n',g:'p',min:-20000,max:20000},{k:'y',l:'Y',t:'n',g:'p',min:-20000,max:20000},
     {k:'s',l:'Размер',t:'r',min:.2,max:6,st:.05,g:'p',sp:1},{k:'rot',l:'Поворот',t:'r',min:-180,max:180,g:'p',sp:1},{k:'op',l:'Прозрачность',t:'r',min:0,max:1,st:.05,g:'p',sp:1},
     {k:'font',l:'Шрифт',t:'s',o:FONTS,only:'text',g:'d'},{k:'weight',l:'Толщина',t:'s',o:[[500,'Обычный'],[700,'Жирный'],[800,'Очень жирный']],only:'text',g:'d'},
-    {k:'color',l:'Цвет',t:'c',only:'text',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text',g:'d'},
+    {k:'color',l:'Цвет',t:'c',only:'text draw',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text',g:'d'},
     {k:'stroke',l:'Обводка',t:'r',min:0,max:12,st:.5,only:'text',g:'d',sp:1},{k:'glow',l:'Свечение',t:'r',min:0,max:60,only:'text',g:'d',sp:1},
+    {k:'lw',l:'Толщина линии',t:'r',min:1,max:40,only:'draw',g:'d',sp:1},
     {k:'radius',l:'Скругление',t:'r',min:0,max:300,only:'img web twitch',g:'d',sp:1},
     {k:'anim',l:'Движение',t:'s',o:[['','Нет'],['pulse','Пульс'],['float','Парение'],['shake','Тряска'],['spin','Вращение']],g:'a'},
     {k:'fx',l:'Появление и скрытие',t:'s',o:[['fade','Плавно'],['slide','Снизу'],['pop','Всплытие'],['zoom','Приближение'],['blur','Размытие']],g:'a'},
@@ -742,7 +823,7 @@ if(ov){
   ];
   const GN={c:'Содержимое',p:'Положение',d:'Оформление',a:'Анимация'},GRP={},P=$('#fields');
   const fmtN=v=>String(Math.round((parseFloat(v)||0)*100)/100);
-  const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер'};
+  const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер',draw:'Рисунок'};
   Object.keys(GN).forEach(k=>{const sec=mkEl('section','pg'),h=mkEl('h4',0,GN[k]),gr=mkEl('div','pgrid');sec.append(h,gr);P.append(sec);GRP[k]={sec,grid:gr}});
   F.forEach(f=>{
     const l=mkEl('label'),lt=mkEl('span','lt',f.l);l.dataset.only=f.only||'';if(f.sp)l.dataset.span='2';l.append(lt);let i;
@@ -877,6 +958,89 @@ if(ov){
     if(!it){toast('Не удалось добавить: проверьте ссылку (только https://) или ник');return}
     if(items.length>=200){toast('На сцене уже 200 элементов — это максимум');return}
     snap();items.push(it);sel=it.id;commit()};
+  // ---- рисование от руки: ПКМ → «Рисовать», ЛКМ ведёт линию ----
+  const nick=()=>myLogin||'гость';
+  const PAL=['#ff4d4d','#ffffff','#111111','#ffd23f','#3ddc97','#4cc9f0','#ff5cc8'];
+  let drawMode=false,drawColor=PAL[0],drawW=6,stroke=null,liveEl=null;
+  const dSw=$('#dSw');
+  PAL.forEach(c=>{const b=mkEl('button','sw');b.type='button';b.style.setProperty('--c',c);b.title='Цвет кисти '+c;b.setAttribute('aria-label','Цвет кисти '+c);b.onclick=()=>{drawColor=c;syncSw()};dSw.append(b)});
+  function syncSw(){
+    [...dSw.children].forEach((b,i)=>b.classList.toggle('on',PAL[i]===drawColor));
+    const d=$('#dDot');if(d){d.style.color=drawColor;d.style.width=d.style.height=(drawW+4)+'px'}
+  }
+  syncSw();
+  const dWEl=$('#dW');dWEl.addEventListener('input',()=>{drawW=Math.min(24,Math.max(2,parseInt(dWEl.value,10)||6));syncSw()});
+  $('#dDone').onclick=()=>setDraw(false);
+  $('#curOn').onclick=()=>setCursor(false);
+  $('#curOn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setCursor(false)}};
+  function setDraw(on){
+    drawMode=!!on;
+    if(!drawMode)finishStroke(true);
+    const b=$('#aDraw');if(b){b.classList.toggle('on',drawMode);b.setAttribute('aria-pressed',drawMode?'true':'false')}
+    vp.classList.toggle('draw',drawMode);$('#dbar').classList.toggle('on',drawMode);
+    if(drawMode)toast('Рисуем: зажмите ЛКМ на полотне. ПКМ или Esc — выйти');
+  }
+  function strokePreview(){
+    const st=stroke;if(!st)return;const p=st.pts;
+    let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
+    for(let i=0;i<p.length;i+=2){const x=p[i],y=p[i+1];if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y}
+    const pad=drawW/2+3,w=Math.max(1,mxx-mnx)+pad*2,h=Math.max(1,mxy-mny)+pad*2;
+    if(!liveEl){
+      liveEl=svgEl('svg',{});liveEl.style.position='absolute';liveEl.style.pointerEvents='none';liveEl.style.overflow='visible';liveEl.style.zIndex='9998';
+      liveEl.append(svgEl('path',{fill:'none',stroke:drawColor,'stroke-width':drawW,'stroke-linecap':'round','stroke-linejoin':'round'}));
+      world.append(liveEl);
+    }
+    liveEl.style.left=(mnx-pad)+'px';liveEl.style.top=(mny-pad)+'px';
+    liveEl.setAttribute('width',w);liveEl.setAttribute('height',h);
+    let d='';for(let i=0;i<p.length;i+=2)d+=(i?'L':'M')+Math.round((p[i]-mnx+pad)*10)/10+' '+Math.round((p[i+1]-mny+pad)*10)/10;
+    liveEl.firstChild.setAttribute('d',d);
+  }
+  function startStroke(e){
+    stroke={pid:e.pointerId,pts:[(e.clientX-view.x)/view.k,(e.clientY-view.y)/view.k]};
+    strokePreview();
+  }
+  function extendStroke(e){
+    if(!stroke)return;
+    const p=stroke.pts,x=(e.clientX-view.x)/view.k,y=(e.clientY-view.y)/view.k,n=p.length,dx=x-p[n-2],dy=y-p[n-1];
+    if(dx*dx+dy*dy<4||n>=2400)return;
+    p.push(x,y);strokePreview();
+  }
+  function finishStroke(cancel){
+    if(!stroke)return;const st=stroke;stroke=null;
+    if(liveEl){liveEl.remove();liveEl=null}
+    if(cancel||st.pts.length<4)return;
+    const p=st.pts;let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
+    for(let i=0;i<p.length;i+=2){const x=p[i],y=p[i+1];if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y}
+    const pad=drawW/2+3,ox=mnx-pad,oy=mny-pad,pt=[];
+    for(let i=0;i<p.length;i+=2)pt.push(Math.round((p[i]-ox)*10)/10,Math.round((p[i+1]-oy)*10)/10);
+    if(items.length>=200){toast('На сцене уже 200 элементов — это максимум');return}
+    const it=clean([mkItem({type:'draw',x:Math.round(ox),y:Math.round(oy),pt,color:drawColor,lw:drawW,author:nick()})])[0];
+    if(!it)return;
+    snap();items.push(it);sel=it.id;commit();
+  }
+  // ---- показ курсора на стриме: двойной клик ЛКМ ----
+  let curLast=0;
+  function setCursor(on){
+    curOn=!!on;
+    if(!curOn)curHide();
+    const b=$('#curOn');if(b)b.classList.toggle('on',curOn);
+    toast(curOn?'Показ курсора включён: двигайте мышью по полотну':'Показ курсора выключен');
+  }
+  function sendCur(e){
+    const p={x:Math.round((e.clientX-view.x)/view.k),y:Math.round((e.clientY-view.y)/view.k),n:nick()};
+    curShow(p);
+    const now=performance.now();
+    if(now-curLast<60)return;
+    curLast=now;send('cur',p);
+  }
+  curEd=mkCursor(world);
+  $('#aDraw').onclick=()=>setDraw(!drawMode);
+  vp.addEventListener('dblclick',e=>{
+    if(drawMode||e.target.closest('.it'))return;
+    e.preventDefault();setCursor(!curOn);
+  });
+  vp.addEventListener('pointermove',e=>{if(curOn&&!drawMode)sendCur(e)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawMode)setDraw(false)});
   function doResize(dr,dx,dy){
     const it=dr.it,d=dr.d,th=(it.rot||0)*Math.PI/180,c=Math.cos(th),sn=Math.sin(th),os=dr.os;
     const wx=dx/view.k,wy=dy/view.k,lx=wx*c+wy*sn,ly=-wx*sn+wy*c;
@@ -909,6 +1073,11 @@ if(ov){
     else if(d.m==='item'){d.it.x=Math.round(d.it.x);d.it.y=Math.round(d.it.y);if(d.moved)hist.pushRaw(d.pre);commit()}
   }
   vp.addEventListener('pointerdown',e=>{
+    if(drawMode){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      e.preventDefault();try{vp.setPointerCapture(e.pointerId)}catch(_){}
+      startStroke(e);return;
+    }
     if(e.pointerType==='mouse'&&e.button!==0&&e.button!==1)return;
     try{vp.setPointerCapture(e.pointerId)}catch(_){}
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -924,6 +1093,7 @@ if(ov){
     else{if(sel)select(null);drag={m:'pan',sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y};vp.classList.add('pan')}
   });
   vp.addEventListener('pointermove',e=>{
+    if(stroke){extendStroke(e);return}
     const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
     if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d),r=k/pinch.k,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
       view.k=k;view.x=cx-(pinch.mx-pinch.vx)*r;view.y=cy-(pinch.my-pinch.vy)*r;apply();return}
@@ -933,7 +1103,7 @@ if(ov){
       if(!drag.q){const dd=drag;dd.q=1;setTimeout(()=>{dd.q=0;lastLive=Date.now();send('pos',{id:dd.it.id,x:dd.it.x,y:dd.it.y})},50)}}
     else{view.x=drag.ox+dx;view.y=drag.oy+dy;apply()}
   });
-  const pend=e=>{ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}finishDrag()};
+  const pend=e=>{if(stroke){finishStroke();return}ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}finishDrag()};
   vp.addEventListener('pointerup',pend);vp.addEventListener('pointercancel',pend);
   vp.addEventListener('wheel',e=>{e.preventDefault();let dy=e.deltaY;if(e.deltaMode===1)dy*=33;else if(e.deltaMode===2)dy*=400;
     dy=Math.max(-240,Math.min(240,dy));const k=clampK(view.k*Math.exp(-dy*(e.ctrlKey?.01:.0015)));
@@ -1055,6 +1225,7 @@ if(ov){
   };
   vp.addEventListener('contextmenu',e=>{
     e.preventDefault();
+    if(drawMode){setDraw(false);return}
     const el=e.target.closest('.it');
     if(el){const it=items.find(i=>i.id===el.dataset.id);if(it&&sel!==it.id)select(it.id)}else if(sel)select(null);
     openCtx(e.clientX,e.clientY,!!el,{x:Math.round((e.clientX-view.x)/view.k),y:Math.round((e.clientY-view.y)/view.k)});
@@ -1064,6 +1235,7 @@ if(ov){
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.hasAttribute('data-sub')){b.parentElement.classList.toggle('open');return}
     hideCtx();
+    if(b.hasAttribute('data-drw')){setDraw(true);return}
     if(b.dataset.t){ctxAt={x:ctxPos.x,y:ctxPos.y,t:Date.now()};$(b.dataset.t).click()}
     else if(b.dataset.a)$(b.dataset.a).click();
   });
