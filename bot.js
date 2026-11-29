@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const P=()=>window.PANEL;
-const B={state:'idle',enabled:false,cmds:[],edit:null,busy:false};
+const B={state:'idle',channel:'',enabled:false,cmds:[],edit:null,busy:false};
 const PERM={all:'Все',sub:'Подписчики',vip:'VIP',mod:'Модераторы',broadcaster:'Только стример'};
 const NAME=/^[a-z0-9_а-яё]{1,25}$/,MAXC=50;
 const refresh=()=>{if(location.hash==='#bot')P().route(true)};
@@ -11,11 +11,14 @@ const btn=(cls,txt,act,id)=>{const b=P().mk('button',cls,txt);b.type='button';b.
 const errMsg=async e=>{try{if(e&&e.context&&e.context.json){const j=await e.context.json();if(j&&j.error)return j.error}}catch(x){}return null};
 
 async function load(){
-  const {sb,S,tmo}=P();B.state='loading';
+  const {sb,tmo}=P();B.state='loading';
   try{
+    const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami'}}),15000);
+    if(w.error||!w.data||!w.data.channel)throw w.error||new Error('whoami');
+    B.channel=w.data.channel;
     const [a,b]=await tmo(Promise.all([
-      sb.from('bot_settings').select('enabled').eq('channel',S.own).maybeSingle(),
-      sb.from('bot_commands').select('*').eq('channel',S.own).order('name')]),12000);
+      sb.from('bot_settings').select('enabled').eq('channel',B.channel).maybeSingle(),
+      sb.from('bot_commands').select('*').eq('channel',B.channel).order('name')]),12000);
     if(a.error)throw a.error;if(b.error)throw b.error;
     B.enabled=!!(a.data&&a.data.enabled);B.cmds=b.data||[];B.state='ok';
   }catch(e){B.state='err'}
@@ -24,9 +27,9 @@ async function load(){
 
 async function toggle(t){
   if(B.busy)return;B.busy=true;t.disabled=true;
-  const {sb,S,toast}=P(),want=!B.enabled;
+  const {sb,toast}=P(),want=!B.enabled;
   try{
-    const r=await P().tmo(sb.functions.invoke('twitch-bot',{body:{action:want?'enable':'disable',channel:S.own}}),20000);
+    const r=await P().tmo(sb.functions.invoke('twitch-bot',{body:{action:want?'enable':'disable',channel:B.channel}}),20000);
     if(r.data&&r.data.code==='need_perm'){
       B.busy=false;refresh();
       const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Нажмите «Выдать права» и подтвердите доступ в Twitch (войдите под аккаунтом своего канала). Вернувшись в панель, включите бота ещё раз. Либо просто добавьте бота в модераторы: /mod ник_бота',confirm:'Выдать права',cancel:'Позже'});
@@ -41,7 +44,7 @@ async function toggle(t){
 
 async function save(){
   if(B.busy)return;
-  const {sb,S,toast}=P(),g=id=>document.getElementById(id),e=B.edit;
+  const {sb,toast}=P(),g=id=>document.getElementById(id),e=B.edit;
   if(!g('botR'))return;
   const name=e?e.name:g('botN').value.trim().toLowerCase().replace(/^!/,'');
   const response=g('botR').value.trim(),perm=g('botP').value,cd=Math.round(Number(g('botC').value));
@@ -54,7 +57,7 @@ async function save(){
   try{
     const row={response,permission:perm,cooldown:cd};
     const r=e?await sb.from('bot_commands').update(row).eq('id',e.id).select().single()
-             :await sb.from('bot_commands').insert({...row,channel:S.own,name}).select().single();
+             :await sb.from('bot_commands').insert({...row,channel:B.channel,name}).select().single();
     if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return}
     if(e)B.cmds=B.cmds.map(c=>c.id===e.id?r.data:c);
     else{B.cmds.push(r.data);B.cmds.sort((a,b)=>a.name.localeCompare(b.name))}
@@ -85,9 +88,8 @@ async function cmdToggle(id){
 }
 
 function page(f){
-  const {S,mk}=P();
+  const {mk}=P();
   f.append(mk('h1',0,'Чат-бот'));
-  if(!S.own){f.append(mk('p','sub','Бот работает на вашем Twitch-канале. Войдите через Twitch.'));return}
   if(B.state==='idle')load();
   if(B.state==='idle'||B.state==='loading'){f.append(mk('p','sub','Загрузка…'));return}
   if(B.state==='err'){
@@ -95,7 +97,7 @@ function page(f){
     f.append(mk('p','sub','Не удалось загрузить настройки бота. Проверьте, что выполнен supabase/bot.sql.'),r);return}
 
   const hd=mk('section','card c2');hd.style.minHeight='0';
-  hd.append(mk('h2',0,S.own),mk('p',0,B.enabled?'Бот включён и отвечает на команды в чате.':'Бот выключен.'));
+  hd.append(mk('h2',0,B.channel),mk('p',0,B.enabled?'Бот включён и отвечает на команды в чате.':'Бот выключен.'));
   const r=mk('div','rw');r.append(btn(B.enabled?'bs':'bp',B.enabled?'Выключить бота':'Включить бота','toggle'));hd.append(r);
   if(!B.enabled)hd.append(mk('p','sub','При включении проверим права бота на канале. Если их нет, предложим выдать доступ в один клик.'));
   f.append(hd);
