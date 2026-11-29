@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>if(self!==top){document.documentElement.innerHTML=""}</script>
+<script defer src="bot.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
 /* Motion tokens: one scale for the whole dashboard. Only transform/opacity are animated
@@ -128,7 +129,7 @@ body.sbc .pop{right:auto;min-width:230px}
  <div class="sbh"><button class="ib" id="sbc" type="button" aria-label="Свернуть меню" title="Свернуть меню"><i data-ic="menu"></i></button></div>
  <div class="sel"><button id="selB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="selM"><span id="selA"></span><span class="tx"><b id="selN">Загрузка…</b><small id="selS">Секунду</small></span><i id="selI"></i></button><div class="pop" id="selM"></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g1"><span>Дашборд</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g1"><div class="gi">
-  <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Студия</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a></div></div></div>
+  <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Студия</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a><a href="#bot" data-r="bot"><i data-ic="smile"></i><span class="lb">Чат-бот</span></a></div></div></div>
  <div class="grp" id="gS"><button type="button" data-g aria-expanded="true" aria-controls="g3"><span>Сцена</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g3"><div class="gi">
   <a href="#studio" data-sc="ws"><i data-ic="monitor"></i><span class="lb">Стримеры</span></a><a href="#studio" data-sc="layers"><i data-ic="layers"></i><span class="lb">Сцены и слои</span></a><a href="#studio" data-sc="link"><i data-ic="link"></i><span class="lb">Ссылка для OBS</span></a><a href="#studio" data-sc="fit"><i data-ic="fit"></i><span class="lb">Вид</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Добавить в оверлей</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
@@ -431,7 +432,7 @@ function setNv(o){
   if(o&&!was)$('#sbx').focus({preventScroll:true});
   else if(!o&&was&&mob)$('#burger').focus({preventScroll:true});
 }
-const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay'};
+const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay',bot:'Чат-бот · Stream Overlay'};
 const SBK='hs-sbc';let stAuto=false;
 function setSbc(c,keep){document.body.classList.toggle('sbc',c);const b=$('#sbc');if(b){b.title=c?'Развернуть меню':'Свернуть меню';b.setAttribute('aria-label',b.title)}if(!keep)try{localStorage.setItem(SBK,c?'1':'0')}catch(e){}}
 let stKey='';
@@ -454,10 +455,10 @@ function route(still){
     return;
   }
   ns.classList.remove('on');ns.removeAttribute('aria-current');
-  const r=(location.hash||'#home').slice(1),k=r==='links'?'links':'home',p=$('#pg'),f=document.createDocumentFragment();
+  const r=(location.hash||'#home').slice(1),k=r==='links'||r==='bot'?r:'home',p=$('#pg'),f=document.createDocumentFragment();
   $$('[data-r]').forEach(a=>{const on=a.dataset.r===k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title=TITLES[k];
-  p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');(k==='links'?pageLinks:pageHome)(f);p.replaceChildren(f);
+  p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');(k==='links'?pageLinks:k==='bot'&&window.PanelBot?PanelBot.page:pageHome)(f);p.replaceChildren(f);
   if(document.body.classList.contains('nv'))setNv(false);
   if(!still&&!RM.matches&&p.animate)p.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:T.base+10,easing:EASE});
 }
@@ -576,6 +577,7 @@ function main(){
   });
   if(window.__TAURI_INTERNALS__)$('#dl').style.display='none';
   $('#out').addEventListener('click',e=>logout(e.currentTarget));
+  window.PANEL={S,mk,toast,tmo,modal,route,get sb(){return sb}};
   init();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',main);else main();
