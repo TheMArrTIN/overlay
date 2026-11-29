@@ -32,7 +32,7 @@ async function toggle(t){
     const r=await P().tmo(sb.functions.invoke('twitch-bot',{body:{action:want?'enable':'disable',channel:B.channel}}),20000);
     if(r.data&&r.data.code==='need_perm'){
       B.busy=false;refresh();
-      const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Нажмите «Выдать права» и подтвердите доступ в Twitch (войдите под аккаунтом своего канала). Вернувшись в панель, включите бота ещё раз. Либо просто добавьте бота в модераторы: /mod ник_бота',confirm:'Выдать права',cancel:'Позже'});
+      const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Нажмите «Выдать права» и подтвердите доступ в Twitch (войдите под аккаунтом своего канала). Вернувшись в панель, включите бота ещё раз. Либо просто добавьте бота в модераторы: /mod ник_бота'+(r.data.detail?' Ответ Twitch: '+String(r.data.detail).slice(0,200):''),confirm:'Выдать права',cancel:'Позже'});
       if(go&&r.data.auth_url)window.open(r.data.auth_url,'_blank','noopener');
       return;
     }
