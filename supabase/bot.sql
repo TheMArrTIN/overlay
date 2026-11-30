@@ -1,4 +1,4 @@
--- Чат-бот: настройки и команды. Выполнить в SQL Editor.
+-- Чат-бот: настройки и команды. Можно запускать повторно.
 create table if not exists public.bot_settings(
   owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
   channel text not null check (channel ~ '^[a-z0-9_]{1,25}$'),
@@ -25,10 +25,18 @@ alter table public.bot_settings enable row level security;
 alter table public.bot_commands enable row level security;
 
 -- настройки: клиент только читает, пишет Edge Function (service role)
+drop policy if exists bot_settings_select on public.bot_settings;
 create policy bot_settings_select on public.bot_settings for select to authenticated using (owner = auth.uid());
 
+drop policy if exists bot_commands_select on public.bot_commands;
 create policy bot_commands_select on public.bot_commands for select to authenticated using (owner = auth.uid());
+
+drop policy if exists bot_commands_insert on public.bot_commands;
 create policy bot_commands_insert on public.bot_commands for insert to authenticated
   with check (owner = auth.uid() and (select count(*) from public.bot_commands c where c.owner = auth.uid()) < 50);
+
+drop policy if exists bot_commands_update on public.bot_commands;
 create policy bot_commands_update on public.bot_commands for update to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+drop policy if exists bot_commands_delete on public.bot_commands;
 create policy bot_commands_delete on public.bot_commands for delete to authenticated using (owner = auth.uid());
