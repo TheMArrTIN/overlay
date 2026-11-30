@@ -1,5 +1,5 @@
 // Деплой: supabase functions deploy twitch-bot --no-verify-jwt
-// Секреты: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, BOT_USER_ID, EVENTSUB_SECRET
+// Секреты: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, BOT_USER_ID, EVENTSUB_SECRET, PANEL_URL
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -59,6 +59,9 @@ async function verify(req: Request, body: string) {
 const RANK: Record<string, number> = { all: 0, sub: 1, vip: 2, mod: 3, broadcaster: 4 };
 const BADGE: Record<string, number> = { subscriber: 1, founder: 1, vip: 2, moderator: 3, broadcaster: 4 };
 
+const lastUsed = new Map<string, number>();
+const seen = new Set<string>();
+
 // deno-lint-ignore no-explicit-any
 async function onMessage(ev: any) {
   if (ev.chatter_user_id === BOT_ID) return;
@@ -68,27 +71,34 @@ async function onMessage(ev: any) {
   const channel = String(ev.broadcaster_user_login || "").toLowerCase();
   if (!name || !channel) return;
 
-  const { data: st } = await db.from("bot_settings").select("owner").eq("channel", channel).eq("enabled", true).limit(1).maybeSingle();
+  // всё параллельно: настройки, команда и токен Twitch
+  const [stR, cmdR] = await Promise.all([
+    db.from("bot_settings").select("owner").eq("channel", channel).eq("enabled", true).limit(1).maybeSingle(),
+    db.from("bot_commands").select("*").eq("channel", channel).eq("name", name).eq("enabled", true),
+    appToken().catch(() => ""),
+  ]);
+  const st = stR.data;
   if (!st) return;
-  const { data: cmd } = await db.from("bot_commands").select("*")
-    .eq("owner", st.owner).eq("channel", channel).eq("name", name).eq("enabled", true).maybeSingle();
+  // deno-lint-ignore no-explicit-any
+  const cmd = (cmdR.data || []).find((c: any) => c.owner === st.owner);
   if (!cmd) return;
 
   // deno-lint-ignore no-explicit-any
   const rank = Math.max(0, ...(ev.badges || []).map((b: any) => BADGE[b.set_id] ?? 0));
   if (rank < (RANK[cmd.permission] ?? 0)) return;
 
-  // атомарный кулдаун: обновится только если он уже прошёл
-  const cutoff = new Date(Date.now() - cmd.cooldown * 1000).toISOString();
-  const { data: upd } = await db.from("bot_commands").update({ last_used: new Date().toISOString() })
-    .eq("id", cmd.id).or(`last_used.is.null,last_used.lt.${cutoff}`).select("id");
-  if (!upd || !upd.length) return;
+  const now = Date.now();
+  const prev = lastUsed.get(cmd.id) ?? (cmd.last_used ? Date.parse(cmd.last_used) : 0);
+  if (now - prev < cmd.cooldown * 1000) return;
+  lastUsed.set(cmd.id, now);
 
   const msg = String(cmd.response).replaceAll("{user}", ev.chatter_user_name || ev.chatter_user_login).slice(0, 500);
   await helix("/chat/messages", {
     method: "POST",
     body: JSON.stringify({ broadcaster_id: ev.broadcaster_user_id, sender_id: BOT_ID, message: msg }),
   });
+  // кулдаун в базе обновляем уже после ответа
+  await db.from("bot_commands").update({ last_used: new Date(now).toISOString() }).eq("id", cmd.id);
 }
 
 async function webhook(req: Request) {
@@ -100,15 +110,53 @@ async function webhook(req: Request) {
     return new Response(j.challenge, { status: 200, headers: { "Content-Type": "text/plain" } });
   }
   if (type === "notification") {
-    try { await onMessage(j.event); } catch (e) { console.error("onMessage", e); }
+    const mid = req.headers.get("twitch-eventsub-message-id") || "";
+    if (mid && seen.has(mid)) return new Response("ok", { status: 200 });
+    if (mid) { seen.add(mid); if (seen.size > 500) seen.delete(seen.values().next().value as string); }
+    const task = onMessage(j.event).catch((e) => console.error("onMessage", e));
+    // отвечаем Twitch сразу, команда обрабатывается в фоне
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt && rt.waitUntil) rt.waitUntil(task); else await task;
   } else if (type === "revocation") {
     await db.from("bot_settings").update({ enabled: false, sub_id: null }).eq("sub_id", j.subscription?.id);
   }
   return new Response("ok", { status: 200 });
 }
 
+function authUrl(scope: string) {
+  return "https://id.twitch.tv/oauth2/authorize?client_id=" + encodeURIComponent(CID) +
+    "&redirect_uri=" + encodeURIComponent(CALLBACK) + "&response_type=code&force_verify=true&scope=" + encodeURIComponent(scope);
+}
+
+// Twitch возвращает пользователя сюда после «Authorize». Разрешение уже записано у Twitch, токен не нужен.
+function oauthReturn() {
+  const to = Deno.env.get("PANEL_URL");
+  if (to) return Response.redirect(to.replace(/#.*$/, "") + "#bot", 302);
+  return new Response("Готово. Эту вкладку можно закрыть и вернуться в панель.", {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
 async function dropSub(id: string | null) {
   if (id) await helix("/eventsub/subscriptions?id=" + encodeURIComponent(id), { method: "DELETE" });
+}
+
+// ник канала берём у Twitch по ID аккаунта: в метаданных входа его может не быть
+// deno-lint-ignore no-explicit-any
+async function ownLogin(user: any) {
+  const m = user.user_metadata || {};
+  const id = m.provider_id || m.sub ||
+    // deno-lint-ignore no-explicit-any
+    user.identities?.find((i: any) => i.provider === "twitch")?.id;
+  if (id) {
+    try {
+      const r = await helix("/users?id=" + encodeURIComponent(String(id)));
+      const l = (await r.json())?.data?.[0]?.login;
+      if (l) return String(l).toLowerCase();
+    } catch (_) { /* fallback ниже */ }
+  }
+  return String(m.preferred_username || m.user_name || "").toLowerCase();
 }
 
 async function manage(req: Request) {
@@ -119,8 +167,10 @@ async function manage(req: Request) {
 
   let body: { action?: string; channel?: string };
   try { body = await req.json(); } catch { return json({ ok: false, error: "Неверный запрос" }, 400); }
-  const m = user.user_metadata || {};
-  const own = String(m.preferred_username || m.user_name || "").toLowerCase();
+  const own = await ownLogin(user);
+  if (body.action === "whoami") {
+    return own ? json({ ok: true, channel: own }) : json({ ok: false, error: "Не удалось определить ваш канал Twitch" }, 404);
+  }
   const channel = String(body.channel || "").toLowerCase();
   // v1: бот включается только на собственном канале пользователя
   if (!own || channel !== own) return json({ ok: false, error: "Бота можно включить только на своём канале" }, 403);
@@ -155,8 +205,16 @@ async function manage(req: Request) {
     const lr = await helix("/eventsub/subscriptions?type=channel.chat.message&user_id=" + BOT_ID);
     const lj = await lr.json();
     subId = lj?.data?.find((s: { condition: { broadcaster_user_id: string }; id: string }) => s.condition?.broadcaster_user_id === tid)?.id ?? null;
+  } else if (sr.status === 401 || sr.status === 403) {
+    // у бота нет прав на канале: нужна авторизация стримера (channel:bot) или модерка
+    const detail = await sr.text();
+    console.error("eventsub create", sr.status, detail, "bot_id=" + BOT_ID, "broadcaster=" + tid);
+    return json({
+      ok: false, code: "need_perm", auth_url: authUrl("channel:bot"), detail,
+      error: "Боту нужны права на вашем канале: выдайте их кнопкой или добавьте бота в модераторы (/mod ник_бота).",
+    });
   } else {
-    return json({ ok: false, error: "Twitch не дал подключить бота. Добавьте бота в модераторы канала (/mod ник_бота) и повторите." }, 502);
+    return json({ ok: false, error: "Twitch не дал подключить бота. Повторите позже." }, 502);
   }
   await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: true, twitch_id: tid, sub_id: subId }, { onConflict: "owner,channel" });
   return json({ ok: true });
@@ -164,6 +222,7 @@ async function manage(req: Request) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (req.method === "GET") return oauthReturn();
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
   try {
     if (req.headers.get("twitch-eventsub-message-type")) return await webhook(req);
