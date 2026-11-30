@@ -2,6 +2,23 @@
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
+/* тема панели и структура меню (выполняется до инициализации app.html) */
+try{
+  const lk=document.createElement('link');lk.rel='stylesheet';lk.href='theme.css?v=1';document.head.append(lk);
+  const sb=document.getElementById('sb');
+  if(sb&&!sb.dataset.v2){
+    sb.dataset.v2='1';
+    const t=[...sb.querySelectorAll('.grp>button>span')].find(x=>x.textContent==='Добавить в оверлей');if(t)t.textContent='Виджеты';
+    const st=sb.querySelector('#nStudio .lb');if(st)st.textContent='Оверлеи';
+    const a=sb.querySelector('a[data-r="bot"]'),w=sb.querySelector('#g2');
+    if(a&&w){
+      a.querySelector('.lb').textContent='Команды';
+      const g=document.createElement('div');g.className='grp';
+      g.innerHTML='<button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi"></div></div>';
+      g.querySelector('.gi').append(a);w.closest('.grp').after(g);
+    }
+  }
+}catch(e){}
 const P=()=>window.PANEL;
 const PERM={all:'Все',sub:'Подписчики',vip:'VIP',mod:'Модераторы',broadcaster:'Стример'};
 const NAME=/^[a-z0-9_а-яё]{1,25}$/,MAXC=50;
