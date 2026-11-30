@@ -1,0 +1,35 @@
+/* Тема панели: подключается из bot.js после основных стилей app.html */
+*{scrollbar-width:thin;scrollbar-color:#3a3a3d transparent}
+body{background:#0f0f10}
+#mn{background:radial-gradient(ellipse 62% 42% at 62% -6%,rgba(190,32,32,.3),transparent 72%),repeating-linear-gradient(90deg,rgba(255,255,255,.017) 0 3px,transparent 3px 9px),#0a0a0a}
+#mn.st{background:var(--bg)}
+#pg{max-width:1000px;padding:28px 24px 64px}
+h1{margin:0 0 20px;font:500 22px/30px Manrope,sans-serif;color:#b3b3bb}h1 b{font-weight:600;color:#fff}
+
+/* карточки */
+.card{min-height:192px;border-radius:28px;border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card:hover{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.065)}
+.c2 .ic,.stb .ic{background:rgba(223,57,57,.22)}
+.sc{border-radius:24px}.lr{border-radius:20px}.hp{border-radius:24px}.stb{border-radius:28px}.md{border-radius:28px}
+.bp,.bs{border-radius:14px}
+
+/* меню */
+.sel>button,.usr,.dlb{border-radius:14px;background:rgba(255,255,255,.07)}
+.sel>button:hover,.usr:hover,.dlb:hover{background:rgba(255,255,255,.11)}
+.dlb{padding:12px;color:#e6e6ea;font-weight:500}
+.grp{margin-top:10px}
+.grp>button{padding:8px 10px 6px;font-size:12px;font-weight:700;color:#ececef}
+.grp>button svg{width:14px;height:14px;color:var(--t3)}
+.gi{gap:1px}
+.gi a{padding:9px 10px;border-radius:12px;font-weight:600;color:#cfcfd5}
+.gi a svg{flex:none;opacity:.8}
+.gi a:hover{background:rgba(255,255,255,.05);color:#fff}
+.gi a.on,.gi a[aria-current]{background:transparent;color:var(--act)}
+.gi a.on svg,.gi a[aria-current] svg{opacity:1;fill:currentColor;fill-opacity:.3}
+
+@media(min-width:861px){
+  #app{padding:8px;gap:8px}
+  body:not(.sbc) #app{grid-template-columns:248px 1fr}
+  #sb{border-radius:20px;padding:14px 12px 12px;gap:4px;background:#1a1a1b}
+  #mn{border-radius:20px}
+}
