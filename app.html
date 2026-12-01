@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>if(self!==top){document.documentElement.innerHTML=""}</script>
 <script defer src="bot.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -120,41 +120,126 @@ body.sbc .sel>button,body.sbc .usr{justify-content:center;padding:8px 0}
 body.sbc .pop{right:auto;min-width:230px}
 }
 
-/* skin: вид как на макете */
-:root{--sb:#0d0d0e;--bg:#0a0a0a;--s2:#1c1c1d}
-#sb{padding:10px;gap:6px}
-.sel>button,.usr{background:#1c1c1d;border-radius:12px;padding:6px 8px 6px 6px}.sel>button:hover,.usr:hover{background:#232325}
-.sel .av{width:32px;height:32px;border-radius:9px}.sel b,.usr b{font-size:13px}.sel small{font-size:10px}
-.grp{margin-top:2px}.grp>button{height:30px;padding:0 10px;font-size:12px;color:#d0d0d0}
-.gi a{gap:10px;height:36px;padding:0 10px;font-size:13px;font-weight:600;border-radius:10px;color:#ececec}
-.gi a svg{color:#9b9b9b;transition:color var(--d-fast) var(--e)}.gi a.on,.gi a.on svg{color:#e03a3a}.gi a.on,.gi a[aria-current]{background:none}
-.dlb{height:38px;padding:0;border-radius:12px;background:#2a2a2a;font-size:13px;font-weight:600;color:#bdbdbd}.dlb:hover{background:#333}
-.tag{padding:2px 7px;border-radius:99px;font-size:9px;line-height:12px;font-weight:600;background:rgba(223,57,57,.22);color:#e84a4a}
-#mn{background:#0a0a0a}
-#mn::before{content:"";position:absolute;inset:0 0 auto 0;height:440px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(140,28,28,0) 0,rgba(190,40,40,.2) 70px,rgba(140,28,28,0) 150px,rgba(60,10,10,.05) 190px),radial-gradient(ellipse 55% 100% at 50% 0,rgba(170,30,30,.38),transparent 72%);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);animation:cur 1.2s var(--e) backwards}
-@keyframes cur{from{opacity:0}}
-#mn.st::before{display:none}#pg{position:relative;max-width:1018px;padding:30px 16px 64px}
-h1{margin:0 0 14px;font:600 20px/28px Manrope,sans-serif;color:#9d9d9d}h1 b{color:#fff;font-weight:700}
-.card{border-radius:24px;border-color:rgba(255,255,255,.05);background:linear-gradient(160deg,rgba(135,45,45,.3),rgba(32,28,28,.62) 62%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.card:hover{border-color:rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(145,50,50,.34),rgba(36,30,30,.66) 62%)}
-.g2{gap:6px}.c1 h2,.c2 h2{font:600 20px/26px Manrope,sans-serif}.chip{border-radius:7px;font-size:10px;line-height:12px;padding:3px 8px;font-weight:600}
-.bp{border-radius:99px;background:#e03a3a;padding:8px 16px;font-size:13px}
-.sc,.lr,.hp{border-color:rgba(255,255,255,.05);background:rgba(255,255,255,.035)}
+/* ===== skin: StreamControl (app.streamcontrol.io/home) ===== */
+:root{--sb:#141415;--bg:#0a0a0a;--s1:#161617;--s2:#ffffff0f;--ln:rgba(255,255,255,.05);--ln2:rgba(255,255,255,.09);--t1:#fff;--t2:rgba(255,255,255,.6);--t3:rgba(255,255,255,.4);--ac:#df3939;--act:#e56060}
+html{color-scheme:dark}
+body{background:#0a0a0a;font:400 16px/24px Inter,-apple-system,'Segoe UI',sans-serif}
+*{scrollbar-width:thin;scrollbar-color:#df3939 #1a1a1a}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#141415}::-webkit-scrollbar-thumb{background:#df3939;border-radius:3px}
+/* sidebar */
+#app{grid-template-columns:300px 1fr}
+#sb{padding:12px;gap:8px;background:#1a1a1b;border-right:0;scrollbar-width:none}
+#sb::-webkit-scrollbar{width:0;height:0}
+.sbh{margin-bottom:2px}.sbh .ib{width:32px;height:32px;border-radius:10px}
+.sel>button{background:#ffffff0f;border-radius:16px;padding:8px;gap:10px;border:0}
+.sel>button:hover{background:#ffffff14}
+.sel .av{width:40px;height:40px;border-radius:12px;font-size:15px}
+.sel b{font-size:14px;line-height:20px;font-weight:600}
+.sel small{font-size:12px;line-height:18px;color:rgba(255,255,255,.4)}
+#selI{color:rgba(255,255,255,.4)}
+.grp{margin-top:16px}
+.grp>button{height:32px;padding:2px 12px;font-size:14px;font-weight:600;color:rgba(255,255,255,.6);border-radius:8px}
+.grp>button:hover{background:#ffffff0a;color:#fff}
+.grp>button svg{width:16px;height:16px;color:rgba(255,255,255,.4)}
+.gi{gap:8px;padding:2px}
+.gi a{height:40px;padding:8px 12px;gap:12px;border-radius:12px;font-size:16px;font-weight:600;color:rgba(255,255,255,.8)}
+.gi a svg{width:24px;height:24px;color:rgba(255,255,255,.6);transition:color var(--d-fast) var(--e)}
+.gi a:hover{background:#ffffff0a;color:#fff}
+.gi a.on,.gi a[aria-current]{background:transparent;color:#df3939}
+.gi a.on svg,.gi a[aria-current] svg{color:#df3939}
+.sbf{position:sticky;bottom:0;z-index:2;gap:8px;padding-top:8px;margin-top:auto;background:linear-gradient(#1a1a1b00,#1a1a1b 28%)}
+.dlb{height:48px;border-radius:16px;background:#ffffff0a;font-size:14px;font-weight:600;color:rgba(255,255,255,.8);gap:10px}
+.dlb:hover{background:#ffffff0f;color:#fff}
+.dlb svg{width:20px;height:20px;color:#df3939}
+.usr{height:48px;padding:8px;border-radius:16px;background:#ffffff0f;gap:8px}
+.usr:hover{background:#ffffff14}
+.usr .av{width:32px;height:32px;border-radius:10px}
+.usr b{font-size:14px;font-weight:600}
+.usr .tag{background:rgba(223,57,57,.16);color:#f26b6b;border-radius:6px;font-size:11px;line-height:16px;padding:1px 7px}
+/* main */
+#mn{background:#0a0a0a radial-gradient(45% 32% at 0% 102%,rgba(124,58,237,.1),transparent 72%)}
+#mn::before{content:"";position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;z-index:0;background:radial-gradient(42% 100% at 50% -18%,rgba(223,57,57,.5) 0%,rgba(223,57,57,.13) 45%,transparent 78%),radial-gradient(18% 85% at 18% -5%,rgba(223,57,57,.25),transparent 70%),radial-gradient(18% 85% at 82% -5%,rgba(223,57,57,.2),transparent 70%);filter:blur(30px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);animation:breathe 8s ease-in-out infinite alternate}
+@keyframes breathe{0%{opacity:.55}to{opacity:1}}
+#mn.st::before{display:none}
+#pg{position:relative;z-index:1;max-width:1280px;padding:24px 24px 64px}
+h1{margin:0 0 24px;font:700 24px/32px Manrope,sans-serif;color:rgba(255,255,255,.6)}h1 b{color:#fff;font-weight:700}
+.g2{gap:8px}
+.card{min-height:240px;padding:24px;border:0;border-radius:32px;background:rgba(255,255,255,.06);gap:24px}
+.card:hover{border:0;background:rgba(255,255,255,.085)}
+.c1{align-items:center;justify-content:center;text-align:center;gap:4px}
+.c1 .chip{align-self:center;background:#ffffff0a;color:rgba(255,255,255,.6);border-radius:8px;font:600 12px/24px Inter;padding:0 8px}
+.c1 h2{margin:4px 0 0;font:500 24px/32px Inter;color:#fff}
+.c1 .bp{margin-top:16px}
+.c2{justify-content:space-between;gap:24px}
+.c2 .ic,.c2 .av{width:48px;height:48px;border-radius:16px;margin-bottom:auto}
+.c2 .ic{background:rgba(223,57,57,.2);color:#df3939}
+.c2 h2{margin:0;font:700 24px/32px Manrope,sans-serif}
+.c2 p{margin:4px 0 0;font:400 14px/24px Inter;color:rgba(255,255,255,.6)}
+.c2 .rw{margin-top:0;flex-wrap:wrap}
+.bp{white-space:nowrap;position:relative;overflow:hidden;isolation:isolate;border-radius:14px;padding:6px 16px;background:linear-gradient(180deg,#e56060,#df3939);color:#fff;font:600 16px/24px Inter;gap:8px}
+.bp:hover{opacity:1;filter:brightness(1.06)}
+.bp svg{width:20px;height:20px}
+.bp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);background-size:220% 100%;animation:shine 4.5s linear infinite}
+@keyframes shine{0%{background-position:200% 0}to{background-position:-200% 0}}
+.bs{border:0;border-radius:12px;background:#ffffff0f;padding:8px 14px;font:600 14px/20px Inter;color:rgba(255,255,255,.8);white-space:nowrap}
+.bs:hover{background:#ffffff19}
+h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
+.cnt{font:500 13px/20px Inter;color:rgba(255,255,255,.4)}
+.sub{margin:0 0 16px;font:400 14px/24px Inter;color:rgba(255,255,255,.4)}
+.sg{gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.sc{border:0;border-radius:24px;background:rgba(255,255,255,.06);padding:16px;gap:12px}
+.sc:hover{transform:none;border:0;background:rgba(255,255,255,.085)}
+.sc .av{width:56px;height:56px;border-radius:16px}
+.sc b{font-size:16px}.sc small{font-size:13px;color:rgba(255,255,255,.4)}
+.sc.add{min-height:172px;border:1px dashed rgba(255,255,255,.12);border-radius:24px;background:none}
+.sc.add:hover{background:#ffffff0a;color:#fff}
+.lr{border:0;border-radius:20px;background:rgba(255,255,255,.06);padding:12px 16px}
+.lr:hover{background:rgba(255,255,255,.085);border:0}
+.hp{margin-top:8px;border:0;border-radius:24px;background:rgba(255,255,255,.06)}
+.hp>button{padding:14px 20px;gap:12px;font-size:15px;font-weight:600}
+.hp>button .hi{width:32px;height:32px;border-radius:10px;background:rgba(223,57,57,.2);color:#df3939}
+.hp li{background:#ffffff0a;border-radius:14px}
+.hp code{background:#ffffff0f;border-radius:6px}
+.nt{border:1px solid rgba(223,57,57,.3);border-radius:16px;background:rgba(223,57,57,.08)}
+.stb{max-width:512px;border:0;border-radius:32px;background:rgba(255,255,255,.06)}
+.stb .ic,.md{border-radius:24px}
+.md{background:#171718}
+.fld{border-color:rgba(255,255,255,.09);border-radius:12px;background:#ffffff0a}
+.sk{background:#ffffff0a}.sk.cd{min-height:240px;border-radius:32px}
+.mh{border-bottom:1px solid rgba(255,255,255,.05)}
+.pop{background:#202021;border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.pop button,.pop a{border-radius:10px;font-weight:500}
+.md h2{font-family:Manrope,sans-serif;font-weight:700}
+@media(max-width:860px){#sb{width:min(300px,86vw)}#pg{padding:24px 16px 48px}}
+@media(min-width:861px){
+ body.sbc #app{grid-template-columns:76px 1fr}
+ body.sbc #sb{padding:12px 10px;gap:6px}
+ body.sbc .grp{margin-top:10px}
+ body.sbc .gi a{height:44px}
+ /* в сложенном режиме меню не должно обрезаться: выносим поповеры поверх контента */
+ body.sbc #sb{z-index:45}
+ body.sbc .sel .pop{position:fixed;left:84px;top:14px;right:auto;width:264px;max-height:min(60vh,420px);transform-origin:top left}
+ body.sbc .sbf .pop{position:fixed;left:84px;bottom:14px;right:auto;width:252px;transform-origin:bottom left}
+ body.sbc .sel .pop.open{transform:none}
+ body.sbc .sbf .pop.open{transform:none}
+}
 </style>
 </head>
 <body>
 <noscript><div class="ns"><div><b>Нужен JavaScript</b>Панель Stream Overlay работает только с включённым JavaScript. Включите его в настройках браузера или вернитесь <a href="index.html">на главную</a>.</div></div></noscript>
 <div id="app">
-<aside id="sb" aria-label="Меню панели">
+<aside id="sb" aria-label="Меню панели" data-v2="1">
  <div class="sbt"><span>Stream Overlay</span><button class="ib" id="sbx" type="button" aria-label="Закрыть меню"><i data-ic="x"></i></button></div>
  <div class="sbh"><button class="ib" id="sbc" type="button" aria-label="Свернуть меню" title="Свернуть меню"><i data-ic="menu"></i></button></div>
  <div class="sel"><button id="selB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="selM"><span id="selA"></span><span class="tx"><b id="selN">Загрузка…</b><small id="selS">Секунду</small></span><i id="selI"></i></button><div class="pop" id="selM"></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g1"><span>Дашборд</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g1"><div class="gi">
-  <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Студия</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a><a href="#bot" data-r="bot"><i data-ic="smile"></i><span class="lb">Чат-бот</span></a></div></div></div>
+  <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Оверлеи</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a></div></div></div>
  <div class="grp" id="gS"><button type="button" data-g aria-expanded="true" aria-controls="g3"><span>Сцена</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g3"><div class="gi">
   <a href="#studio" data-sc="ws"><i data-ic="monitor"></i><span class="lb">Стримеры</span></a><a href="#studio" data-sc="layers"><i data-ic="layers"></i><span class="lb">Сцены и слои</span></a><a href="#studio" data-sc="link"><i data-ic="link"></i><span class="lb">Ссылка для OBS</span></a><a href="#studio" data-sc="fit"><i data-ic="fit"></i><span class="lb">Вид</span></a></div></div></div>
- <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Добавить в оверлей</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
+ <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Виджеты</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
   <a href="studio.html" data-st="text"><i data-ic="type"></i><span class="lb">Текст</span></a><a href="studio.html" data-st="timer"><i data-ic="timer"></i><span class="lb">Таймер</span></a><a href="studio.html" data-st="7tv"><i data-ic="smile"></i><span class="lb">7TV-эмодзи</span></a><a href="studio.html" data-st="web"><i data-ic="globe"></i><span class="lb">Браузер</span></a><a href="studio.html" data-st="twitch"><i data-ic="tv"></i><span class="lb">Чужой стрим</span></a></div></div></div>
+ <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
+  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
   <button class="usr" id="usrB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="usrM"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="updown" data-s="16"></i></button>
   <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div></div>
@@ -196,7 +281,7 @@ const mem={};
 function lsList(k){if(k in mem)return mem[k].slice();const r=parseList(lsg(k));if(r.bad&&lsg(k)!=null)lsr(k);return r.list}
 function lsSave(k,arr){const ok=lss(k,JSON.stringify(arr));if(ok)delete mem[k];else{mem[k]=arr.slice();toast('Браузер не даёт сохранить список (хранилище заполнено или отключено). Изменение действует до перезагрузки страницы.')}return ok}
 const chsGet=()=>lsList('hs-chs'),hidGet=()=>lsList('hs-hidden');
-const IC={layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
+const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),m.length>70?5200:2800)}
@@ -413,7 +498,7 @@ function pageHome(f){
     const ic=mk('span','ic');ic.innerHTML=ico('cast',20);c2.append(ic,mk('h2',0,S.list.length?'Стример не выбран':'Начните со стримера'),mk('p',0,S.list.length?'Выберите стримера в боковой панели, чтобы открыть студию.':'Добавьте ник Twitch-канала, для которого делаете оверлей. У каждого стримера своя ссылка для OBS.'));
     c2.append((()=>{const r=mk('div','rw');r.append(actBtn('bp','Добавить стримера','add',0,'plus'));return r})());
   }
-  g.append(c1,c2);f.append(g,obsHelp(2));
+  g.append(c1,c2);f.append(g);
   const used=usedCount(S.list,rowNames()),hh=mk('h3','sh','Ваши стримеры'),cn=mk('span','cnt'+(S.cntPrev!=null&&S.cntPrev!==used?' bump':''),used+' из '+MAX);S.cntPrev=used;hh.append(cn);
   f.append(hh,mk('p','sub','Каналы, для которых вы собираете оверлеи. У каждого своя сцена и своя ссылка для OBS.'));
   const sg=mk('div','sg');

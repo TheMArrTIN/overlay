@@ -4,7 +4,7 @@
 'use strict';
 /* тема панели и структура меню (выполняется до инициализации app.html) */
 try{
-  const lk=document.createElement('link');lk.rel='stylesheet';lk.href='theme.css?v=1';document.head.append(lk);
+  const lk=document.createElement('link');lk.rel='stylesheet';lk.href='theme.css?v=2';document.head.append(lk);
   const sb=document.getElementById('sb');
   if(sb&&!sb.dataset.v2){
     sb.dataset.v2='1';
@@ -220,7 +220,7 @@ function form(){
 
 function page(f){
   css();
-  f.append(el('h1',0,'Чат-бот'));
+  f.append(el('h1',0,'Команды'));
   if(B.state==='idle')load();
   if(B.state==='idle'||B.state==='loading'){
     const a=el('div','sk');a.style.height='88px';a.style.borderRadius='20px';f.append(a);return}
