@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=4"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=6"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -27,8 +27,11 @@ const TPL=[
   {name:'tg',response:'Telegram канала: https://t.me/...'},
   {name:'lurk',response:'{user} уходит в лёрк, приятного просмотра!'},
   {name:'donate',response:'Поддержать стрим: https://...'}];
-const B={state:'idle',channel:'',enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,q:''};
-const blank=()=>({name:'',response:'',permission:'all',cooldown:5});
+const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:''};
+const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true});
+const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
+const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
+async function twToken(){try{const r=await P().sb.auth.getSession();return (r.data&&r.data.session&&r.data.session.provider_token)||''}catch(e){return ''}}
 const refresh=()=>{if(location.hash==='#bot')P().route(true)};
 const $id=id=>document.getElementById(id);
 
@@ -38,7 +41,8 @@ const SV={
   edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>'};
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SV[n]+'</svg>';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(cls,txt,act,id,ic)=>{const b=el('button',cls);b.type='button';b.dataset.bot=act;if(id)b.dataset.id=id;if(ic)b.innerHTML=ico(ic);if(txt)b.append(txt);return b};
@@ -55,6 +59,16 @@ function css(){
 .bt-s{display:flex;align-items:center;gap:8px;margin-top:2px;color:var(--t2)}
 .bt-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--t3);transition:background-color var(--d-base) var(--e),box-shadow var(--d-base) var(--e)}
 .bt-st.on .bt-dot{background:#3ecf6e;box-shadow:0 0 0 4px rgba(62,207,110,.18)}
+.bt-ch{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.bt-chh{display:flex;align-items:center;gap:10px;color:var(--t3);font-size:12px;font-weight:600}
+.bt-chh .sp{flex:1}
+.bt-ch .bt-tb{height:32px}
+.bt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bt-chtab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:rgba(255,255,255,.03);color:var(--t2);font-size:13px;font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),border-color var(--d-fast) var(--e)}
+.bt-chtab:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.bt-chtab.on{border-color:rgba(223,57,57,.5);background:rgba(223,57,57,.13);color:var(--t1)}
+.bt-chtab .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--t3)}
+.bt-chtab .dot.on{background:#3ecf6e;box-shadow:0 0 0 3px rgba(62,207,110,.16)}
 .bt-sw{position:relative;flex:none;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#3a3a3e;transition:background-color var(--d-base) var(--e)}
 .bt-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--d-base) var(--e)}
 .bt-sw[aria-checked=true]{background:var(--ac)}.bt-sw[aria-checked=true]::after{transform:translateX(20px)}
@@ -73,14 +87,51 @@ function css(){
 .bt-seg{display:flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:12px;background:var(--s2)}
 .bt-seg button{padding:6px 12px;border:0;border-radius:9px;background:none;color:var(--t2);font-weight:500;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}.bt-seg button[aria-pressed=true]{background:rgba(255,255,255,.12);color:var(--t1)}
 .bt-cd{width:96px}
-.bt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.bt-c{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--ln);border-radius:20px;background:rgba(255,255,255,.04);animation:up var(--d-base) var(--e) backwards;animation-delay:calc(var(--i,0)*var(--stg));transition:border-color var(--d-base) var(--e),opacity var(--d-base) var(--e)}.bt-c:hover{border-color:var(--ln2)}.bt-c.off{opacity:.6}
-.bt-ct{display:flex;align-items:center;gap:6px}.bt-ct b{flex:1;min-width:0;font:600 15px/22px 'JetBrains Mono',ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bt-r{margin:0;color:var(--t2);word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.bt-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.bt-tags span{padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--t2);font-size:12px;line-height:16px}
-.bt-em{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 24px;border:1px dashed var(--ln2);border-radius:20px;color:var(--t2);text-align:center;grid-column:1/-1}.bt-em .bt-ic{margin-bottom:4px}
-@media(max-width:560px){.bt-st{flex-wrap:wrap}.bt-qw .bt-in{width:100%}.bt-qw{flex:1 1 100%}.bt-list{grid-template-columns:1fr}}`;
+.bt-sub{margin:8px 0 0;color:var(--t2)}
+.bt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 14px}.bt-head h3{margin:0;font:600 20px/28px Manrope,sans-serif}.bt-head .cnt{color:var(--t3);font-size:13px}.bt-head .sp{flex:1}
+.bt-search{position:relative;margin:0 0 14px}.bt-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--t3);pointer-events:none}.bt-search .bt-in{height:44px;padding-left:40px;border-radius:14px}
+.bt-table{border:1px solid var(--ln);border-radius:20px;background:rgba(255,255,255,.035);overflow:hidden}
+.bt-thead,.bt-tr{display:grid;grid-template-columns:180px minmax(0,1fr) 156px 250px;gap:14px;align-items:center;padding:0 18px}
+.bt-thead{height:44px;border-bottom:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--t3);font-size:12px;font-weight:600}
+.bt-tr{min-height:62px;border-bottom:1px solid rgba(255,255,255,.055);transition:background-color var(--d-fast) var(--e)}.bt-tr:last-child{border-bottom:0}.bt-tr:hover{background:rgba(255,255,255,.035)}
+.bt-tr.off .bt-name,.bt-tr.off .bt-resp{opacity:.55}
+.bt-name{font:600 14px/20px 'JetBrains Mono',ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-resp{color:var(--t2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-type{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}
+.bt-acts{display:flex;justify-content:flex-end;gap:8px}
+.bt-tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:10px;background:rgba(255,255,255,.03);color:var(--t2);font-size:13px;font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),border-color var(--d-fast) var(--e)}
+.bt-tb:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.bt-tb.del{color:#ff9a9a;border-color:rgba(255,120,120,.25)}.bt-tb.del:hover{background:rgba(223,57,57,.14);color:#fff;border-color:rgba(255,120,120,.45)}
+.bt-em{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;color:var(--t2);text-align:center}.bt-em .bt-ic{margin-bottom:4px}
+/* модальное окно создания и редактирования команды */
+.bt-mo{z-index:120}
+.bt-md{width:min(880px,100%);max-height:min(92vh,900px);padding:0;display:flex;flex-direction:column;overflow:hidden;background:#19191b}
+.bt-mh{display:flex;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--ln)}.bt-mh h2{flex:1;margin:0;font:700 22px/30px Manrope,sans-serif}
+.bt-mx{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--ln2);border-radius:11px;background:rgba(255,255,255,.04);color:var(--t2)}.bt-mx:hover{background:rgba(255,255,255,.09);color:var(--t1)}
+.bt-mb{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:0;flex:1}
+.bt-mn{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--ln);background:rgba(255,255,255,.02)}
+.bt-mn button{text-align:left;padding:10px 12px;border:0;border-radius:9px;background:none;color:var(--t2);font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}
+.bt-mn button:hover{background:rgba(255,255,255,.05);color:var(--t1)}.bt-mn button[aria-selected=true]{background:rgba(255,255,255,.09);color:var(--t1)}
+.bt-mc{overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:18px}
+.bt-pane{display:flex;flex-direction:column;gap:18px}.bt-pane[hidden]{display:none!important}
+.bt-fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}
+.bt-fr span{font-size:13px;font-weight:600}
+.bt-cnt{font-style:normal;color:var(--t3)}
+.bt-hint{margin:0;color:var(--t3);font-size:12px;line-height:18px}
+.bt-sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--t3) 50%),linear-gradient(135deg,var(--t3) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:38px}
+.bt-mf{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--ln);background:rgba(255,255,255,.02)}
+@media(max-width:900px){.bt-thead,.bt-tr{grid-template-columns:150px minmax(0,1fr) 130px 210px;gap:10px;padding:0 14px}.bt-tb{width:34px;padding:0}.bt-tb span{display:none}}
+@media(max-width:700px){.bt-st{flex-wrap:wrap}.bt-mb{grid-template-columns:1fr}.bt-mn{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px 10px}.bt-mn button{white-space:nowrap}.bt-mc{padding:16px}.bt-mh{padding:16px}.bt-mf{padding:14px 16px}.bt-thead{display:none}.bt-tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name type" "resp resp" "acts acts";gap:8px 10px;padding:14px}.bt-name{grid-area:name;white-space:normal}.bt-resp{grid-area:resp;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bt-type{grid-area:type}.bt-acts{grid-area:acts;justify-content:flex-start}.bt-tb{width:auto;padding:0 12px}.bt-tb span{display:inline}}`;
   document.head.append(s);
+}
+
+async function loadChannelData(){
+  const {sb,tmo}=P();
+  const [a,b]=await tmo(Promise.all([
+    sb.from('bot_settings').select('enabled').eq('channel',B.channel).maybeSingle(),
+    sb.from('bot_commands').select('*').eq('channel',B.channel).order('name')]),12000);
+  if(a.error)throw a.error;if(b.error)throw b.error;
+  B.enabled=!!(a.data&&a.data.enabled);B.cmds=b.data||[];
 }
 
 async function load(){
@@ -88,54 +139,149 @@ async function load(){
   try{
     const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami'}}),15000);
     if(w.error||!w.data||!w.data.channel)throw w.error||new Error('whoami');
-    B.channel=w.data.channel;
-    const [a,b]=await tmo(Promise.all([
-      sb.from('bot_settings').select('enabled').eq('channel',B.channel).maybeSingle(),
-      sb.from('bot_commands').select('*').eq('channel',B.channel).order('name')]),12000);
-    if(a.error)throw a.error;if(b.error)throw b.error;
-    B.enabled=!!(a.data&&a.data.enabled);B.cmds=b.data||[];B.state='ok';
+    B.own=String(w.data.channel).toLowerCase();
+    const r=await tmo(sb.from('bot_settings').select('channel,enabled').order('channel'),12000);
+    if(r.error)throw r.error;
+    const map=new Map();
+    (r.data||[]).forEach(x=>{if(x&&x.channel)map.set(x.channel,{channel:x.channel,enabled:!!x.enabled})});
+    if(!map.has(B.own))map.set(B.own,{channel:B.own,enabled:false});
+    B.channels=[...map.values()];
+    if(!B.channels.some(c=>c.channel===B.channel))B.channel=B.own;
+    sortChs();
+    await loadChannelData();
+    B.state='ok';
   }catch(e){B.state='err'}
   refresh();
 }
 
+async function reconnect(d){
+  const go=await P().modal.confirm({title:'Подтвердите Twitch',text:(d&&d.error)||'Чтобы управлять чужим каналом, войдите через Twitch заново и разрешите чтение списка каналов, где вы модератор.',confirm:'Переподключить Twitch',cancel:'Позже'});
+  if(!go)return;
+  try{
+    await P().sb.auth.signInWithOAuth({provider:'twitch',options:{
+      scopes:['user:read:email','user:read:moderated_channels'],
+      redirectTo:location.origin+location.pathname}});
+  }catch(e){P().toast('Не удалось открыть Twitch')}
+}
+
 async function toggle(){
   if(B.busy)return;B.busy=true;refresh();
-  const {sb,toast}=P(),want=!B.enabled;
+  const {sb,toast}=P(),want=!B.enabled,token=want?await twToken():'';
   try{
-    const r=await P().tmo(sb.functions.invoke('twitch-bot',{body:{action:want?'enable':'disable',channel:B.channel}}),20000);
-    if(r.data&&r.data.code==='need_perm'){
+    const r=await P().tmo(sb.functions.invoke('twitch-bot',{body:{action:want?'enable':'disable',channel:B.channel,twitch_token:token}}),20000);
+    const d=r.data;
+    if(d&&d.code==='need_perm'){
       B.busy=false;refresh();
       const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Нажмите «Выдать права» и подтвердите доступ в Twitch (войдите под аккаунтом своего канала). Вернувшись в панель, включите бота ещё раз. Либо просто добавьте бота в модераторы: /mod ник_бота',confirm:'Выдать права',cancel:'Позже'});
-      if(go&&r.data.auth_url)window.open(r.data.auth_url,'_blank','noopener');
+      if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
       return;
     }
-    if(r.error||!r.data||!r.data.ok)throw r.error||new Error(r.data&&r.data.error);
-    B.enabled=want;toast(want?'Бот включён':'Бот выключен');
+    if(d&&(d.code==='need_twitch'||d.code==='need_scope')){B.busy=false;refresh();await reconnect(d);return}
+    if(r.error||!d||!d.ok)throw r.error||new Error(d&&d.error);
+    B.enabled=want;
+    const c=B.channels.find(x=>x.channel===B.channel);if(c)c.enabled=want;
+    toast(want?'Бот включён':'Бот выключен');
   }catch(e){toast((await errMsg(e))||(e&&e.message&&e.message!=='timeout'?e.message:null)||'Не удалось переключить бота. Попробуйте ещё раз.')}
   B.busy=false;refresh();
 }
 
+async function enableChannel(ch){
+  if(B.busy)return false;
+  const {sb,toast}=P(),token=await twToken();
+  B.busy=true;refresh();
+  try{
+    const r=await P().tmo(sb.functions.invoke('twitch-bot',{body:{action:'enable',channel:ch,twitch_token:token}}),25000);
+    const d=r.data;
+    if(r.error)throw r.error;
+    if(d&&d.ok){
+      const c=B.channels.find(x=>x.channel===ch);
+      if(c)c.enabled=true;else B.channels.push({channel:ch,enabled:true});
+      sortChs();
+      B.channel=ch;
+      await loadChannelData();
+      B.state='ok';
+      toast('Бот добавлен на канал '+ch);
+      return true;
+    }
+    if(d&&d.code==='need_perm'){
+      const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Бот пока не может писать в чат канала «'+ch+'». Попросите бродкастера выдать боту права: добавьте бота в модераторы (/mod ник_бота) или нажмите «Выдать права» и подтвердите доступ под аккаунтом канала.',confirm:'Выдать права',cancel:'Позже'});
+      if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
+      return false;
+    }
+    if(d&&(d.code==='need_twitch'||d.code==='need_scope')){await reconnect(d);return false}
+    toast((d&&d.error)||'Не удалось добавить канал');
+    return false;
+  }catch(e){toast((await errMsg(e))||'Не удалось добавить канал');return false}
+  finally{B.busy=false;refresh()}
+}
+
+async function addChannel(){
+  if(B.adding||B.busy)return;B.adding=true;
+  try{
+    const v=await P().modal.prompt({
+      title:'Добавить канал',
+      text:'Ник Twitch-канала, где вы бродкастер или модератор. Мы проверим ваши права в Twitch, после чего бот сможет отвечать на команды и на этом канале.',
+      placeholder:'например, shroud',confirm:'Добавить',
+      validate:v=>{
+        const ch=normCh(v);
+        if(!ch)return 'Введите ник канала';
+        if(!/^[a-z0-9_]{1,25}$/.test(ch))return 'Ник: до 25 символов, буквы, цифры и «_»';
+        if(B.channels.some(c=>c.channel===ch))return 'Этот канал уже добавлен';
+        return '';
+      }});
+    if(v==null)return;
+    const ch=normCh(v);
+    if(B.channels.some(c=>c.channel===ch)){B.channel=ch;refresh();return}
+    await enableChannel(ch);
+  }finally{B.adding=false}
+}
+
+async function switchChannel(ch){
+  if(!ch||ch===B.channel||B.busy)return;
+  B.channel=ch;B.state='loading';refresh();
+  try{await loadChannelData();B.state='ok'}catch(e){B.state='err'}
+  refresh();
+}
+
+async function removeChannel(){
+  if(B.busy||B.channel===B.own)return;
+  const ch=B.channel;
+  const ok=await P().modal.confirm({title:'Убрать канал #'+ch+'?',text:'Бот перестанет отвечать в чате этого канала. Команды сохранятся и вернутся, если добавить канал снова.',confirm:'Убрать',danger:true});
+  if(!ok)return;
+  B.busy=true;refresh();
+  try{
+    const r=await P().tmo(P().sb.functions.invoke('twitch-bot',{body:{action:'remove',channel:ch}}),20000);
+    if(r.error)throw r.error;
+    if(!r.data||!r.data.ok)throw new Error(r.data&&r.data.error||'remove');
+    B.channels=B.channels.filter(x=>x.channel!==ch);
+    B.channel=B.own;
+    await loadChannelData();
+    P().toast('Канал убран');
+  }catch(e){P().toast((await errMsg(e))||'Не удалось убрать канал')}
+  finally{B.busy=false;B.state='ok';refresh()}
+}
+
 async function save(){
-  if(B.busy||!B.draft)return;
+  if(B.busy||!B.draft)return false;
   const {sb,toast}=P(),d=B.draft,e=B.editId?B.cmds.find(c=>c.id===B.editId):null;
-  const name=e?e.name:String(d.name).trim().toLowerCase().replace(/^!/,'');
+  const name=String(d.name).trim().toLowerCase().replace(/^!/,'');
   const response=String(d.response).trim(),perm=d.permission,cd=Math.round(Number(d.cooldown));
-  if(!NAME.test(name)){toast('Имя команды: до 25 символов, буквы, цифры и «_»');return}
-  if(!response||response.length>400){toast('Ответ: от 1 до 400 символов');return}
-  if(!PERM[perm]){toast('Выберите, кому доступна команда');return}
-  if(!(cd>=0&&cd<=3600)){toast('Кулдаун: от 0 до 3600 секунд');return}
-  if(!e&&B.cmds.length>=MAXC){toast('Максимум '+MAXC+' команд');return}
+  if(!NAME.test(name)){toast('Имя команды: до 25 символов, буквы, цифры и «_»');return false}
+  if(!response||response.length>400){toast('Ответ: от 1 до 400 символов');return false}
+  if(!PERM[perm]){toast('Выберите, кому доступна команда');return false}
+  if(!(cd>=0&&cd<=3600)){toast('Кулдаун: от 0 до 3600 секунд');return false}
+  if(!e&&B.cmds.length>=MAXC){toast('Максимум '+MAXC+' команд');return false}
   B.busy=true;
   try{
-    const row={response,permission:perm,cooldown:cd};
+    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false};
     const r=e?await sb.from('bot_commands').update(row).eq('id',e.id).select().single()
-             :await sb.from('bot_commands').insert({...row,channel:B.channel,name}).select().single();
-    if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return}
+             :await sb.from('bot_commands').insert({...row,channel:B.channel}).select().single();
+    if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return false}
     if(e)B.cmds=B.cmds.map(c=>c.id===e.id?r.data:c);
     else{B.cmds.push(r.data);B.cmds.sort((a,b)=>a.name.localeCompare(b.name))}
-    B.open=false;B.editId=null;B.draft=null;toast('Команда сохранена');
-  }catch(x){toast('Нет соединения. Команда не сохранена.')}
-  finally{B.busy=false;refresh()}
+    closeForm();toast('Команда сохранена');refresh();return true;
+  }catch(x){toast('Нет соединения. Команда не сохранена.');return false}
+  finally{B.busy=false}
 }
 
 async function del(id){
@@ -161,66 +307,171 @@ async function cmdToggle(id){
   refresh();
 }
 
+const rowBtn=(label,act,id,ic,del)=>{
+  const b=btn('bt-tb'+(del?' del':''),'',act,id,ic);
+  b.append(el('span',0,label));b.title=b.ariaLabel=label;return b;
+};
+
 function fill(w){
   const q=B.q.trim().toLowerCase();
   const items=B.cmds.filter(c=>!q||c.name.includes(q)||c.response.toLowerCase().includes(q));
   w.replaceChildren();
   if(!B.cmds.length){
     const e=el('div','bt-em'),ic=el('span','bt-ic');ic.innerHTML=ico('chat',22);
-    e.append(ic,el('b',0,'Команд пока нет'),el('span',0,'Создайте первую команду или начните с шаблона.'),btn('bp','Новая команда','new',0,'plus'));
+    e.append(ic,el('b',0,'Команд пока нет'),el('span',0,'Создайте первую команду — она сразу появится в чате.'),btn('bp','Создать команду','new',0,'plus'));
     w.append(e);return;
   }
   if(!items.length){w.append(el('div','bt-em',"Ничего не найдено"));return}
-  items.forEach((c,i)=>{
-    const card=el('div','bt-c'+(c.enabled?'':' off'));card.style.setProperty('--i',Math.min(i,8));
-    const top=el('div','bt-ct');
-    const e=btn('ib','','edit',c.id,'edit'),d=btn('ib','','del',c.id,'trash');
-    e.title=e.ariaLabel='Изменить !'+c.name;d.title=d.ariaLabel='Удалить !'+c.name;
-    top.append(el('b',0,'!'+c.name),e,d,sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true));
-    const tags=el('div','bt-tags');
-    tags.append(el('span',0,PERM[c.permission]||c.permission),el('span',0,'Кулдаун '+c.cooldown+' с'));
-    if(!c.enabled)tags.append(el('span',0,'Выключена'));
-    card.append(top,el('p','bt-r',c.response),tags);w.append(card);
+  const head=el('div','bt-thead');
+  head.append(el('span',0,'Название'),el('span',0,'Ответ'),el('span',0,'Тип ответа'),el('span'));
+  w.append(head);
+  items.forEach(c=>{
+    const row=el('div','bt-tr'+(c.enabled?'':' off'));
+    const nm=el('div','bt-name','!'+c.name);nm.title='!'+c.name;
+    const rp=el('div','bt-resp',c.response);rp.title=c.response;
+    const tp=el('div','bt-type');
+    tp.append(sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true),el('span',0,'Сказать'));
+    const acts=el('div','bt-acts');
+    const eb=rowBtn('Редактировать','edit',c.id,'edit'),db=rowBtn('Удалить','del',c.id,'trash',true);
+    eb.title=eb.ariaLabel='Изменить !'+c.name;db.title=db.ariaLabel='Удалить !'+c.name;
+    acts.append(eb,db);
+    row.append(nm,rp,tp,acts);w.append(row);
   });
 }
 
-function form(){
-  const d=B.draft,e=B.editId?B.cmds.find(c=>c.id===B.editId):null;
-  const c=el('section','bt-fm');c.append(el('h4',0,e?'Изменить !'+e.name:'Новая команда'));
-  if(!e){
-    const r=el('div','bt-row');r.append(el('small',0,'Шаблоны:'));
-    TPL.forEach((t,i)=>r.append(btn('bt-chip','!'+t.name,'tpl',String(i))));
-    c.append(r);
+function mswitch(on,onChange){
+  const b=el('button','bt-sw');b.type='button';b.setAttribute('role','switch');
+  const set=v=>{b.setAttribute('aria-checked',v?'true':'false');b.setAttribute('aria-label',v?'Выключить команду':'Включить команду')};
+  set(on);b.onclick=()=>{on=!on;set(on);onChange(on)};return b;
+}
+
+function closeForm(){
+  const m=$id('botMo');
+  if(m){
+    document.removeEventListener('keydown',m._kd,true);
+    m.classList.remove('on');
+    const prev=m._prev;
+    setTimeout(()=>m.remove(),180);
+    if(prev&&prev.isConnected&&prev!==document.body)try{prev.focus({preventScroll:true})}catch(e){}
   }
-  const fn=el('label','bt-f');fn.append(el('span',0,'Команда'));
+  document.body.style.overflow='';
+  B.open=false;B.editId=null;B.draft=null;
+}
+
+function openForm(id){
+  if($id('botMo'))return;
+  const c=id?B.cmds.find(x=>x.id===id):null;
+  B.open=true;B.editId=c?c.id:null;
+  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false}:blank();
+  const d=B.draft;
+
+  const mo=el('div','mo bt-mo');mo.id='botMo';
+  const dlg=el('div','md bt-md');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-labelledby','botMT');
+  const mh=el('div','bt-mh'),h=el('h2','',c?'Изменить команду':'Создать команду');h.id='botMT';
+  const x=el('button','bt-mx');x.type='button';x.innerHTML=ico('x',18);x.title=x.ariaLabel='Закрыть';x.onclick=closeForm;
+  mh.append(h,x);
+
+  const tabs=[['general','Общие'],['cond','Условия']];
+  const nav=el('nav','bt-mn');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Разделы команды');
+  const mc=el('div','bt-mc');
+  const panes={};
+
+  // ---- Общие ----
+  const gp=el('div','bt-pane');gp.setAttribute('role','tabpanel');
+  const nf=el('label','bt-f');nf.append(el('span',0,'Команда'));
   const pw=el('div','bt-pre');pw.append(el('i',0,'!'));
-  const n=el('input','bt-in');n.id='botN';n.dataset.bd='name';n.maxLength=25;n.placeholder='discord';n.value=d.name;n.autocomplete='off';n.spellcheck=false;n.disabled=!!e;
-  pw.append(n);fn.append(pw);
+  const ni=el('input','bt-in');ni.id='botN';ni.maxLength=25;ni.placeholder='discord';ni.value=d.name;ni.autocomplete='off';ni.spellcheck=false;
+  ni.addEventListener('input',()=>{d.name=ni.value});
+  pw.append(ni);nf.append(pw);
 
-  const fr=el('label','bt-f'),sp=el('span');sp.append(el('em',0,'Ответ бота'));
-  const cn=el('em',0,String(d.response.length)+'/400');cn.id='botCnt';cn.style.fontStyle='normal';sp.append(cn);fr.append(sp);
-  const ta=el('textarea','bt-in');ta.id='botR';ta.dataset.bd='response';ta.rows=3;ta.maxLength=400;ta.placeholder='Привет, {user}!';ta.value=d.response;fr.append(ta);
+  const fr=el('div','bt-fr');fr.append(el('span',0,'Команда включена'));
+  fr.append(mswitch(d.enabled!==false,v=>d.enabled=v));
+
+  const rf=el('label','bt-f'),rsp=el('span');
+  rsp.append(el('em',0,'Ответ'));const cnt=el('em','bt-cnt',d.response.length+' / 400');rsp.append(cnt);rf.append(rsp);
+  const ta=el('textarea','bt-in');ta.id='botR';ta.rows=5;ta.maxLength=400;ta.placeholder='Привет, {user}!';ta.value=d.response;
+  ta.addEventListener('input',()=>{d.response=ta.value;cnt.textContent=ta.value.length+' / 400'});
+  rf.append(ta);
   const vr=el('div','bt-row');vr.style.marginTop='8px';vr.append(el('small',0,'Вставить:'));
-  const v=btn('bt-chip','{user}','var');v.dataset.v='{user}';vr.append(v);fr.append(vr);
+  const vb=el('button','bt-chip','{user}');vb.type='button';vb.title='Подставить ник зрителя';
+  vb.onclick=()=>{
+    const s=ta.selectionStart==null?ta.value.length:ta.selectionStart,en=ta.selectionEnd==null?s:ta.selectionEnd;
+    ta.value=(ta.value.slice(0,s)+'{user}'+ta.value.slice(en)).slice(0,400);
+    ta.focus();const p=Math.min(s+6,ta.value.length);ta.setSelectionRange(p,p);
+    d.response=ta.value;cnt.textContent=ta.value.length+' / 400';
+  };
+  vr.append(vb);rf.append(vr);
 
-  const fp=el('div','bt-f');fp.append(el('span',0,'Кто может использовать'));
+  const tf=el('label','bt-f');tf.append(el('span',0,'Тип ответа'));
+  const sel=el('select','bt-in bt-sel');sel.add(new Option('Сказать — отправляет сообщение как обычно','say'));tf.append(sel);
+  gp.append(nf,fr,rf,tf);
+
+  // ---- Условия ----
+  const cp=el('div','bt-pane');cp.setAttribute('role','tabpanel');cp.hidden=true;
+  const pf=el('div','bt-f');pf.append(el('span',0,'Кто может использовать'));
   const sg=el('div','bt-seg');
-  Object.keys(PERM).forEach(k=>{const b=btn('',PERM[k],'perm');b.dataset.v=k;b.setAttribute('aria-pressed',d.permission===k);sg.append(b)});
-  fp.append(sg);
-
-  const fc=el('div','bt-f');fc.append(el('span',0,'Кулдаун, секунд'));
+  Object.keys(PERM).forEach(k=>{
+    const b=el('button','',PERM[k]);b.type='button';b.dataset.v=k;b.setAttribute('aria-pressed',d.permission===k?'true':'false');
+    b.onclick=()=>{d.permission=k;sg.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b?'true':'false'))};
+    sg.append(b);
+  });
+  pf.append(sg);
+  const cf=el('label','bt-f');cf.append(el('span',0,'Глобальный кулдаун, секунд'));
   const cr=el('div','bt-row');
-  const ci=el('input','bt-in bt-cd');ci.id='botC';ci.type='number';ci.min=0;ci.max=3600;ci.dataset.bd='cooldown';ci.value=d.cooldown;
-  cr.append(ci);[0,5,30,60,300].forEach(s=>{const b=btn('bt-chip',s+' с','cd');b.dataset.v=String(s);cr.append(b)});
-  fc.append(cr);
+  const ci=el('input','bt-in bt-cd');ci.type='number';ci.min=0;ci.max=3600;ci.value=d.cooldown;
+  ci.addEventListener('input',()=>{d.cooldown=ci.value});
+  cr.append(ci);
+  [0,5,30,60,300].forEach(s=>{
+    const b=el('button','bt-chip',s+' с');b.type='button';
+    b.onclick=()=>{d.cooldown=s;ci.value=s};
+    cr.append(b);
+  });
+  cf.append(cr,el('p','bt-hint','Кулдаун общий для всех зрителей: пока он идёт, команда не срабатывает повторно.'));
+  cp.append(pf,cf);
 
-  const act=el('div','bt-row');act.append(btn('bp',B.busy?'Сохраняем…':'Сохранить','save'),btn('bs','Отмена','cancel'));
-  c.append(fn,fr,fp,fc,act);return c;
+  panes.general=gp;panes.cond=cp;mc.append(gp,cp);
+  tabs.forEach(([k,label],i)=>{
+    const b=el('button','',label);b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.setAttribute('aria-selected',i===0?'true':'false');
+    b.onclick=()=>{tabs.forEach(([kk])=>{panes[kk].hidden=kk!==k});nav.querySelectorAll('button').forEach(y=>y.setAttribute('aria-selected',y===b?'true':'false'))};
+    nav.append(b);
+  });
+
+  const mf=el('div','bt-mf');
+  const cb=el('button','bs','Отмена');cb.type='button';cb.onclick=closeForm;
+  const sb=el('button','bp','Сохранить');sb.type='button';sb.id='botSave';
+  sb.onclick=async()=>{
+    if(B.busy)return;
+    sb.disabled=true;sb.textContent='Сохраняем…';
+    const ok=await save();
+    if(!ok){sb.disabled=false;sb.textContent='Сохранить'}
+  };
+  mf.append(cb,sb);
+  const mb=el('div','bt-mb');mb.append(nav,mc);
+  dlg.append(mh,mb,mf);mo.append(dlg);
+
+  let down=false;
+  mo.addEventListener('mousedown',e=>{down=e.target===mo});
+  mo.addEventListener('click',e=>{if(down&&e.target===mo)closeForm();down=false});
+  const kd=e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeForm();return}
+    if(e.key!=='Tab')return;
+    const f=[...dlg.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled])')].filter(y=>y.offsetParent!==null);
+    if(!f.length)return;
+    const a=document.activeElement,i=f.indexOf(a);
+    if(i<0){e.preventDefault();f[0].focus()}
+    else if(e.shiftKey&&i===0){e.preventDefault();f[f.length-1].focus()}
+    else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+  };
+  mo._kd=kd;mo._prev=document.activeElement;
+  document.addEventListener('keydown',kd,true);
+  document.body.append(mo);document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>mo.classList.add('on'));
+  setTimeout(()=>ni.focus(),50);
 }
 
 function page(f){
   css();
-  f.append(el('h1',0,'Команды'));
+  f.append(el('h1',0,'Команды'),el('p','bt-sub','Автоматизируйте повторяющиеся сообщения.'));
   if(B.state==='idle')load();
   if(B.state==='idle'||B.state==='loading'){
     const a=el('div','sk');a.style.height='88px';a.style.borderRadius='20px';f.append(a);return}
@@ -229,51 +480,54 @@ function page(f){
     bx.append(ic,el('h2',0,'Не удалось загрузить бота'),el('p',0,'Проверьте интернет и что выполнен supabase/bot.sql, а функция twitch-bot задеплоена.'));
     const r=el('div','rw');r.append(btn('bp','Повторить','retry'));bx.append(r);f.append(bx);return}
 
+  const chb=el('div','bt-ch');
+  const chh=el('div','bt-chh');chh.append(el('span',0,'Каналы'),el('span','sp'),btn('bt-tb','Добавить канал','addch',0,'plus'));
+  const chips=el('div','bt-chips');
+  B.channels.forEach(c=>{
+    const b=el('button','bt-chtab'+(c.channel===B.channel?' on':''));
+    b.type='button';b.dataset.bot='switch';b.dataset.ch=c.channel;
+    b.title='Управлять каналом '+c.channel;
+    const dot=el('span','dot'+(c.enabled?' on':''));dot.title=c.enabled?'Бот включён':'Бот выключен';
+    b.append(dot,el('span',0,'#'+c.channel));
+    if(c.channel===B.channel)b.setAttribute('aria-current','page');
+    chips.append(b);
+  });
+  chb.append(chh,chips);f.append(chb);
+
   const st=el('section','bt-st'+(B.enabled?' on':'')),ic=el('span','bt-ic'),tx=el('div','tx');ic.innerHTML=ico('bot',22);
   const s=el('div','bt-s');s.append(el('span','bt-dot'),el('span',0,B.busy?'Подождите…':B.enabled?'Включён · отвечает на команды в чате':'Выключен'));
   tx.append(el('b',0,'Бот на канале '+B.channel),s);
-  if(!B.enabled&&!B.busy)tx.append(el('small',0,'При включении проверим права бота на канале'));
-  st.append(ic,tx,sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));f.append(st);
+  if(!B.enabled&&!B.busy)tx.append(el('small',0,B.channel===B.own?'При включении проверим права бота на канале':'Канал добавлен с вашего аккаунта · права проверены в Twitch'));
+  if(B.channel!==B.own)st.append(ic,tx,rowBtn('Убрать','rmch',0,'trash',true),sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
+  else st.append(ic,tx,sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
+  f.append(st);
 
-  const hd=el('div','bt-hd');hd.append(el('h3','sh','Команды'),el('span','cnt',B.cmds.length+' из '+MAXC),el('span','sp'));
-  if(B.cmds.length>4){
-    const qw=el('div','bt-qw');qw.innerHTML=ico('search');
-    const qi=el('input','bt-in');qi.id='botQ';qi.placeholder='Поиск';qi.value=B.q;qi.autocomplete='off';qw.append(qi);hd.append(qw);
-  }
-  if(!B.open)hd.append(btn('bp','Новая команда','new',0,'plus'));
+  const hd=el('div','bt-head');
+  hd.append(el('h3',0,'Команды чата'),el('span','cnt',B.cmds.length+' из '+MAXC),el('span','sp'),btn('bp','Создать','new',0,'plus'));
   f.append(hd);
-  if(B.open&&B.draft)f.append(form());
-  const w=el('div','bt-list');w.id='botList';fill(w);f.append(w);
+  const qw=el('div','bt-search');qw.innerHTML=ico('search');
+  const qi=el('input','bt-in');qi.id='botQ';qi.placeholder='Поиск команд…';qi.value=B.q;qi.autocomplete='off';qw.append(qi);f.append(qw);
+  const tbl=el('div','bt-table'),w=el('div');w.id='botList';fill(w);tbl.append(w);f.append(tbl);
 }
 
 document.addEventListener('input',e=>{
-  const t=e.target;if(!t||!t.closest||!t.closest('#pg'))return;
-  if(t.id==='botQ'){B.q=t.value;const w=$id('botList');if(w)fill(w);return}
-  const k=t.dataset&&t.dataset.bd;if(!k||!B.draft)return;
-  B.draft[k]=t.value;
-  if(k==='response'){const c=$id('botCnt');if(c)c.textContent=t.value.length+'/400'}
+  const t=e.target;if(!t||t.id!=='botQ'||!t.closest||!t.closest('#pg'))return;
+  B.q=t.value;const w=$id('botList');if(w)fill(w);
 });
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-bot]');if(!t||!t.closest('#pg'))return;
-  const a=t.dataset.bot,id=t.dataset.id,v=t.dataset.v;
+  const a=t.dataset.bot,id=t.dataset.id;
   switch(a){
     case'toggle':toggle();break;
-    case'save':save();break;
     case'retry':B.state='idle';refresh();break;
     case'del':del(id);break;
     case'cmd':cmdToggle(id);break;
-    case'new':B.open=true;B.editId=null;B.draft=blank();refresh();setTimeout(()=>{const i=$id('botN');if(i)i.focus()},30);break;
-    case'cancel':B.open=false;B.editId=null;B.draft=null;refresh();break;
-    case'edit':{const c=B.cmds.find(x=>x.id===id);if(!c)break;B.open=true;B.editId=id;B.draft={name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown};refresh();
-      const m=$id('mn');if(m&&m.scrollTo)m.scrollTo({top:0,behavior:'smooth'});break}
-    case'tpl':{const tp=TPL[Number(id)];if(!tp||!B.draft)break;B.draft.name=tp.name;B.draft.response=tp.response;refresh();break}
-    case'perm':{if(!B.draft||!PERM[v])break;B.draft.permission=v;document.querySelectorAll('[data-bot="perm"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));break}
-    case'cd':{if(!B.draft)break;B.draft.cooldown=v;const i=$id('botC');if(i)i.value=v;break}
-    case'var':{const ta=$id('botR');if(!ta||!B.draft)break;
-      const s=ta.selectionStart==null?ta.value.length:ta.selectionStart,en=ta.selectionEnd==null?s:ta.selectionEnd;
-      ta.value=(ta.value.slice(0,s)+v+ta.value.slice(en)).slice(0,400);ta.focus();const p=Math.min(s+v.length,ta.value.length);ta.setSelectionRange(p,p);
-      B.draft.response=ta.value;const c=$id('botCnt');if(c)c.textContent=ta.value.length+'/400';break}
+    case'new':openForm();break;
+    case'edit':openForm(id);break;
+    case'switch':switchChannel(t.dataset.ch);break;
+    case'addch':addChannel();break;
+    case'rmch':removeChannel();break;
   }
 });
 window.PanelBot={page};

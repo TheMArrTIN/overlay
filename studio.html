@@ -32,10 +32,23 @@ body.ov #ovz{display:block}
 .curmk svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .curmk .cn{position:absolute;left:24px;top:22px;white-space:nowrap;padding:3px 9px;border-radius:8px;background:rgba(12,12,14,.82);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 20px/26px Inter,sans-serif}
 body.ed #vp.draw{cursor:crosshair}body.ed #vp.draw .it{cursor:crosshair}
-#bar #aDraw.on{background:rgba(223,57,57,.2)!important;color:#fff!important}
+body.ed #vp.erase{cursor:cell}
+/* рисунки — слой-разметка, а не объекты: их нельзя выделить/перетащить */
+.it.drw{pointer-events:none}
+.ed .it.drw::after{display:none}
+#bar #aDraw.on,#bar #aCur.on{background:rgba(223,57,57,.2)!important;color:#fff!important}
+/* у кнопки курсора — заливка, чтобы стрелка читалась даже в 16px */
+#aCur .ic{fill:currentColor;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round}
 /* ---- док кисти ---- */
 #dbar{position:fixed;left:50%;bottom:calc(124px + var(--sa));transform:translateX(-50%) translateY(8px);z-index:60;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--panel);box-shadow:0 10px 32px rgba(0,0,0,.45);font-size:12px;color:var(--mute)}
 #dbar.on{display:flex;transform:translateX(-50%)}
+#dbar .ttl{color:var(--text);font-weight:600}
+#dbar .tool{height:30px;padding:0 10px;gap:6px;border-radius:9px;background:rgba(255,255,255,.06);color:var(--text);font-weight:600}
+#dbar button{white-space:nowrap}
+#dbar .tool:hover{background:rgba(255,255,255,.11)}
+#dbar .tool.on{background:rgba(223,57,57,.22);color:#fff}
+#dbar .clr{height:30px;padding:0 10px;gap:6px;border-radius:9px;background:rgba(223,57,57,.12);color:#ff9b9b;font-weight:600}
+#dbar .clr:hover{background:rgba(223,57,57,.2);color:#fff}
 #dbar .sw{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);transform:none}
 #dbar .sw:hover{background:var(--c);border-color:rgba(255,255,255,.35)}
 #dbar .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
@@ -43,11 +56,7 @@ body.ed #vp.draw{cursor:crosshair}body.ed #vp.draw .it{cursor:crosshair}
 #dbar input[type=range]{width:90px;accent-color:var(--accL)}
 #dbar .dot{border-radius:50%;background:currentColor;flex:none}
 #dbar .ok{padding:6px 12px;background:var(--text);color:var(--accT);font-weight:700}
-#curOn{position:fixed;left:70px;top:calc(70px + var(--st));right:auto;z-index:60;display:none;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(20,20,24,.92);border:1px solid var(--line2);color:var(--text);font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#curOn.on{display:inline-flex}
-#curOn i{width:8px;height:8px;border-radius:50%;background:var(--accL);box-shadow:0 0 0 4px rgba(223,57,57,.16);animation:curpulse 1.6s ease-in-out infinite}
-@keyframes curpulse{50%{opacity:.35}}
-@media(max-width:700px){#dbar{bottom:calc(112px + var(--sa));gap:6px;padding:7px 9px}#dbar .sz input{width:64px}#curOn{left:8px;top:calc(54px + var(--st))}}
+@media(max-width:700px){#dbar{bottom:calc(112px + var(--sa));gap:6px;padding:7px 9px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px)}#dbar .sz input{width:64px}}
 
 /* ---- items ---- */
 .it{position:absolute;left:0;top:0;transform-origin:0 0;cursor:move;user-select:none;-webkit-user-select:none;transition:opacity var(--d,450ms) ease,filter var(--d,450ms) ease,visibility var(--d,450ms)}
@@ -333,14 +342,17 @@ button{border-color:transparent;background:var(--hi)}
 <div id="top" class="box"><button id="link" type="button" class="pri" data-ic="link" title="Скопировать ссылку для OBS"><span class="lbl">Ссылка для OBS</span></button><span id="st" role="status" aria-live="polite"><i></i><span>локально</span></span></div>
 <div id="zw"><button id="helpB" class="box" type="button" data-ic="help" title="Горячие клавиши (?)" aria-label="Горячие клавиши"></button><div id="zm" class="box"><button id="zOut" type="button" title="Уменьшить" aria-label="Уменьшить">−</button><span id="zPct">40%</span><button id="zIn" type="button" title="Увеличить" aria-label="Увеличить">+</button></div></div>
 <div id="bar" class="box" role="toolbar" aria-label="Инструменты">
-  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (ПКМ → Рисовать)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
+  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aCur" type="button" data-ic="pointer" title="Показывать курсор на стриме" aria-pressed="false"><span class="lbl">Курсор</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
 </div>
-<div id="dbar" role="toolbar" aria-label="Кисть">
-  <span>Кисть</span><span id="dSw" style="display:flex;gap:6px"></span>
-  <span class="sz"><input id="dW" type="range" min="2" max="24" step="1" value="6" aria-label="Толщина линии"><i class="dot" id="dDot" style="width:10px;height:10px"></i></span>
+<div id="dbar" role="toolbar" aria-label="Рисование">
+  <span class="ttl">Рисование</span>
+  <button id="dBrush" type="button" class="tool on" data-ic="brush" title="Кисть" aria-pressed="true"><span>Кисть</span></button>
+  <button id="dErase" type="button" class="tool" data-ic="eraser" title="Ластик: проведите по рисунку" aria-pressed="false"><span>Ластик</span></button>
+  <span id="dSw" style="display:flex;gap:6px"></span>
+  <span class="sz"><input id="dW" type="range" min="2" max="40" step="1" value="6" aria-label="Толщина кисти и ластика"><i class="dot" id="dDot" style="width:10px;height:10px"></i></span>
+  <button id="dClear" type="button" class="clr" data-ic="trash" title="Удалить все рисунки на сцене">Очистить всё</button>
   <button id="dDone" class="ok" type="button">Готово</button>
 </div>
-<div id="curOn" role="button" tabindex="0" title="Выключить показ курсора"><i></i><span>Курсор в эфире</span></div>
 <div id="ctx" role="menu" hidden><div class="ch" id="ctxH">ЭЛЕМЕНТ</div>
 <div class="has"><button type="button" data-sub data-ic="plus"><span>Добавить</span><i class="more">›</i></button><div class="sub" role="menu">
 <button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-drw data-ic="brush"><span>Рисовать</span></button></div></div>
@@ -422,7 +434,6 @@ function clean(a){
     let id=str(o.id,24).replace(/[^\w-]/g,'')||uid();while(seen.has(id))id=uid();seen.add(id);
     const pt=[];
     if(o.type==='draw'&&Array.isArray(o.pt)){const n=Math.min(o.pt.length,3200);for(let i=0;i<n;i++){const v=parseFloat(o.pt[i]);if(isFinite(v))pt.push(Math.round(Math.min(20000,Math.max(-20000,v))*10)/10)}}
-    const au=String(o.author||'').trim().replace(/[\u0000-\u001f]/g,'').slice(0,25);
     return {id,type:o.type,
       x:num(o.x,0,-20000,20000),y:num(o.y,0,-20000,20000),s:num(o.s,1,.05,20),rot:num(o.rot,0,-360,360),op:num(o.op,1,0,1),
       visible:o.visible!==false,locked:!!o.locked,anim:ANIMS.includes(o.anim)?o.anim:'',fx:FXS.includes(o.fx)?o.fx:'fade',dur:num(o.dur,450,50,3000),
@@ -432,7 +443,7 @@ function clean(a){
       channel:typeof o.channel==='string'&&/^[a-z0-9_]{1,25}$/i.test(o.channel)?o.channel.toLowerCase():'',t0:num(o.t0,Date.now(),0,4e12),
       src:typeof o.src==='string'&&/^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/.test(o.src)?o.src.slice(0,400000):'',
       url:typeof o.url==='string'&&/^https:\/\//i.test(o.url)?o.url.slice(0,2000):'',
-      pt,lw:num(o.lw,6,1,40),author:au};
+      pt,lw:num(o.lw,6,1,40)};
   }).filter(it=>it&&!(it.type==='img'&&!it.src)&&!(it.type==='web'&&!it.url)&&!(it.type==='twitch'&&!it.channel)&&!(it.type==='draw'&&it.pt.length<2));
 }
 // Realtime-сообщение ограничено по размеру: большую сцену (с вставленными картинками) шлём как 'refresh'
@@ -480,7 +491,7 @@ function mkHist(max){
 
 let items=[],sel=null,view={x:80,y:110,k:.4},bc=null,ch=null,chReady=false,sess=null,myKey='';
 try{bc=new BroadcastChannel('hs-scene')}catch(e){}
-const base={w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,author:'',pt:[]};
+const base={w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,pt:[]};
 const mkItem=o=>Object.assign({id:uid()},base,o);
 const demo=()=>[mkItem({type:'text',text:'Привет, стрим!',x:640,y:420,s:1.6,color:'#ffffff',anim:'float',glow:24}),mkItem({type:'widget',x:70,y:60,t0:Date.now()})];
 const DEMO=Q.has('demo');
@@ -517,7 +528,9 @@ const IC={
  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
  brush:'<path d="M9.06 11.9 17.13 3.83a2.85 2.85 0 1 1 4.03 4.03l-8.07 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
- cursor:'m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z'
+ eraser:'<path d="m7 21-4-4 10-10a2.83 2.83 0 0 1 4 0l3 3a2.83 2.83 0 0 1 0 4L11 21H7z"/><path d="m10 11 6 6"/>',
+ cursor:'M5 2v16l4.3-4.3 3.2 6.5 3-1.5-3.2-6.4H18z',
+ pointer:'<path d="M5 2v16l4.3-4.3 3.2 6.5 3-1.5-3.2-6.4H18z"/>'
 };
 // только статичные строки из IC — никаких пользовательских данных
 const ico=(n,s)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
@@ -667,15 +680,14 @@ function fill(el,it){
     let mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
     for(let i=0;i<p.length;i+=2){const px=p[i],py=p[i+1];if(px<mnx)mnx=px;if(px>mxx)mxx=px;if(py<mny)mny=py;if(py>mxy)mxy=py}
     if(!isFinite(mnx)){mnx=mny=0;mxx=mxy=1}
-    const lw=it.lw||6,pad=lw/2+3,w=Math.max(1,mxx-mnx)+pad*2,h=Math.max(1,mxy-mny)+pad*2,cap=it.author?26:0;
-    const sig=it.color+'|'+lw+'|'+it.author+'|'+p.length+'|'+mnx+','+mny+','+mxx+','+mxy;
+    const lw=it.lw||6,pad=lw/2+3,w=Math.max(1,mxx-mnx)+pad*2,h=Math.max(1,mxy-mny)+pad*2;
+    const sig=it.color+'|'+lw+'|'+p.length+'|'+mnx+','+mny+','+mxx+','+mxy;
     if(n._dsig!==sig){
       n._dsig=sig;n.textContent='';
-      const sv=svgEl('svg',{width:w,height:h+cap,viewBox:'0 0 '+w+' '+(h+cap)});
+      const sv=svgEl('svg',{width:w,height:h,viewBox:'0 0 '+w+' '+h});
       sv.style.display='block';sv.style.overflow='visible';let d='';
       for(let i=0;i<p.length;i+=2){const px=p[i]-mnx+pad,py=p[i+1]-mny+pad;d+=(i?'L':'M')+Math.round(px*10)/10+' '+Math.round(py*10)/10}
       sv.append(svgEl('path',{d,fill:'none',stroke:it.color,'stroke-width':lw,'stroke-linecap':'round','stroke-linejoin':'round'}));
-      if(it.author){const tx=svgEl('text',{x:w/2,y:h+17,fill:it.color,'font-size':18,'font-family':'Inter,sans-serif','font-weight':600,'text-anchor':'middle'});tx.textContent=it.author;sv.append(tx)}
       n.append(sv);
     }
   }else if(it.type==='web'||it.type==='twitch'){
@@ -688,7 +700,10 @@ function fill(el,it){
       fr.scrolling='no';fr.setAttribute('allowtransparency','true');n.appendChild(fr)}
   }
   if(!el._boot)el.classList.toggle('hid',!it.visible);
-  el.classList.toggle('sel',!ov&&it.id===sel);el.classList.toggle('lock',!!it.locked);handles(el,it);
+  el.classList.toggle('sel',!ov&&it.id===sel);el.classList.toggle('lock',!!it.locked);
+  el.classList.toggle('drw',it.type==='draw');
+  if(it.type==='draw'){const h=el.querySelector('.hd');if(h)h.remove()}
+  else handles(el,it);
 }
 const HS=['nw','n','ne','e','se','s','sw','w'];
 function handles(el,it){
@@ -873,7 +888,7 @@ if(ov){
     $('#curWs').textContent=WSK||'Стример';
     $('#empty').style.display=(items.length||bgOn)?'none':'';
     $('#scT').textContent='Сцены'+(WSK?' · '+WSK:'');scenesUI();
-    const L=$('#layers'),want=[...items].reverse(),keep=new Set(want.map(i=>i.id));
+    const L=$('#layers'),objs=items.filter(i=>i.type!=='draw'),want=[...objs].reverse(),keep=new Set(want.map(i=>i.id));
     LR.forEach((r,id)=>{if(!keep.has(id)){LR.delete(id);r.classList.add('out');wait(()=>r.remove(),190)}});
     let ref=L.firstElementChild;
     want.forEach(it=>{
@@ -882,7 +897,7 @@ if(ov){
       while(ref&&ref.classList.contains('out')&&ref!==r)ref=ref.nextElementSibling;
       if(ref===r)ref=ref.nextElementSibling;else L.insertBefore(r,ref);
     });
-    $('#lyE').hidden=items.length>0;
+    $('#lyE').hidden=objs.length>0;
     $('#aClr').disabled=!items.length;
     histUI();
   }
@@ -958,27 +973,49 @@ if(ov){
     if(!it){toast('Не удалось добавить: проверьте ссылку (только https://) или ник');return}
     if(items.length>=200){toast('На сцене уже 200 элементов — это максимум');return}
     snap();items.push(it);sel=it.id;commit()};
-  // ---- рисование от руки: ПКМ → «Рисовать», ЛКМ ведёт линию ----
+  // ---- рисование от руки: слой-разметка, без объектов, с ластиком ----
   const nick=()=>myLogin||'гость';
   const PAL=['#ff4d4d','#ffffff','#111111','#ffd23f','#3ddc97','#4cc9f0','#ff5cc8'];
-  let drawMode=false,drawColor=PAL[0],drawW=6,stroke=null,liveEl=null;
+  let drawMode=false,drawTool='brush',drawColor=PAL[0],drawW=6,stroke=null,liveEl=null,erasing=false,erasePre=null,eraseDid=false;
   const dSw=$('#dSw');
   PAL.forEach(c=>{const b=mkEl('button','sw');b.type='button';b.style.setProperty('--c',c);b.title='Цвет кисти '+c;b.setAttribute('aria-label','Цвет кисти '+c);b.onclick=()=>{drawColor=c;syncSw()};dSw.append(b)});
   function syncSw(){
     [...dSw.children].forEach((b,i)=>b.classList.toggle('on',PAL[i]===drawColor));
     const d=$('#dDot');if(d){d.style.color=drawColor;d.style.width=d.style.height=(drawW+4)+'px'}
   }
-  syncSw();
-  const dWEl=$('#dW');dWEl.addEventListener('input',()=>{drawW=Math.min(24,Math.max(2,parseInt(dWEl.value,10)||6));syncSw()});
+  function syncTool(){
+    const b=$('#dBrush'),e=$('#dErase');
+    if(b){b.classList.toggle('on',drawTool==='brush');b.setAttribute('aria-pressed',drawTool==='brush'?'true':'false')}
+    if(e){e.classList.toggle('on',drawTool==='eraser');e.setAttribute('aria-pressed',drawTool==='eraser'?'true':'false')}
+    vp.classList.toggle('erase',drawMode&&drawTool==='eraser');
+    dSw.style.opacity=drawTool==='eraser'?'.35':'1';
+  }
+  syncSw();syncTool();
+  const dWEl=$('#dW');dWEl.addEventListener('input',()=>{drawW=Math.min(40,Math.max(2,parseInt(dWEl.value,10)||6));syncSw()});
   $('#dDone').onclick=()=>setDraw(false);
-  $('#curOn').onclick=()=>setCursor(false);
-  $('#curOn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setCursor(false)}};
+  function setTool(t){
+    drawTool=t==='eraser'?'eraser':'brush';
+    if(drawTool==='eraser')finishStroke(true);
+    syncTool();
+    toast(drawTool==='eraser'?'Ластик: проведите по рисунку, чтобы стереть':'Кисть: зажмите ЛКМ и рисуйте');
+  }
+  $('#dBrush').onclick=()=>setTool('brush');
+  $('#dErase').onclick=()=>setTool('eraser');
+  $('#dClear').onclick=async()=>{
+    const n=items.filter(i=>i.type==='draw').length;
+    if(!n){toast('На сцене нет рисунков');return}
+    const ok=await modal.confirm({title:'Очистить все рисунки?',text:'Будет удалено рисунков: '+n+'. Это можно отменить сочетанием Ctrl+Z.',confirm:'Очистить всё',danger:true});
+    if(!ok)return;
+    snap();items=items.filter(i=>i.type!=='draw');
+    if(sel&&!items.some(i=>i.id===sel))sel=null;
+    commit();
+  };
   function setDraw(on){
     drawMode=!!on;
-    if(!drawMode)finishStroke(true);
+    if(!drawMode){finishStroke(true);finishErase();}
     const b=$('#aDraw');if(b){b.classList.toggle('on',drawMode);b.setAttribute('aria-pressed',drawMode?'true':'false')}
-    vp.classList.toggle('draw',drawMode);$('#dbar').classList.toggle('on',drawMode);
-    if(drawMode)toast('Рисуем: зажмите ЛКМ на полотне. ПКМ или Esc — выйти');
+    vp.classList.toggle('draw',drawMode);syncTool();$('#dbar').classList.toggle('on',drawMode);
+    if(drawMode)toast(drawTool==='eraser'?'Ластик включён: проведите по рисунку. Esc — выйти':'Рисуем: зажмите ЛКМ на полотне. Esc — выйти');
   }
   function strokePreview(){
     const st=stroke;if(!st)return;const p=st.pts;
@@ -1014,16 +1051,42 @@ if(ov){
     const pad=drawW/2+3,ox=mnx-pad,oy=mny-pad,pt=[];
     for(let i=0;i<p.length;i+=2)pt.push(Math.round((p[i]-ox)*10)/10,Math.round((p[i+1]-oy)*10)/10);
     if(items.length>=200){toast('На сцене уже 200 элементов — это максимум');return}
-    const it=clean([mkItem({type:'draw',x:Math.round(ox),y:Math.round(oy),pt,color:drawColor,lw:drawW,author:nick()})])[0];
+    const it=clean([mkItem({type:'draw',x:Math.round(ox),y:Math.round(oy),pt,color:drawColor,lw:drawW})])[0];
     if(!it)return;
-    snap();items.push(it);sel=it.id;commit();
+    snap();items.push(it);commit();
   }
-  // ---- показ курсора на стриме: двойной клик ЛКМ ----
+  // ластик: стирает рисунок целиком, если вести по его линии (объекты не трогает)
+  function eraseAt(e){
+    if(!erasing)return;
+    const sx=e.clientX,sy=e.clientY,r=Math.max(10,drawW*view.k/2+8),r2=r*r;
+    const before=items.length;
+    items=items.filter(it=>{
+      if(it.type!=='draw')return true;
+      const p=it.pt||[];
+      for(let i=0;i<p.length;i+=2){
+        const x=(it.x+p[i])*view.k+view.x,y=(it.y+p[i+1])*view.k+view.y;
+        if((x-sx)*(x-sx)+(y-sy)*(y-sy)<=r2)return false;
+      }
+      return true;
+    });
+    if(items.length!==before){eraseDid=true;sync(world);layers()}
+  }
+  function finishErase(cancel){
+    if(!erasing)return;
+    const did=eraseDid,pre=erasePre;erasing=false;erasePre=null;eraseDid=false;
+    if(did&&!cancel&&pre){hist.pushRaw(pre);commit()}
+    else if(did)commit();
+  }
+  function startErase(e){
+    erasing=true;eraseDid=false;erasePre=items.map(o=>Object.assign({},o));
+    eraseAt(e);
+  }
+  // ---- показ курсора на стриме: кнопка «Курсор» в нижней панели ----
   let curLast=0;
   function setCursor(on){
     curOn=!!on;
     if(!curOn)curHide();
-    const b=$('#curOn');if(b)b.classList.toggle('on',curOn);
+    const b=$('#aCur');if(b){b.classList.toggle('on',curOn);b.setAttribute('aria-pressed',curOn?'true':'false')}
     toast(curOn?'Показ курсора включён: двигайте мышью по полотну':'Показ курсора выключен');
   }
   function sendCur(e){
@@ -1035,10 +1098,7 @@ if(ov){
   }
   curEd=mkCursor(world);
   $('#aDraw').onclick=()=>setDraw(!drawMode);
-  vp.addEventListener('dblclick',e=>{
-    if(drawMode||e.target.closest('.it'))return;
-    e.preventDefault();setCursor(!curOn);
-  });
+  $('#aCur').onclick=()=>setCursor(!curOn);
   vp.addEventListener('pointermove',e=>{if(curOn&&!drawMode)sendCur(e)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawMode)setDraw(false)});
   function doResize(dr,dx,dy){
@@ -1076,7 +1136,8 @@ if(ov){
     if(drawMode){
       if(e.pointerType==='mouse'&&e.button!==0)return;
       e.preventDefault();try{vp.setPointerCapture(e.pointerId)}catch(_){}
-      startStroke(e);return;
+      if(drawTool==='eraser')startErase(e);else startStroke(e);
+      return;
     }
     if(e.pointerType==='mouse'&&e.button!==0&&e.button!==1)return;
     try{vp.setPointerCapture(e.pointerId)}catch(_){}
@@ -1088,12 +1149,13 @@ if(ov){
     if(hd){const e2=hd.closest('.it'),it=items.find(i=>i.id===e2.dataset.id),n=e2.firstChild;if(!it)return;
       drag={m:'rs',d:hd.dataset.d,it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,os:it.s,ow:it.w,oh:it.h,bw:n.offsetWidth,bh:n.offsetHeight,pre:pre()};return}
     const el=e.target.closest('.it');
-    if(el){const it=items.find(i=>i.id===el.dataset.id);if(!it)return;if(sel!==it.id)select(it.id);
+    if(el&&!el.classList.contains('drw')){const it=items.find(i=>i.id===el.dataset.id);if(!it)return;if(sel!==it.id)select(it.id);
       if(!it.locked){drag={m:'item',it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,pre:pre()}}}
     else{if(sel)select(null);drag={m:'pan',sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y};vp.classList.add('pan')}
   });
   vp.addEventListener('pointermove',e=>{
     if(stroke){extendStroke(e);return}
+    if(erasing){eraseAt(e);return}
     const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
     if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d),r=k/pinch.k,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
       view.k=k;view.x=cx-(pinch.mx-pinch.vx)*r;view.y=cy-(pinch.my-pinch.vy)*r;apply();return}
@@ -1103,7 +1165,7 @@ if(ov){
       if(!drag.q){const dd=drag;dd.q=1;setTimeout(()=>{dd.q=0;lastLive=Date.now();send('pos',{id:dd.it.id,x:dd.it.x,y:dd.it.y})},50)}}
     else{view.x=drag.ox+dx;view.y=drag.oy+dy;apply()}
   });
-  const pend=e=>{if(stroke){finishStroke();return}ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}finishDrag()};
+  const pend=e=>{if(stroke){finishStroke();return}if(erasing){finishErase();return}ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}finishDrag()};
   vp.addEventListener('pointerup',pend);vp.addEventListener('pointercancel',pend);
   vp.addEventListener('wheel',e=>{e.preventDefault();let dy=e.deltaY;if(e.deltaMode===1)dy*=33;else if(e.deltaMode===2)dy*=400;
     dy=Math.max(-240,Math.min(240,dy));const k=clampK(view.k*Math.exp(-dy*(e.ctrlKey?.01:.0015)));

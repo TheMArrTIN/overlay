@@ -1,5 +1,7 @@
 // Деплой: supabase functions deploy twitch-bot --no-verify-jwt
 // Секреты: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, BOT_USER_ID, EVENTSUB_SECRET, PANEL_URL
+// Чужие каналы: вход через Twitch должен запрашивать scope user:read:moderated_channels
+// (см. login.html). Токен панели приходит в body.twitch_token; им проверяем права модератора.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -159,30 +161,103 @@ async function ownLogin(user: any) {
   return String(m.preferred_username || m.user_name || "").toLowerCase();
 }
 
+// пользователь по его Twitch-токену панели: проверяем, что токен принадлежит тому же аккаунту
+async function tokenUser(token: string) {
+  const r = await fetch("https://api.twitch.tv/helix/users", {
+    headers: { "Client-Id": CID, Authorization: "Bearer " + token },
+  });
+  if (r.status !== 200) return null;
+  const j = await r.json();
+  const u = j?.data?.[0];
+  return u ? { id: String(u.id), login: String(u.login).toLowerCase() } : null;
+}
+
+// каналы, где пользователь модератор. Возвращает true/false, либо "scope", если токену не хватает прав
+async function isModerator(userId: string, token: string, channel: string): Promise<boolean | "scope" | "api"> {
+  let after = "";
+  for (let i = 0; i < 10; i++) {
+    const url = "https://api.twitch.tv/helix/moderation/channels?user_id=" + encodeURIComponent(userId) +
+      (after ? "&after=" + encodeURIComponent(after) : "");
+    const r = await fetch(url, { headers: { "Client-Id": CID, Authorization: "Bearer " + token } });
+    if (r.status === 401 || r.status === 403) return "scope";
+    if (r.status !== 200) return "api";
+    const j = await r.json();
+    // deno-lint-ignore no-explicit-any
+    if ((j.data || []).some((c: any) => String(c.broadcaster_login).toLowerCase() === channel)) return true;
+    after = j?.pagination?.cursor || "";
+    if (!after) break;
+  }
+  return false;
+}
+
+// проверка: канал свой, либо пользователь там модератор. Токен панели обязателен только для чужого канала.
+async function canManage(own: string, channel: string, token: string) {
+  if (!own) return { ok: false, code: "no_identity", error: "Не удалось определить ваш канал Twitch. Войдите через Twitch заново." };
+  if (channel === own) return { ok: true };
+  if (!token) return { ok: false, code: "need_twitch", error: "Чтобы добавить чужой канал, подтвердите доступ к Twitch." };
+  const u = await tokenUser(token);
+  if (!u || u.login !== own) return { ok: false, error: "Twitch-токен не совпадает с аккаунтом панели. Войдите заново." };
+  const mod = await isModerator(u.id, token, channel);
+  if (mod === "scope") {
+    return { ok: false, code: "need_scope", error: "Нужно разрешение Twitch «user:read:moderated_channels», чтобы проверить ваши права модератора." };
+  }
+  if (mod !== true) return { ok: false, code: "no_rights", error: "Вы не бродкастер и не модератор канала " + channel + ". Добавить бота может только владелец канала или его модератор." };
+  return { ok: true };
+}
+
 async function manage(req: Request) {
   const auth = req.headers.get("authorization") || "";
   const uc = createClient(SB_URL, ANON, { global: { headers: { Authorization: auth } } });
   const { data: { user } } = await uc.auth.getUser();
   if (!user) return json({ ok: false, error: "Нужно войти в аккаунт" }, 401);
 
-  let body: { action?: string; channel?: string };
+  let body: { action?: string; channel?: string; twitch_token?: string };
   try { body = await req.json(); } catch { return json({ ok: false, error: "Неверный запрос" }, 400); }
   const own = await ownLogin(user);
+
   if (body.action === "whoami") {
     return own ? json({ ok: true, channel: own }) : json({ ok: false, error: "Не удалось определить ваш канал Twitch" }, 404);
   }
+  if (body.action === "list") {
+    const { data, error } = await db.from("bot_settings")
+      .select("channel,enabled,twitch_id").eq("owner", user.id).order("channel");
+    if (error) return json({ ok: false, error: "Не удалось загрузить каналы" }, 500);
+    return json({ ok: true, own, channels: data || [] });
+  }
+
   const channel = String(body.channel || "").toLowerCase();
-  // v1: бот включается только на собственном канале пользователя
-  if (!own || channel !== own) return json({ ok: false, error: "Бота можно включить только на своём канале" }, 403);
+  if (!/^[a-z0-9_]{1,25}$/.test(channel)) return json({ ok: false, error: "Неверный ник канала" }, 400);
+  if (body.action === "remove" && channel === own) {
+    return json({ ok: false, error: "Свой канал убрать нельзя, его можно только выключить" }, 403);
+  }
+  if (!["enable", "disable", "remove"].includes(String(body.action))) {
+    return json({ ok: false, error: "Неизвестное действие" }, 400);
+  }
 
-  const { data: cur } = await db.from("bot_settings").select("sub_id").eq("owner", user.id).eq("channel", channel).maybeSingle();
+  const { data: cur } = await db.from("bot_settings").select("sub_id,enabled").eq("owner", user.id).eq("channel", channel).maybeSingle();
 
-  if (body.action === "disable") {
-    await dropSub(cur?.sub_id ?? null);
-    await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: false, sub_id: null }, { onConflict: "owner,channel" });
+  if (body.action === "disable" || body.action === "remove") {
+    if (!cur) return json({ ok: false, error: "Бот не подключён к этому каналу" }, 404);
+    await dropSub(cur.sub_id ?? null);
+    if (body.action === "remove") {
+      const { error } = await db.from("bot_settings").delete().eq("owner", user.id).eq("channel", channel);
+      if (error) return json({ ok: false, error: "Не удалось убрать канал" }, 500);
+    } else {
+      await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: false, sub_id: null }, { onConflict: "owner,channel" });
+    }
     return json({ ok: true });
   }
-  if (body.action !== "enable") return json({ ok: false, error: "Неизвестное действие" }, 400);
+
+  // enable
+  const rights = await canManage(own, channel, String(body.twitch_token || ""));
+  if (!rights.ok) return json(rights, 403);
+
+  // один активный бот на канал: не перетираем настройки другого аккаунта
+  const { data: other } = await db.from("bot_settings")
+    .select("owner").eq("channel", channel).eq("enabled", true).neq("owner", user.id).limit(1);
+  if (other && other.length) {
+    return json({ ok: false, code: "taken", error: "Бот уже подключён к каналу " + channel + " с другого аккаунта. Сначала выключите его там." }, 409);
+  }
 
   const ur = await helix("/users?login=" + encodeURIComponent(channel));
   const uj = await ur.json();

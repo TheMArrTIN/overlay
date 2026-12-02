@@ -8,6 +8,5 @@
 .bt-chip{border:0!important;background:rgba(255,255,255,.06)!important}
 .bt-chip:hover{background:rgba(255,255,255,.11)!important}
 .bt-seg{background:rgba(255,255,255,.06)!important}
-.bt-in,.bt-pre{border-color:rgba(255,255,255,.09)!important;background:rgba(255,255,255,.05)!important}
-.bt-sw{background:rgba(255,255,255,.14)!important}
+.bt-in,.bt-pre{border-color:rgba(255,255,255,.09)!important;background-color:rgba(255,255,255,.05)!important}
 .bt-hd h3{font:600 20px/28px Manrope,sans-serif!important}
