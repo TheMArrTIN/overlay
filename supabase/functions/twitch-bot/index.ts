@@ -1,7 +1,8 @@
 // Деплой: supabase functions deploy twitch-bot --no-verify-jwt
 // Секреты: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, BOT_USER_ID, EVENTSUB_SECRET, PANEL_URL
 // Чужие каналы: вход через Twitch должен запрашивать scope user:read:moderated_channels
-// (см. login.html). Токен панели приходит в body.twitch_token; им проверяем права модератора.
+// (см. login.html). Токен панели приходит в body.twitch_token; по нему определяем,
+// кто именно вошёл (бродкастер/модератор), и проверяем права на канал.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -161,24 +162,34 @@ async function ownLogin(user: any) {
   return String(m.preferred_username || m.user_name || "").toLowerCase();
 }
 
-// пользователь по его Twitch-токену панели: проверяем, что токен принадлежит тому же аккаунту
-async function tokenUser(token: string) {
-  const r = await fetch("https://api.twitch.tv/helix/users", {
-    headers: { "Client-Id": CID, Authorization: "Bearer " + token },
+type TwitchTok = { id: string; login: string; clientId: string; scopes: string[] };
+
+// Проверяем токен через Twitch validate: так не важно, каким Twitch-приложением он выдан.
+// Возвращает владельца токена, client_id и выданные scopes.
+async function tokenUser(token: string): Promise<TwitchTok | null> {
+  const r = await fetch("https://id.twitch.tv/oauth2/validate", {
+    headers: { Authorization: "OAuth " + token },
   });
   if (r.status !== 200) return null;
   const j = await r.json();
-  const u = j?.data?.[0];
-  return u ? { id: String(u.id), login: String(u.login).toLowerCase() } : null;
+  if (!j?.user_id || !j?.login) return null;
+  return {
+    id: String(j.user_id),
+    login: String(j.login).toLowerCase(),
+    clientId: String(j.client_id || CID),
+    scopes: Array.isArray(j.scopes) ? j.scopes : [],
+  };
 }
 
 // каналы, где пользователь модератор. Возвращает true/false, либо "scope", если токену не хватает прав
-async function isModerator(userId: string, token: string, channel: string): Promise<boolean | "scope" | "api"> {
+async function isModerator(u: TwitchTok, token: string, channel: string): Promise<boolean | "scope" | "api"> {
+  if (!u.scopes.includes("user:read:moderated_channels")) return "scope";
   let after = "";
   for (let i = 0; i < 10; i++) {
-    const url = "https://api.twitch.tv/helix/moderation/channels?user_id=" + encodeURIComponent(userId) +
+    const url = "https://api.twitch.tv/helix/moderation/channels?user_id=" + encodeURIComponent(u.id) +
       (after ? "&after=" + encodeURIComponent(after) : "");
-    const r = await fetch(url, { headers: { "Client-Id": CID, Authorization: "Bearer " + token } });
+    // Client-Id берём из самого токена: панель и бот могут использовать разные Twitch-приложения
+    const r = await fetch(url, { headers: { "Client-Id": u.clientId, Authorization: "Bearer " + token } });
     if (r.status === 401 || r.status === 403) return "scope";
     if (r.status !== 200) return "api";
     const j = await r.json();
@@ -191,13 +202,20 @@ async function isModerator(userId: string, token: string, channel: string): Prom
 }
 
 // проверка: канал свой, либо пользователь там модератор. Токен панели обязателен только для чужого канала.
-async function canManage(own: string, channel: string, token: string) {
-  if (!own) return { ok: false, code: "no_identity", error: "Не удалось определить ваш канал Twitch. Войдите через Twitch заново." };
-  if (channel === own) return { ok: true };
+async function canManage(own: string, channel: string, token: string, known?: TwitchTok | null) {
+  if (own && channel === own) return { ok: true };
   if (!token) return { ok: false, code: "need_twitch", error: "Чтобы добавить чужой канал, подтвердите доступ к Twitch." };
-  const u = await tokenUser(token);
-  if (!u || u.login !== own) return { ok: false, error: "Twitch-токен не совпадает с аккаунтом панели. Войдите заново." };
-  const mod = await isModerator(u.id, token, channel);
+  const u = known || await tokenUser(token);
+  if (!u) {
+    return {
+      ok: false, code: "need_twitch",
+      error: "Twitch-токен просрочен или недействителен. Переподключите Twitch и попробуйте снова.",
+    };
+  }
+  // токен может принадлежать бродкастеру канала — тогда модерка не нужна
+  if (u.login === channel) return { ok: true };
+  if (own && u.login !== own) console.warn("twitch token account differs from panel", { own, login: u.login });
+  const mod = await isModerator(u, token, channel);
   if (mod === "scope") {
     return { ok: false, code: "need_scope", error: "Нужно разрешение Twitch «user:read:moderated_channels», чтобы проверить ваши права модератора." };
   }
@@ -213,7 +231,11 @@ async function manage(req: Request) {
 
   let body: { action?: string; channel?: string; twitch_token?: string };
   try { body = await req.json(); } catch { return json({ ok: false, error: "Неверный запрос" }, 400); }
-  const own = await ownLogin(user);
+  const token = String(body.twitch_token || "");
+  // Если панель прислала Twitch-токен, его владелец и есть текущий Twitch-аккаунт.
+  // Это надёжнее метаданных входа (аккаунт мог быть создан по email или привязан позже).
+  const tokenUserInfo = token ? await tokenUser(token) : null;
+  const own = (tokenUserInfo && tokenUserInfo.login) || await ownLogin(user);
 
   if (body.action === "whoami") {
     return own ? json({ ok: true, channel: own }) : json({ ok: false, error: "Не удалось определить ваш канал Twitch" }, 404);
@@ -249,7 +271,7 @@ async function manage(req: Request) {
   }
 
   // enable
-  const rights = await canManage(own, channel, String(body.twitch_token || ""));
+  const rights = await canManage(own, channel, token, tokenUserInfo);
   if (!rights.ok) return json(rights, 403);
 
   // один активный бот на канал: не перетираем настройки другого аккаунта

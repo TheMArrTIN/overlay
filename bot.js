@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=7"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=8"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -138,7 +138,7 @@ async function loadChannelData(){
 async function load(){
   const {sb,tmo}=P();B.state='loading';
   try{
-    const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami'}}),15000);
+    const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami',twitch_token:await twToken()}}),15000);
     if(w.error||!w.data||!w.data.channel)throw w.error||new Error('whoami');
     B.own=String(w.data.channel).toLowerCase();
     const r=await tmo(sb.from('bot_settings').select('channel,enabled').order('channel'),12000);
@@ -153,26 +153,35 @@ async function load(){
     B.state='ok';
   }catch(e){B.state='err'}
   refresh();
+  // если пользователь ушёл переподключать Twitch — продолжаем добавление канала автоматически
+  let pend='';
+  try{pend=sessionStorage.getItem('bot-pending')||''}catch(e){}
+  if(pend&&B.state==='ok'){
+    try{sessionStorage.removeItem('bot-pending')}catch(e){}
+    setTimeout(()=>enableChannel(pend),450);
+  }
 }
 
-async function reconnect(d){
+async function reconnect(d,ch){
   const go=await P().modal.confirm({
     title:'Нужен доступ к Twitch',
     text:(d&&d.code==='need_scope'?'Twitch не выдал нужное разрешение. ':'')+
-      'Чтобы проверить, что вы модератор канала, нужно заново войти через Twitch и разрешить чтение списка каналов. После входа вернитесь в панель и добавьте канал снова.',
+      'Чтобы проверить ваши права, нужно заново войти через Twitch и разрешить чтение списка каналов. После входа панель сама продолжит добавление канала.',
     confirm:'Переподключить Twitch',cancel:'Позже'});
   if(!go)return;
   try{
+    // вернувшись с Twitch, продолжим добавление этого канала автоматически
+    if(ch)sessionStorage.setItem('bot-pending',ch);
     await P().sb.auth.signInWithOAuth({provider:'twitch',options:{
-      scopes:['user:read:email','user:read:moderated_channels'],
+      scopes:'user:read:email user:read:moderated_channels',
       redirectTo:location.origin+location.pathname}});
-  }catch(e){P().toast('Не удалось открыть Twitch')}
+  }catch(e){try{sessionStorage.removeItem('bot-pending')}catch(x){}P().toast('Не удалось открыть Twitch')}
 }
 
 // понятные модальные окна вместо коротких тостов: права, занятый канал, токен
-async function failModal(d){
+async function failModal(d,ch){
   const code=d&&d.code;
-  if(code==='need_twitch'||code==='need_scope'){await reconnect(d);return true}
+  if(code==='need_twitch'||code==='need_scope'){await reconnect(d,ch);return true}
   if(code==='taken'){
     await P().modal.alert({title:'Канал уже занят',text:d.error||'Бот уже подключён к этому каналу с другого аккаунта.'});return true;
   }
@@ -198,7 +207,7 @@ async function toggle(){
       if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
       return;
     }
-    if(d&&!d.ok&&d.code){B.busy=false;refresh();if(await failModal(d))return}
+    if(d&&!d.ok&&d.code){B.busy=false;refresh();if(await failModal(d,B.channel))return}
     if(!d||!d.ok)throw new Error(d&&d.error||'Не удалось переключить бота');
     B.enabled=want;
     const c=B.channels.find(x=>x.channel===B.channel);if(c)c.enabled=want;
@@ -230,7 +239,7 @@ async function enableChannel(ch){
       if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
       return false;
     }
-    if(d&&!d.ok&&d.code){if(await failModal(d))return false}
+    if(d&&!d.ok&&d.code){if(await failModal(d,ch))return false}
     toast((d&&d.error)||'Не удалось добавить канал');
     return false;
   }catch(e){toast((await errMsg(e))||'Не удалось добавить канал');return false}
