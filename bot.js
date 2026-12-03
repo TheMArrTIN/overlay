@@ -28,7 +28,7 @@ const TPL=[
   {name:'lurk',response:'{user} уходит в лёрк, приятного просмотра!'},
   {name:'donate',response:'Поддержать стрим: https://...'}];
 const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:''};
-const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true});
+const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
 async function twToken(){try{const r=await P().sb.auth.getSession();return (r.data&&r.data.session&&r.data.session.provider_token)||''}catch(e){return ''}}
@@ -304,7 +304,7 @@ async function save(){
   if(!e&&B.cmds.length>=MAXC){toast('Максимум '+MAXC+' команд');return false}
   B.busy=true;
   try{
-    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false};
+    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true};
     const r=e?await sb.from('bot_commands').update(row).eq('id',e.id).select().single()
              :await sb.from('bot_commands').insert({...row,channel:B.channel}).select().single();
     if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return false}
@@ -361,7 +361,7 @@ function fill(w){
     const nm=el('div','bt-name','!'+c.name);nm.title='!'+c.name;
     const rp=el('div','bt-resp',c.response);rp.title=c.response;
     const tp=el('div','bt-type');
-    tp.append(sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true),el('span',0,'Сказать'));
+    tp.append(sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true),el('span',0,c.reply?'Ответ':'Сказать'));
     const acts=el('div','bt-acts');
     const eb=rowBtn('Редактировать','edit',c.id,'edit'),db=rowBtn('Удалить','del',c.id,'trash',true);
     eb.title=eb.ariaLabel='Изменить !'+c.name;db.title=db.ariaLabel='Удалить !'+c.name;
@@ -393,7 +393,7 @@ function openForm(id){
   if($id('botMo'))return;
   const c=id?B.cmds.find(x=>x.id===id):null;
   B.open=true;B.editId=c?c.id:null;
-  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false}:blank();
+  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true}:blank();
   const d=B.draft;
 
   const mo=el('div','mo bt-mo');mo.id='botMo';
@@ -434,7 +434,13 @@ function openForm(id){
   vr.append(vb);rf.append(vr);
 
   const tf=el('label','bt-f');tf.append(el('span',0,'Тип ответа'));
-  const sel=el('select','bt-in bt-sel');sel.add(new Option('Сказать — отправляет сообщение как обычно','say'));tf.append(sel);
+  const sel=el('select','bt-in bt-sel');
+  sel.add(new Option('Сказать — отправляет сообщение как обычно','say'));
+  sel.add(new Option('Ответить — отвечает на сообщение зрителя','reply'));
+  sel.value=d.reply?'reply':'say';
+  sel.onchange=()=>{d.reply=sel.value==='reply'};
+  tf.append(sel);
+  tf.append(el('p','bt-hint','Ответ появится в чате как реплай на сообщение, которое вызвало команду.'));
   gp.append(nf,fr,rf,tf);
 
   // ---- Условия ----

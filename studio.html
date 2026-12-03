@@ -13,7 +13,7 @@
     document.documentElement.classList.add('perf-lite');
 }catch(e){}})();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src https: data: blob:; media-src https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co wss://ycqczfrphjhsnelivact.supabase.co https://7tv.io; frame-src https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src https: data: blob:; media-src 'self' https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co wss://ycqczfrphjhsnelivact.supabase.co https://7tv.io; frame-src https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;500&family=Bangers&family=Pacifico&family=Press+Start+2P&display=swap">
@@ -85,6 +85,30 @@ body.ed #vp.erase{cursor:cell}
 .it iframe{display:block;border:0;width:100%;height:100%;pointer-events:none;background:transparent;color-scheme:normal}
 .wd{font-size:64px;font-weight:800;padding:18px 30px;border-radius:18px;background:rgba(24,16,18,.88);color:#fff;font-variant-numeric:tabular-nums;border:2px solid #df3939;box-shadow:0 0 30px rgba(223,57,57,.35)}
 .pulse{animation:pulse 1.6s ease-in-out infinite}.float{animation:float 3s ease-in-out infinite}.shake{animation:shake .6s linear infinite}.spin{animation:spin 6s linear infinite}
+/* ---- алерты: пиксельный стиль ---- */
+.it .in.al{white-space:normal;line-height:1.3;width:auto}
+.alc{--n:4px;--pxp:polygon(0 calc(var(--n)*3),var(--n) calc(var(--n)*3),var(--n) calc(var(--n)*2),calc(var(--n)*2) calc(var(--n)*2),calc(var(--n)*2) var(--n),calc(var(--n)*3) var(--n),calc(var(--n)*3) 0,calc(100% - var(--n)*3) 0,calc(100% - var(--n)*3) var(--n),calc(100% - var(--n)*2) var(--n),calc(100% - var(--n)*2) calc(var(--n)*2),calc(100% - var(--n)) calc(var(--n)*2),calc(100% - var(--n)) calc(var(--n)*3),100% calc(var(--n)*3),100% calc(100% - var(--n)*3),calc(100% - var(--n)) calc(100% - var(--n)*3),calc(100% - var(--n)) calc(100% - var(--n)*2),calc(100% - var(--n)*2) calc(100% - var(--n)*2),calc(100% - var(--n)*2) calc(100% - var(--n)),calc(100% - var(--n)*3) calc(100% - var(--n)),calc(100% - var(--n)*3) 100%,calc(var(--n)*3) 100%,calc(var(--n)*3) calc(100% - var(--n)),calc(var(--n)*2) calc(100% - var(--n)),calc(var(--n)*2) calc(100% - var(--n)*2),var(--n) calc(100% - var(--n)*2),var(--n) calc(100% - var(--n)*3),0 calc(100% - var(--n)*3));
+  position:relative;width:640px;padding:var(--n);background:var(--a);clip-path:var(--pxp);font-family:'Press Start 2P','Monocraft',monospace;color:#f3f0fb;
+  opacity:0;transform:translateY(24px);transition:opacity .35s steps(4),transform .35s steps(4)}
+.alc.on{opacity:1;transform:none}.alc.out{opacity:0;transform:translateY(-16px)}
+.alb{padding:20px 24px 18px;background-color:#0c0b12;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:8px 8px;clip-path:var(--pxp)}
+.alrow{display:flex;gap:22px;align-items:center}
+.alic{flex:none;display:grid;place-items:center;width:96px;height:96px;color:var(--a);background-color:#17151f;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:12px 12px;clip-path:var(--pxp)}
+.alic svg{display:block;filter:drop-shadow(0 0 0 var(--a))}
+.alt{min-width:0;flex:1}
+.all{display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.4;color:var(--a)}
+.all i{flex:none;width:8px;height:8px;background:var(--a)}
+.aln{margin:12px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;color:transparent;background:linear-gradient(90deg,#ff3b4e,var(--a));-webkit-background-clip:text;background-clip:text}
+.als{font-size:10px;line-height:1.7;color:#9b97b0}
+.alm{margin-top:10px;font-size:10px;line-height:1.8;color:#d9d5ea;word-break:break-word}
+.alr{height:8px;margin-top:18px;overflow:hidden}
+.alr i{display:block;width:100%;height:100%;background:repeating-linear-gradient(90deg,var(--a) 0 6px,transparent 6px 9px);animation:alr linear forwards;animation-timing-function:steps(36,end)}
+.alc.prev .alr i{animation:none}
+.in[data-ply] .prev{display:none}
+@keyframes alr{to{width:0}}
+#fields .alx{height:36px;padding:0 14px;border:0;border-radius:8px;background:#2a2640;color:#ece8ff;font:600 13px Inter,sans-serif;cursor:pointer;grid-column:1/-1}
+#fields .alx:hover{background:#363054}#fields .alx[disabled]{opacity:.5;cursor:default}
+#fields .alst{grid-column:1/-1;margin:0;font-size:12px;line-height:1.5;color:#9b97b0}
 @keyframes pulse{50%{transform:scale(1.08)}}@keyframes float{50%{transform:translateY(-14px)}}
 @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.pulse,.float,.shake,.spin{animation:none}}
@@ -357,7 +381,7 @@ button{border-color:transparent;background:var(--hi)}
 <div id="top" class="box"><button id="link" type="button" class="pri" data-ic="link" title="Скопировать ссылку для OBS"><span class="lbl">Ссылка для OBS</span></button><span id="st" role="status" aria-live="polite"><i></i><span>локально</span></span></div>
 <div id="zw"><button id="helpB" class="box" type="button" data-ic="help" title="Горячие клавиши (?)" aria-label="Горячие клавиши"></button><div id="zm" class="box"><button id="zOut" type="button" title="Уменьшить" aria-label="Уменьшить">−</button><span id="zPct">40%</span><button id="zIn" type="button" title="Увеличить" aria-label="Увеличить">+</button></div></div>
 <div id="bar" class="box" role="toolbar" aria-label="Инструменты">
-  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aCur" type="button" data-ic="pointer" title="Показывать курсор на стриме" aria-pressed="false"><span class="lbl">Курсор</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
+  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aCur" type="button" data-ic="pointer" title="Показывать курсор на стриме" aria-pressed="false"><span class="lbl">Курсор</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><button id="aAl" type="button" data-ic="bell" title="Алерт: новые фолловеры, подписки, рейды, битсы"><span class="lbl">Алерт</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
 </div>
 <div id="dbar" role="toolbar" aria-label="Рисование">
   <span class="ttl">Рисование</span>
@@ -370,7 +394,7 @@ button{border-color:transparent;background:var(--hi)}
 </div>
 <div id="ctx" role="menu" hidden><div class="ch" id="ctxH">ЭЛЕМЕНТ</div>
 <div class="has"><button type="button" data-sub data-ic="plus"><span>Добавить</span><i class="more">›</i></button><div class="sub" role="menu">
-<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-drw data-ic="brush"><span>Рисовать</span></button></div></div>
+<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-t="#aAl" data-ic="bell"><span>Алерт (фолловеры, рейды…)</span></button><button type="button" data-drw data-ic="brush"><span>Рисовать</span></button></div></div>
 <hr><button type="button" data-a="#fLock" data-need data-ic="lock"><span>Заблокировать / разблокировать</span></button><button type="button" data-a="#fEye" data-need data-ic="eye"><span>Показывать в оверлее / скрыть</span></button><button type="button" data-a="#fDup" data-need data-ic="copy"><span>Копия</span></button>
 <hr><button type="button" data-a="#undoB" data-ic="undo"><span>Отменить</span></button><button type="button" class="del" data-a="#fDel" data-need data-ic="trash"><span>Удалить</span></button></div>
 <div id="panel" class="box" role="region" aria-label="Свойства элемента">
@@ -433,7 +457,7 @@ document.body.classList.add(ov?'ov':'ed');if(ov)document.documentElement.classLi
 /*PURE:start*/
 // Чистые функции без DOM: их же проверяют node-тесты (tests/studio.test.js)
 const uid=()=>Math.random().toString(36).slice(2,9);
-const TYPES=['text','img','widget','web','twitch','draw'],ANIMS=['','pulse','float','shake','spin'],FXS=['fade','slide','pop','zoom','blur'],FONTS_OK=['Manrope','Bangers','Pacifico','Press Start 2P','Impact','Georgia','Consolas','Monocraft'];
+const TYPES=['text','img','widget','web','twitch','draw','alert'],AK=['all','follow','sub','gift','raid','bits'],ANIMS=['','pulse','float','shake','spin'],FXS=['fade','slide','pop','zoom','blur'],FONTS_OK=['Manrope','Bangers','Pacifico','Press Start 2P','Impact','Georgia','Consolas','Monocraft'];
 const num=(v,d,a,b)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const col=(v,d)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
@@ -458,7 +482,7 @@ function clean(a){
       channel:typeof o.channel==='string'&&/^[a-z0-9_]{1,25}$/i.test(o.channel)?o.channel.toLowerCase():'',t0:num(o.t0,Date.now(),0,4e12),
       src:typeof o.src==='string'&&/^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/.test(o.src)?o.src.slice(0,400000):'',
       url:typeof o.url==='string'&&/^https:\/\//i.test(o.url)?o.url.slice(0,2000):'',
-      pt,lw:num(o.lw,6,1,40)};
+      pt,lw:num(o.lw,6,1,40),ak:AK.includes(o.ak)?o.ak:'all',ad:num(o.ad,6,2,30),av:num(o.av,.6,0,1)};
   }).filter(it=>it&&!(it.type==='img'&&!it.src)&&!(it.type==='web'&&!it.url)&&!(it.type==='twitch'&&!it.channel)&&!(it.type==='draw'&&it.pt.length<2));
 }
 // Realtime-сообщение ограничено по размеру: большую сцену (с вставленными картинками) шлём как 'refresh'
@@ -506,7 +530,7 @@ function mkHist(max){
 
 let items=[],sel=null,view={x:80,y:110,k:.4},bc=null,ch=null,chReady=false,sess=null,myKey='';
 try{bc=new BroadcastChannel('hs-scene')}catch(e){}
-const base={w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,pt:[]};
+const base={ak:'all',ad:6,av:.6,w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,pt:[]};
 const mkItem=o=>Object.assign({id:uid()},base,o);
 const demo=()=>[mkItem({type:'text',text:'Привет, стрим!',x:640,y:420,s:1.6,color:'#ffffff',anim:'float',glow:24}),mkItem({type:'widget',x:70,y:60,t0:Date.now()})];
 const DEMO=Q.has('demo');
@@ -544,12 +568,13 @@ const IC={
  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',layers:'<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
  brush:'<path d="M9.06 11.9 17.13 3.83a2.85 2.85 0 1 1 4.03 4.03l-8.07 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',
  eraser:'<path d="m7 21-4-4 10-10a2.83 2.83 0 0 1 4 0l3 3a2.83 2.83 0 0 1 0 4L11 21H7z"/><path d="m10 11 6 6"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
  cursor:'M5 2v16l4.3-4.3 3.2 6.5 3-1.5-3.2-6.4H18z',
  pointer:'<path d="M5 2v16l4.3-4.3 3.2 6.5 3-1.5-3.2-6.4H18z"/>'
 };
 // только статичные строки из IC — никаких пользовательских данных
 const ico=(n,s)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-const TYPE_IC={text:'type',img:'image',web:'globe',twitch:'video',widget:'timer',draw:'brush'};
+const TYPE_IC={text:'type',img:'image',web:'globe',twitch:'video',widget:'timer',draw:'brush',alert:'bell'};
 
 // ---- SVG-помощники: рисунки на сцене и маркер курсора ----
 const SVGNS='http://www.w3.org/2000/svg';
@@ -615,6 +640,7 @@ function onMsg(e,p){
     if(it.type==='web'||it.type==='twitch'){it.w=num(p.w,it.w,60,4000);it.h=num(p.h,it.h,40,4000)}
     const el=$('#ovz').querySelector('[data-id="'+it.id+'"]');if(el)fill(el,it)}}
   else if(e==='cur'){lastLive=Date.now();curShow(p)}
+  else if(e==='alert'){fireAlert(p)}
 }
 if(bc)bc.onmessage=m=>{try{onMsg(m.data.e,m.data.p)}catch(_){}};
 let SB=null;
@@ -664,7 +690,7 @@ function ovSubscribe(){
   let c;
   try{
     c=sb.channel('ov:'+OKEY,{config:{private:true}});ovCh=c;
-    ['scene','pos','geo','refresh','cur'].forEach(ev=>c.on('broadcast',{event:ev},m=>onMsg(ev,m.payload)));
+    ['scene','pos','geo','refresh','cur','alert'].forEach(ev=>c.on('broadcast',{event:ev},m=>onMsg(ev,m.payload)));
     c.subscribe(st=>{
       if(c!==ovCh)return;
       if(st==='SUBSCRIBED'){ovTry=0;fetchOverlay()}
@@ -680,9 +706,77 @@ function connectOverlay(){
 
 // ---- элементы: отрисовка ----
 let els=[];
+
+// ---- алерты: новые фолловеры, подписки, подарки, рейды, битсы (пиксельная карточка + звук) ----
+const AKN={all:'Все события',follow:'Фолловеры',sub:'Подписки',gift:'Подарки',raid:'Рейды',bits:'Битсы'};
+const ALBL={follow:'Новый фолловер',sub:'Новая подписка',gift:'Подарок сообществу',raid:'Рейд на канал',bits:'Битсы'};
+const SMP={follow:{k:'follow',n:'TheMartin098'},sub:{k:'sub',n:'TheMartin098',v:3,m:'Спасибо за стрим!'},gift:{k:'gift',n:'TheMartin098',v:5},raid:{k:'raid',n:'TheMartin098',v:128},bits:{k:'bits',n:'TheMartin098',v:500,m:'Держи!'}};
+const sampleEv=k=>Object.assign({},SMP[k]||SMP.follow);
+const PIX={
+  follow:['.XX...XX.','XXXX.XXXX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','..XXXXX..','...XXX...','....X....'],
+  sub:['....X....','....X....','...XXX...','XXXXXXXXX','.XXXXXXX.','..XXXXX..','.XXX.XXX.','.XX...XX.','X.......X'],
+  gift:['..XX.XX..','.X..X..X.','XXXXXXXXX','X...X...X','XXXXXXXXX','X...X...X','X...X...X','X...X...X','XXXXXXXXX'],
+  raid:['XXXXXXX..','XXXXXXXX.','XXXXXXXXX','XXXXXXXX.','XXXXXXX..','X........','X........','X........','X........'],
+  bits:['..XXXXX..','.XXXXXXX.','XXXXXXXXX','.XXXXXXX.','..XXXXX..','...XXX...','....X....']};
+function pixSvg(k){
+  const m=PIX[k]||PIX.follow,h=m.length,w=m[0].length,sv=svgEl('svg',{viewBox:'0 0 '+w+' '+h,width:w*6,height:h*6,'shape-rendering':'crispEdges','aria-hidden':'true'});
+  m.forEach((r,y)=>{for(let x=0;x<w;x++)if(r[x]==='X')sv.append(svgEl('rect',{x,y,width:1,height:1,fill:'currentColor'}))});return sv;
+}
+function normEv(p){
+  if(!p||typeof p!=='object'||!ALBL[String(p.k)])return null;
+  return {k:String(p.k),n:str(p.n,40).trim()||'Аноним',v:Math.round(num(p.v,0,0,1e7)),m:str(p.m,140).trim()};
+}
+function alSub(e){
+  if(e.k==='follow')return 'Добро пожаловать на канал';
+  if(e.k==='sub')return e.v>1?'Подписка, месяцев подряд: '+e.v:'Оформлена подписка';
+  if(e.k==='gift')return 'Подарено подписок: '+(e.v||1);
+  if(e.k==='raid')return 'Зрителей в рейде: '+e.v;
+  return 'Отправлено битсов: '+e.v;
+}
+function alertCard(ev,it,prev){
+  const D=(c,t)=>{const e=document.createElement('div');e.className=c;if(t!=null)e.textContent=t;return e};
+  const c=D('alc'+(prev?' prev on':'')),b=D('alb'),row=D('alrow'),ic=D('alic'),tx=D('alt'),lb=D('all');
+  c.style.setProperty('--a',it.color);
+  ic.append(pixSvg(ev.k));lb.append(document.createElement('i'),ALBL[ev.k]);
+  const nm=D('aln',ev.n);nm.style.fontSize=(ev.n.length>20?14:ev.n.length>13?19:26)+'px';
+  tx.append(lb,nm,D('als',alSub(ev)));
+  if(ev.m)tx.append(D('alm',ev.m));
+  row.append(ic,tx);
+  const bar=D('alr'),f=document.createElement('i');f.style.animationDuration=it.ad+'s';bar.append(f);
+  b.append(row,bar);c.append(b);return c;
+}
+function alertFill(n,it){
+  const sig=it.ak+'|'+it.color+'|'+(ov?1:0);
+  if(n._asig===sig)return;n._asig=sig;
+  [...n.children].forEach(c=>{if(c.classList.contains('prev'))c.remove()});
+  if(!ov)n.prepend(alertCard(sampleEv(it.ak==='all'?'follow':it.ak),it,true));
+}
+let SND=null;
+function playSnd(v){
+  if(!(v>0))return;
+  try{if(!SND){SND=new Audio('chatterino.mp3');SND.preload='auto'}const a=SND.cloneNode();a.volume=Math.min(1,v);const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+function runAlert(el){
+  if(el._ab||!el._aq||!el._aq.length)return;
+  const t=el._t;if(!t){el._aq.length=0;return}
+  const ev=el._aq.shift(),host=el.firstChild;el._ab=1;
+  const c=alertCard(ev,t,false);host.dataset.ply='1';host.append(c);
+  void c.offsetWidth;c.classList.add('on');playSnd(t.av);
+  setTimeout(()=>{c.classList.remove('on');c.classList.add('out');
+    setTimeout(()=>{c.remove();if(!host.querySelector('.alc:not(.prev)'))delete host.dataset.ply;el._ab=0;runAlert(el)},450)},Math.max(2,t.ad)*1000);
+}
+// only — id одного элемента (проверка из панели); без него событие получают все подходящие алерты
+function fireAlert(p,only){
+  const ev=normEv(p);if(!ev)return;
+  els.forEach(el=>{
+    const t=el._t;if(!t||t.type!=='alert')return;
+    if(only){if(t.id!==only)return}else if(!t.visible||(t.ak!=='all'&&t.ak!==ev.k))return;
+    (el._aq||(el._aq=[])).push(ev);if(el._aq.length>20)el._aq.shift();runAlert(el);
+  });
+}
 function fill(el,it){
   const n=el.firstChild;
-  n.className='in '+(it.anim||'')+(it.type==='widget'?' wd':'');
+  n.className='in '+(it.anim||'')+(it.type==='widget'?' wd':'')+(it.type==='alert'?' al':'');
   n.style.opacity=it.op;
   el.dataset.fx=it.fx;el.style.setProperty('--d',it.dur+'ms');
   if(it.type==='text'){
@@ -713,6 +807,8 @@ function fill(el,it){
       fr.setAttribute('sandbox',it.type==='web'?'allow-scripts allow-same-origin':'allow-scripts allow-same-origin allow-presentation');
       fr.referrerPolicy='strict-origin-when-cross-origin';fr.title=it.type==='web'?'Браузерный виджет':'Стрим '+it.channel;
       fr.scrolling='no';fr.setAttribute('allowtransparency','true');n.appendChild(fr)}
+  }else if(it.type==='alert'){
+    alertFill(n,it);
   }
   if(!el._boot)el.classList.toggle('hid',!it.visible);
   el.classList.toggle('sel',!ov&&it.id===sel);el.classList.toggle('lock',!!it.locked);
@@ -840,10 +936,12 @@ if(ov){
     {k:'url',l:'Адрес (многие сайты запрещают встраивание)',t:'i',only:'web',g:'c',sp:1,ph:'https://…'},{k:'channel',l:'Канал Twitch',t:'i',only:'twitch',g:'c',sp:1,ph:'ник без @'},
     {k:'w',l:'Ширина',t:'n',only:'web twitch',g:'c',min:60,max:4000},{k:'h',l:'Высота',t:'n',only:'web twitch',g:'c',min:40,max:4000},
     {k:'mute',l:'Звук',t:'s',o:[['true','Выключен'],['false','Включён']],only:'twitch',g:'c',sp:1},
+    {k:'ak',l:'Какие события показывать',t:'s',o:[['all','Все'],['follow','Новые фолловеры'],['sub','Подписки'],['gift','Подарки подписок'],['raid','Рейды'],['bits','Битсы']],only:'alert',g:'c',sp:1},
+    {k:'ad',l:'Время показа, с',t:'r',min:2,max:30,st:1,only:'alert',g:'c',sp:1},{k:'av',l:'Громкость звука',t:'r',min:0,max:1,st:.05,only:'alert',g:'c',sp:1},
     {k:'x',l:'X',t:'n',g:'p',min:-20000,max:20000},{k:'y',l:'Y',t:'n',g:'p',min:-20000,max:20000},
     {k:'s',l:'Размер',t:'r',min:.2,max:6,st:.05,g:'p',sp:1},{k:'rot',l:'Поворот',t:'r',min:-180,max:180,g:'p',sp:1},{k:'op',l:'Прозрачность',t:'r',min:0,max:1,st:.05,g:'p',sp:1},
     {k:'font',l:'Шрифт',t:'s',o:FONTS,only:'text',g:'d'},{k:'weight',l:'Толщина',t:'s',o:[[500,'Обычный'],[700,'Жирный'],[800,'Очень жирный']],only:'text',g:'d'},
-    {k:'color',l:'Цвет',t:'c',only:'text draw',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text',g:'d'},
+    {k:'color',l:'Цвет',t:'c',only:'text draw alert',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text',g:'d'},
     {k:'stroke',l:'Обводка',t:'r',min:0,max:12,st:.5,only:'text',g:'d',sp:1},{k:'glow',l:'Свечение',t:'r',min:0,max:60,only:'text',g:'d',sp:1},
     {k:'lw',l:'Толщина линии',t:'r',min:1,max:40,only:'draw',g:'d',sp:1},
     {k:'radius',l:'Скругление',t:'r',min:0,max:300,only:'img web twitch',g:'d',sp:1},
@@ -853,7 +951,7 @@ if(ov){
   ];
   const GN={c:'Содержимое',p:'Положение',d:'Оформление',a:'Анимация'},GRP={},P=$('#fields');
   const fmtN=v=>String(Math.round((parseFloat(v)||0)*100)/100);
-  const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер',draw:'Рисунок'};
+  const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер',draw:'Рисунок',alert:'Алерт'};
   Object.keys(GN).forEach(k=>{const sec=mkEl('section','pg'),h=mkEl('h4',0,GN[k]),gr=mkEl('div','pgrid');sec.append(h,gr);P.append(sec);GRP[k]={sec,grid:gr}});
   F.forEach(f=>{
     const l=mkEl('label'),lt=mkEl('span','lt',f.l);l.dataset.only=f.only||'';if(f.sp)l.dataset.span='2';l.append(lt);let i;
@@ -871,12 +969,48 @@ if(ov){
       if(f.out)f.out.textContent=fmtN(v);
       snap('f:'+it.id+f.k);it[f.k]=v;commit(true)});
   });
+  // ---- алерты: проверка и подключение событий Twitch ----
+  const alSec=mkEl('section','pg'),alG=mkEl('div','pgrid');alSec.append(mkEl('h4',0,'Проверка и Twitch'),alG);alSec.style.display='none';P.append(alSec);
+  const alK=document.createElement('select');[['follow','Фолловер'],['sub','Подписка'],['gift','Подарок подписок'],['raid','Рейд'],['bits','Битсы']].forEach(([v,n])=>alK.add(new Option(n,v)));
+  alK.setAttribute('aria-label','Тестовое событие');
+  const alKl=mkEl('label'),alT=mkEl('button','alx','Показать тест'),alS=mkEl('p','alst',''),alC=mkEl('button','alx','Подключить события Twitch');
+  alKl.style.gridColumn='1/-1';alKl.append(mkEl('span','lt','Тестовое событие'),alK);alT.type='button';alC.type='button';
+  alG.append(alKl,alT,alS,alC);
+  alT.onclick=()=>{const it=cur();if(!it||it.type!=='alert')return;const ev=sampleEv(alK.value);fireAlert(ev,it.id);if(!DEMO)send('alert',ev)};
+  const ALST={};let alLoad=0,alBusy=false;
+  const alCh=()=>{const c=wkNow();return c&&c!=='main'&&NICK.test(c)?c:''};
+  async function alCall(action,channel){
+    const sb=getSB();if(!sb)throw new Error('нет связи');
+    const r=await Promise.race([sb.functions.invoke('twitch-bot',{body:{action,channel}}),new Promise((_,j)=>setTimeout(()=>j(new Error('время ожидания вышло')),20000))]);
+    let d=r.data;if(r.error&&r.error.context&&r.error.context.json){try{d=await r.error.context.json()}catch(e){}}
+    if(!d)throw new Error(r.error?'ошибка сервера':'пустой ответ');return d;
+  }
+  function alState(){
+    const it=cur(),c=alCh();
+    if(it&&alK._for!==it.id){alK._for=it.id;alK.value=it.ak==='all'?'follow':it.ak}
+    const ok=!!c&&!!sess&&!DEMO;
+    alC.disabled=!ok||alBusy;
+    alC.textContent=ALST[c]?'Отключить события Twitch':'Подключить события Twitch';
+    alS.textContent=!ok?'Войдите через Twitch и выберите стримера, чтобы получать настоящие события. Тест работает и без этого.':ALST[c]?'События канала '+c+' приходят в оверлей.':'Канал '+c+' ещё не подключён: алерты показываются только по тесту.';
+    if(ok&&!alLoad){alLoad=1;alCall('alerts_list').then(d=>{if(d.ok)(d.channels||[]).forEach(x=>{ALST[x.channel]=!!x.enabled});alState()}).catch(()=>{alLoad=0})}
+  }
+  alC.onclick=async()=>{
+    const c=alCh();if(!c||alBusy)return;alBusy=true;alState();
+    try{
+      const d=await alCall(ALST[c]?'alerts_disable':'alerts_enable',c);
+      if(d.ok){ALST[c]=!ALST[c];toast(ALST[c]?'События Twitch подключены':'События Twitch отключены')}
+      else if(d.code==='need_perm'&&d.auth_url){window.open(d.auth_url,'_blank','noopener');toast('Разрешите доступ на Twitch и нажмите кнопку ещё раз')}
+      else toast(d.error||'Не удалось подключить события')
+    }catch(e){toast('Не удалось: '+(e&&e.message||'ошибка'))}
+    alBusy=false;alState();
+  };
   const PBTN={fEye:0,fLock:0};
   function panelUpdate(){
     const it=cur(),p=$('#panel');p.classList.toggle('on',!!it);p.inert=!it;if(!it)return;
     $('#pT').textContent=TNAME[it.type]||'Элемент';
     F.forEach(f=>{if(document.activeElement!==f.el)f.el.value=it[f.k]??'';if(f.out)f.out.textContent=fmtN(it[f.k]);f.lab.style.display=(!f.only||f.only.split(' ').includes(it.type))?'':'none'});
     Object.keys(GRP).forEach(k=>{GRP[k].sec.style.display=[...GRP[k].grid.children].some(l=>l.style.display!=='none')?'':'none'});
+    alSec.style.display=it.type==='alert'?'':'none';if(it.type==='alert')alState();
     setBtn($('#fEye'),it.visible?'eyeOff':'eye',it.visible?'Скрыть':'Показать');
     setBtn($('#fLock'),it.locked?'unlock':'lock',it.locked?'Открепить':'Закрепить');
     const i=items.indexOf(it);$('#fUp').disabled=i>=items.length-1;$('#fDn').disabled=i<=0;
@@ -893,7 +1027,7 @@ if(ov){
     r.append(b,e,k);r._b=b;r._e=e;r._k=k;return r;
   }
   function updRow(r,it){
-    const name=it.type==='text'?(it.text.split('\n')[0]||'Текст'):it.type==='img'?'Картинка':it.type==='web'?'Браузер':it.type==='twitch'?'Стрим: '+it.channel:'Таймер';
+    const name=it.type==='text'?(it.text.split('\n')[0]||'Текст'):it.type==='img'?'Картинка':it.type==='web'?'Браузер':it.type==='twitch'?'Стрим: '+it.channel:it.type==='alert'?'Алерт: '+(AKN[it.ak]||''):'Таймер';
     r.className='ly'+(it.id===sel?' on':'')+(it.visible?'':' off');
     r._b.lastChild.textContent=name;r._b.title='Выбрать: '+name;r._b.setAttribute('aria-label','Выбрать: '+name);r._b.setAttribute('aria-current',it.id===sel?'true':'false');
     setBtn(r._e,it.visible?'eye':'eyeOff','');r._e.title=it.visible?'Скрыть слой':'Показать слой';r._e.setAttribute('aria-label',r._e.title);
@@ -1189,6 +1323,7 @@ if(ov){
   const urlErr=v=>!v?'Вставьте ссылку':okUrl(v)?'':/^http:\/\//i.test(v)?'Нужна ссылка с https:// (http не поддерживается)':'Нужна ссылка вида https://…';
   $('#aText').onclick=()=>{add({type:'text',text:'Текст',color:'#ffffff'});setTimeout(()=>{const t=F[0].el;t.focus();t.select()},60)};
   $('#aWd').onclick=()=>add({type:'widget',t0:Date.now()});
+  $('#aAl').onclick=()=>add({type:'alert',color:'#a78bfa'});
   $('#aUrl').onclick=async()=>{const v=await modal.prompt({title:'Картинка по ссылке',text:'Прямая ссылка на картинку или GIF. Она должна начинаться с https://',placeholder:'https://example.com/picture.png',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'img',src:okUrl(v)})};
   $('#aWeb').onclick=async()=>{const v=await modal.prompt({title:'Страница в браузере',text:'Адрес страницы или виджета (например, алерты). Многие сайты запрещают встраивание.',placeholder:'https://example.com/widget',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'web',url:okUrl(v),w:800,h:450})};
   $('#aTw').onclick=async()=>{const v=await modal.prompt({title:'Стрим другого канала',text:'Ник канала на Twitch, чей эфир показать на сцене',placeholder:'ник без @, например shroud',confirm:'Добавить',validate:nickErr});if(v!=null)add({type:'twitch',channel:normNick(v),w:960,h:540})};

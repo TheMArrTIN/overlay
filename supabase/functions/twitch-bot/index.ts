@@ -25,16 +25,26 @@ const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 let tok = { v: "", exp: 0 };
+let tokPending: Promise<string> | null = null;
 async function appToken() {
   if (tok.v && Date.now() < tok.exp) return tok.v;
-  const r = await fetch("https://id.twitch.tv/oauth2/token", {
-    method: "POST",
-    body: new URLSearchParams({ client_id: CID, client_secret: CSEC, grant_type: "client_credentials" }),
-  });
-  const j = await r.json();
-  if (!j.access_token) throw new Error("twitch token");
-  tok = { v: j.access_token, exp: Date.now() + (j.expires_in - 300) * 1000 };
-  return tok.v;
+  // один запрос токена на все параллельные вызовы: без дублей при холодном старте
+  if (tokPending) return tokPending;
+  tokPending = (async () => {
+    const r = await fetch("https://id.twitch.tv/oauth2/token", {
+      method: "POST",
+      body: new URLSearchParams({ client_id: CID, client_secret: CSEC, grant_type: "client_credentials" }),
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error("twitch token");
+    tok = { v: j.access_token, exp: Date.now() + (j.expires_in - 300) * 1000 };
+    return tok.v;
+  })();
+  try {
+    return await tokPending;
+  } finally {
+    tokPending = null;
+  }
 }
 async function helix(path: string, init: RequestInit = {}) {
   const t = await appToken();
@@ -64,6 +74,70 @@ const BADGE: Record<string, number> = { subscriber: 1, founder: 1, vip: 2, moder
 
 const lastUsed = new Map<string, number>();
 const seen = new Set<string>();
+
+// Отправка сообщения в чат. Если это реплай, а исходное сообщение уже удалено,
+// Twitch отвечает ошибкой — тогда отправляем обычное сообщение, чтобы команда не пропала.
+async function sendChat(broadcasterId: string, message: string, replyTo?: string) {
+  const body: Record<string, string> = { broadcaster_id: broadcasterId, sender_id: BOT_ID, message };
+  if (replyTo) body.reply_parent_message_id = replyTo;
+  const r = await helix("/chat/messages", { method: "POST", body: JSON.stringify(body) });
+  if (!r.ok && replyTo) {
+    console.error("chat reply", r.status, await r.text());
+    const plain: Record<string, string> = { broadcaster_id: broadcasterId, sender_id: BOT_ID, message };
+    return helix("/chat/messages", { method: "POST", body: JSON.stringify(plain) });
+  }
+  if (!r.ok) console.error("chat send", r.status, await r.text());
+  return r;
+}
+
+// ---- алерты: EventSub -> Realtime-канал оверлея ov:<overlay_key>, событие "alert" ----
+const ALERT_SCOPES = "moderator:read:followers channel:read:subscriptions bits:read";
+// deno-lint-ignore no-explicit-any
+const ALERT_SUBS: { type: string; version: string; cond: (id: string) => Record<string, string> }[] = [
+  { type: "channel.follow", version: "2", cond: (id) => ({ broadcaster_user_id: id, moderator_user_id: id }) },
+  { type: "channel.raid", version: "1", cond: (id) => ({ to_broadcaster_user_id: id }) },
+  { type: "channel.subscribe", version: "1", cond: (id) => ({ broadcaster_user_id: id }) },
+  { type: "channel.subscription.message", version: "1", cond: (id) => ({ broadcaster_user_id: id }) },
+  { type: "channel.subscription.gift", version: "1", cond: (id) => ({ broadcaster_user_id: id }) },
+  { type: "channel.cheer", version: "1", cond: (id) => ({ broadcaster_user_id: id }) },
+];
+const ALERT_TYPES = new Set(ALERT_SUBS.map((x) => x.type));
+
+// deno-lint-ignore no-explicit-any
+function alertPayload(type: string, ev: any) {
+  const anon = ev.is_anonymous ? "Аноним" : "";
+  switch (type) {
+    case "channel.follow": return { k: "follow", n: ev.user_name };
+    case "channel.raid": return { k: "raid", n: ev.from_broadcaster_user_name, v: ev.viewers };
+    case "channel.subscribe": return ev.is_gift ? null : { k: "sub", n: ev.user_name, v: 1 };
+    case "channel.subscription.message":
+      return { k: "sub", n: ev.user_name, v: ev.cumulative_months || 1, m: ev.message?.text || "" };
+    case "channel.subscription.gift": return { k: "gift", n: anon || ev.user_name, v: ev.total || 1 };
+    case "channel.cheer": return { k: "bits", n: anon || ev.user_name, v: ev.bits, m: ev.message || "" };
+  }
+  return null;
+}
+
+async function pushAlert(key: string, payload: unknown) {
+  const r = await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
+    method: "POST",
+    headers: { apikey: SERVICE, Authorization: "Bearer " + SERVICE, "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: [{ topic: "ov:" + key, event: "alert", payload, private: true }] }),
+  });
+  if (!r.ok) console.error("alert push", r.status, await r.text());
+}
+
+// deno-lint-ignore no-explicit-any
+async function onAlert(type: string, ev: any) {
+  const tid = String(ev.broadcaster_user_id || ev.to_broadcaster_user_id || "");
+  const p = alertPayload(type, ev);
+  if (!tid || !p) return;
+  const { data: st } = await db.from("alert_settings").select("owner,channel").eq("twitch_id", tid).eq("enabled", true);
+  for (const s of st || []) {
+    const { data: sc } = await db.from("scenes").select("overlay_key").eq("user_id", s.owner).eq("name", s.channel).maybeSingle();
+    if (sc?.overlay_key) await pushAlert(sc.overlay_key, p);
+  }
+}
 
 // deno-lint-ignore no-explicit-any
 async function onMessage(ev: any) {
@@ -116,13 +190,17 @@ async function webhook(req: Request) {
     const mid = req.headers.get("twitch-eventsub-message-id") || "";
     if (mid && seen.has(mid)) return new Response("ok", { status: 200 });
     if (mid) { seen.add(mid); if (seen.size > 500) seen.delete(seen.values().next().value as string); }
-    const task = onMessage(j.event).catch((e) => console.error("onMessage", e));
+    const st = String(j.subscription?.type || "");
+    const task = (ALERT_TYPES.has(st) ? onAlert(st, j.event) : onMessage(j.event)).catch((e) => console.error("notify", st, e));
     // отвечаем Twitch сразу, команда обрабатывается в фоне
     // deno-lint-ignore no-explicit-any
     const rt = (globalThis as any).EdgeRuntime;
     if (rt && rt.waitUntil) rt.waitUntil(task); else await task;
   } else if (type === "revocation") {
     await db.from("bot_settings").update({ enabled: false, sub_id: null }).eq("sub_id", j.subscription?.id);
+    const c = j.subscription?.condition || {};
+    const rid = c.broadcaster_user_id || c.to_broadcaster_user_id;
+    if (ALERT_TYPES.has(String(j.subscription?.type)) && rid) await db.from("alert_settings").update({ enabled: false }).eq("twitch_id", rid);
   }
   return new Response("ok", { status: 200 });
 }
@@ -223,6 +301,54 @@ async function canManage(own: string, channel: string, token: string, known?: Tw
   return { ok: true };
 }
 
+async function manageAlerts(action: string, owner: string, own: string, channel: string, token: string, known: TwitchTok | null) {
+  const { data: cur } = await db.from("alert_settings").select("sub_ids").eq("owner", owner).eq("channel", channel).maybeSingle();
+  const old = (cur?.sub_ids || {}) as Record<string, string>;
+  if (action === "alerts_disable") {
+    for (const id of Object.values(old)) await dropSub(id);
+    await db.from("alert_settings").upsert({ owner, channel, enabled: false, sub_ids: {} }, { onConflict: "owner,channel" });
+    return json({ ok: true });
+  }
+  const rights = await canManage(own, channel, token, known);
+  if (!rights.ok) return json(rights, 403);
+  const ur = await helix("/users?login=" + encodeURIComponent(channel));
+  const tid = (await ur.json())?.data?.[0]?.id;
+  if (!tid) return json({ ok: false, error: "Канал не найден на Twitch" }, 404);
+  for (const id of Object.values(old)) await dropSub(id);
+  const ids: Record<string, string> = {};
+  for (const s of ALERT_SUBS) {
+    const sr = await helix("/eventsub/subscriptions", {
+      method: "POST",
+      body: JSON.stringify({
+        type: s.type, version: s.version, condition: s.cond(tid),
+        transport: { method: "webhook", callback: CALLBACK, secret: HOOK_SECRET },
+      }),
+    });
+    if (sr.status === 202) {
+      ids[s.type] = (await sr.json())?.data?.[0]?.id;
+    } else if (sr.status === 409) {
+      const lj = await (await helix("/eventsub/subscriptions?type=" + s.type)).json();
+      // deno-lint-ignore no-explicit-any
+      const f = lj?.data?.find((x: any) => (x.condition?.broadcaster_user_id || x.condition?.to_broadcaster_user_id) === tid);
+      if (f) ids[s.type] = f.id;
+    } else if (sr.status === 401 || sr.status === 403) {
+      const detail = await sr.text();
+      console.error("alert eventsub", s.type, sr.status, detail);
+      for (const id of Object.values(ids)) await dropSub(id);
+      return json({
+        ok: false, code: "need_perm", auth_url: authUrl(ALERT_SCOPES), detail,
+        error: "Нужно разрешение стримера: подтвердите доступ на Twitch и повторите.",
+      });
+    } else {
+      console.error("alert eventsub", s.type, sr.status, await sr.text());
+      for (const id of Object.values(ids)) await dropSub(id);
+      return json({ ok: false, error: "Twitch не дал подключить события. Повторите позже." }, 502);
+    }
+  }
+  await db.from("alert_settings").upsert({ owner, channel, enabled: true, twitch_id: tid, sub_ids: ids }, { onConflict: "owner,channel" });
+  return json({ ok: true });
+}
+
 async function manage(req: Request) {
   const auth = req.headers.get("authorization") || "";
   const uc = createClient(SB_URL, ANON, { global: { headers: { Authorization: auth } } });
@@ -247,8 +373,14 @@ async function manage(req: Request) {
     return json({ ok: true, own, channels: data || [] });
   }
 
+  if (body.action === "alerts_list") {
+    const { data, error } = await db.from("alert_settings").select("channel,enabled").eq("owner", user.id);
+    if (error) return json({ ok: false, error: "Не удалось загрузить каналы" }, 500);
+    return json({ ok: true, channels: data || [] });
+  }
   const channel = String(body.channel || "").toLowerCase();
   if (!/^[a-z0-9_]{1,25}$/.test(channel)) return json({ ok: false, error: "Неверный ник канала" }, 400);
+  if (body.action === "alerts_disable" || body.action === "alerts_enable") return await manageAlerts(body.action, user.id, own, channel, token, tokenUserInfo);
   if (body.action === "remove" && channel === own) {
     return json({ ok: false, error: "Свой канал убрать нельзя, его можно только выключить" }, 403);
   }
