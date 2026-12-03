@@ -410,7 +410,7 @@ function twitchLoginOf(u){
   const ids=Array.isArray(u.identities)?u.identities:[];
   const tw=ids.find(i=>i&&i.provider==='twitch')||{};
   const d=tw.identity_data||{};
-  const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,d.preferred_username,d.user_name,d.nickname,d.username,d.login].find(v=>typeof v==='string'&&v.trim());
+  const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,m.name,m.full_name,m.display_name,m.slug,d.preferred_username,d.user_name,d.nickname,d.username,d.login,d.name,d.full_name,d.display_name,d.slug].find(v=>typeof v==='string'&&v.trim());
   return String(raw||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
 }
 /* канал автора: свой Twitch-ник, иначе выбранный/первый собственный канал из списка */
@@ -672,7 +672,7 @@ async function loadMods(){
     (r.data||[]).forEach(x=>{
       if(!x||!NICK.test(String(x.channel||'')))return;
       if(x.owner===S.user.id)S.mods.push(x);
-      else if(S.own&&x.login===S.own)S.modOf[x.channel]=x.permissions||{};
+      else{S.modOf[x.channel]=x.permissions||{};if(!S.own&&NICK.test(String(x.login||'')))S.own=String(x.login).toLowerCase()}
     });
     S.modsState='ok';
   }catch(e){S.modsState='err'}

@@ -16,18 +16,43 @@
 -- ---------- 1. Аккаунт Twitch текущего пользователя --------------------------------
 create extension if not exists pgcrypto;
 
--- preferred_username приходит от провайдера Twitch и не редактируется пользователем.
+-- Ник Twitch текущего пользователя. Сначала смотрим JWT, затем — запись входа
+-- в auth.identities: у разных версий Supabase поля называются по-разному.
 create or replace function public.twitch_login()
 returns text
 language sql
 stable
+security definer
 set search_path = ''
 as $$
+  with j as (select (select auth.jwt()) as doc),
+  ident as (
+    select i.identity_data as d
+    from auth.identities i
+    where i.user_id = (select auth.uid())
+      and i.provider = 'twitch'
+    order by i.last_sign_in_at desc nulls last
+    limit 1
+  )
   select nullif(
     regexp_replace(
       lower(coalesce(
-        (select auth.jwt()) -> 'user_metadata' ->> 'preferred_username',
-        (select auth.jwt()) -> 'user_metadata' ->> 'user_name',
+        (select doc -> 'user_metadata' ->> 'preferred_username' from j),
+        (select doc -> 'user_metadata' ->> 'user_name' from j),
+        (select doc -> 'user_metadata' ->> 'nickname' from j),
+        (select doc -> 'user_metadata' ->> 'username' from j),
+        (select doc -> 'user_metadata' ->> 'login' from j),
+        (select doc -> 'user_metadata' ->> 'name' from j),
+        (select doc -> 'user_metadata' ->> 'full_name' from j),
+        (select doc -> 'user_metadata' ->> 'display_name' from j),
+        (select d ->> 'preferred_username' from ident),
+        (select d ->> 'user_name' from ident),
+        (select d ->> 'nickname' from ident),
+        (select d ->> 'username' from ident),
+        (select d ->> 'login' from ident),
+        (select d ->> 'name' from ident),
+        (select d ->> 'full_name' from ident),
+        (select d ->> 'display_name' from ident),
         ''
       )),
       '[^a-z0-9_]', '', 'g'

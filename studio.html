@@ -1472,7 +1472,7 @@ if(ov){
     const ids=Array.isArray(u.identities)?u.identities:[];
     const tw=ids.find(i=>i&&i.provider==='twitch')||{};
     const d=tw.identity_data||{};
-    const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,d.preferred_username,d.user_name,d.nickname,d.username,d.login].find(v=>typeof v==='string'&&v.trim());
+    const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,m.name,m.full_name,m.display_name,m.slug,d.preferred_username,d.user_name,d.nickname,d.username,d.login,d.name,d.full_name,d.display_name,d.slug].find(v=>typeof v==='string'&&v.trim());
     return String(raw||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
   }
   async function freshUser(){
@@ -1682,7 +1682,11 @@ if(ov){
     try{
       const r=await sb.from('moderators').select('owner,channel,login,permissions');
       if(r.error)return;
-      (r.data||[]).forEach(x=>{if(x&&x.login===myLogin&&x.owner!==sess.user.id)modOf[x.channel]=x.permissions||{}});
+      (r.data||[]).forEach(x=>{
+        if(!x||x.owner===sess.user.id)return;
+        if(NICK.test(String(x.channel||'')))modOf[x.channel]=x.permissions||{};
+        if(!myLogin&&NICK.test(String(x.login||'')))myLogin=String(x.login).toLowerCase();
+      });
     }catch(e){}
   }
   async function loadRows(sb){
