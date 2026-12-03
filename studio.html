@@ -1467,6 +1467,19 @@ if(ov){
   const setOn=v=>lss(bgKey,v?'1':'');
   const isMod=c=>c!==myLogin&&!!modOf[c];
   const canMod=(c,p)=>!isMod(c)||!!(modOf[c]&&modOf[c][p]);
+  function twitchLoginOf(u){
+    u=u||{};const m=u.user_metadata||{};
+    const ids=Array.isArray(u.identities)?u.identities:[];
+    const tw=ids.find(i=>i&&i.provider==='twitch')||{};
+    const d=tw.identity_data||{};
+    const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,d.preferred_username,d.user_name,d.nickname,d.username,d.login].find(v=>typeof v==='string'&&v.trim());
+    return String(raw||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
+  }
+  async function freshUser(){
+    const sb=getSB();
+    if(sb){try{const r=await sb.auth.getUser();if(r&&r.data&&r.data.user)return r.data.user}catch(e){}}
+    return sess&&sess.user||null;
+  }
   const streamers=()=>{const h=hidGet();return [...new Set([myLogin,...chs,...Object.keys(modOf).filter(c=>canMod(c,'overlay'))].filter(c=>c&&NICK.test(c)&&!h.includes(c)))]};
   let menuOpener=null;
   function chOpts(){
@@ -1628,9 +1641,7 @@ if(ov){
   };
   async function myChannel(){
     if(myLogin)return myLogin;
-    const sb=getSB();
-    if(sb){try{const r=await sb.auth.getSession(),u=r.data.session&&r.data.session.user;
-      if(u){const m=u.user_metadata||{};myLogin=String(m.preferred_username||m.user_name||m.nickname||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25)}}catch(e){}}
+    const u=await freshUser();if(u)myLogin=twitchLoginOf(u);
     return myLogin;
   }
   function initBg(){myChannel().then(()=>{
@@ -1809,7 +1820,7 @@ if(ov){
       if(!sess){renderSt();showAuth();return}
       $('#auth').hidden=true;
       if(Q.get('next')==='app'){location.replace('app.html');return}
-      const tw=((sess.user.user_metadata||{}).preferred_username||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
+      const tw=twitchLoginOf(await freshUser()||sess.user);
       if(!myLogin)myLogin=tw;
       await loadMods(sb);
       WSK=WSK||curCh||myLogin||'main';

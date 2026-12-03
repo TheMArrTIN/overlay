@@ -404,6 +404,22 @@ const permOf=m=>Object.assign({},DEFAULT_PERMS,(m&&m.permissions)||{});
 const isMod=n=>!!n&&n!==S.own&&!!S.modOf[n];
 const canMod=(n,k)=>!isMod(n)||!!(S.modOf[n]&&S.modOf[n][k]);
 const canStudio=n=>!isMod(n)||canMod(n,'overlay');
+/* Twitch-логин может лежать в user_metadata или в identities — берём первое непустое поле */
+function twitchLoginOf(u){
+  u=u||{};const m=u.user_metadata||{};
+  const ids=Array.isArray(u.identities)?u.identities:[];
+  const tw=ids.find(i=>i&&i.provider==='twitch')||{};
+  const d=tw.identity_data||{};
+  const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,d.preferred_username,d.user_name,d.nickname,d.username,d.login].find(v=>typeof v==='string'&&v.trim());
+  return String(raw||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
+}
+/* канал автора: свой Twitch-ник, иначе выбранный/первый собственный канал из списка */
+function teamChannel(){
+  if(S.own)return S.own;
+  if(S.sel&&!isMod(S.sel)&&(!S.rows[S.sel]||S.rows[S.sel].own))return S.sel;
+  const own=Object.keys(S.rows).filter(n=>S.rows[n]&&S.rows[n].own);
+  return own[0]||'';
+}
 const base=new URL('./',location.href).href;
 const rowNames=()=>Object.keys(S.rows);
 function build(){
@@ -578,8 +594,9 @@ function pageLinks(f){
 function pageSettings(f){
   f.append(mk('h1',0,'Настройки'));
   const acc=mk('section','card c2');acc.style.minHeight='0';acc.style.gap='16px';
-  const av=avatar(S.name,[S.own&&'https://unavatar.io/twitch/'+encodeURIComponent(S.own)]);av.style.width='56px';av.style.height='56px';av.style.borderRadius='16px';
-  const tx=mk('div');tx.append(mk('h2',0,S.name||'Аккаунт'),mk('p',0,(S.own?'Канал #'+S.own+' · ':'')+'Тариф '+PN[S.plan]));
+  const tc=teamChannel();
+  const av=avatar(S.name,[(S.own||tc)&&'https://unavatar.io/twitch/'+encodeURIComponent(S.own||tc)]);av.style.width='56px';av.style.height='56px';av.style.borderRadius='16px';
+  const tx=mk('div');tx.append(mk('h2',0,S.name||'Аккаунт'),mk('p',0,(tc?'Канал #'+tc+' · ':'')+'Тариф '+PN[S.plan]));
   acc.append(av,tx);f.append(acc);
   teamSection(f);
   const r=mk('div','rw');r.style.marginTop='24px';
@@ -587,8 +604,10 @@ function pageSettings(f){
   r.append(site,actBtn('bs','Выйти из аккаунта','logout',0,'logout'));f.append(r);
 }
 function teamSection(f){
-  if(!S.own){f.append(mk('p','sub','Не удалось определить ваш Twitch-канал. Войдите заново через Twitch.'));return}
-  const hh=mk('h3','sh','Модераторы канала');hh.append(mk('span','cnt',S.modsState==='loading'?'загрузка…':S.mods.length?String(S.mods.length):'пока никого'));f.append(hh);
+  const ch=teamChannel();
+  if(!ch){f.append(mk('p','sub','Не удалось определить ваш канал. Добавьте стримера в список и выберите его — после этого здесь можно будет назначить модераторов.'));return}
+  const mods=S.mods.filter(m=>m.channel===ch);
+  const hh=mk('h3','sh','Модераторы канала #'+ch);hh.append(mk('span','cnt',S.modsState==='loading'?'загрузка…':mods.length?String(mods.length):'пока никого'));f.append(hh);
   f.append(mk('p','sub','Добавьте модератора по нику Twitch. Он войдёт под своим аккаунтом и сразу увидит ваш канал; доступ к студии, сценам и ссылке для OBS выдаётся галочками.'));
   if(S.modsState==='err'){
     const n=mk('div','nt');n.setAttribute('role','status');n.innerHTML=ico('alert',18);
@@ -596,10 +615,10 @@ function teamSection(f){
     f.append(n);
   }
   if(S.modsState==='loading'){const s=mk('div','sk');s.style.height='92px';s.style.marginTop='8px';f.append(s)}
-  else if(!S.mods.length&&S.modsState!=='err')f.append(mk('p','sub','Пока никого. Нажмите «Добавить модератора» и введите ник на Twitch.'));
-  S.mods.forEach(m=>{
+  else if(!mods.length&&S.modsState!=='err')f.append(mk('p','sub','Пока никого. Нажмите «Добавить модератора» и введите ник на Twitch.'));
+  mods.forEach(m=>{
     const row=mk('div','tm');row.dataset.id=m.id;row.append(chAv(m.login));
-    const tx=mk('div','tx');tx.append(mk('b',0,m.login),mk('small',0,'Модератор канала #'+S.own));
+    const tx=mk('div','tx');tx.append(mk('b',0,m.login),mk('small',0,'Модератор канала #'+ch));
     const pms=mk('div','pms');
     PERMS.forEach(p=>{
       const l=mk('label','chk'),cb=mk('input');cb.type='checkbox';cb.checked=!!permOf(m)[p.k];cb.disabled=!!m.busy;
@@ -623,13 +642,13 @@ async function savePerm(m,k,on,cb){
   finally{m.busy=false}
 }
 async function addMod(){
-  if(!S.own||!sb)return;
-  const v=await modal.prompt({title:'Добавить модератора',text:'Ник Twitch-аккаунта модератора. Он войдёт через Twitch и увидит канал #'+S.own+'.',placeholder:'ник без @, например shroud',confirm:'Добавить',
-    validate:v=>{const n=normNick(v);if(!n)return'Введите ник на Twitch';if(!NICK.test(n))return'Только латиница, цифры и «_», не длиннее 25 символов';if(n===S.own)return'Это ваш канал';if(S.mods.some(m=>m.login===n))return'Этот модератор уже в команде';return''}});
-  if(v==null)return;const n=normNick(v);if(!NICK.test(n)||n===S.own||S.mods.some(m=>m.login===n))return;
+  const ch=teamChannel();if(!ch||!sb)return;
+  const v=await modal.prompt({title:'Добавить модератора',text:'Ник Twitch-аккаунта модератора. Он войдёт через Twitch и увидит канал #'+ch+'.',placeholder:'ник без @, например shroud',confirm:'Добавить',
+    validate:v=>{const n=normNick(v);if(!n)return'Введите ник на Twitch';if(!NICK.test(n))return'Только латиница, цифры и «_», не длиннее 25 символов';if(n===ch)return'Это ваш канал';if(S.mods.some(m=>m.channel===ch&&m.login===n))return'Этот модератор уже в команде';return''}});
+  if(v==null)return;const n=normNick(v);if(!NICK.test(n)||n===ch||S.mods.some(m=>m.channel===ch&&m.login===n))return;
   const btn=document.querySelector('[data-act="addmod"]');if(btn)btn.disabled=true;
   try{
-    const r=await tmo(sb.from('moderators').insert({owner:S.user.id,channel:S.own,login:n,permissions:DEFAULT_PERMS}).select('id,login,permissions,created_at').single(),12000);
+    const r=await tmo(sb.from('moderators').insert({owner:S.user.id,channel:ch,login:n,permissions:DEFAULT_PERMS}).select('id,channel,login,permissions,created_at').single(),12000);
     if(r.error)throw r.error;
     S.mods.push(r.data);renderAll(true);toast('Модератор «'+n+'» добавлен');
   }catch(e){toast('Не удалось добавить модератора: '+((e&&e.message)||'ошибка'))}
@@ -637,7 +656,7 @@ async function addMod(){
 }
 async function removeMod(m){
   if(!sb||m.busy)return;
-  const ok=await modal.confirm({title:'Убрать модератора?',text:'«'+m.login+'» больше не будет видеть канал #'+S.own+' и его сцены. Вернуть доступ можно, добавив ник снова.',confirm:'Убрать',danger:true});
+  const ok=await modal.confirm({title:'Убрать модератора?',text:'«'+m.login+'» больше не будет видеть канал #'+m.channel+' и его сцены. Вернуть доступ можно, добавив ник снова.',confirm:'Убрать',danger:true});
   if(!ok)return;
   m.busy=true;
   try{
@@ -652,8 +671,8 @@ async function loadMods(){
     if(r.error)throw r.error;
     (r.data||[]).forEach(x=>{
       if(!x||!NICK.test(String(x.channel||'')))return;
-      if(x.owner===S.user.id&&x.channel===S.own)S.mods.push(x);
-      else if(x.login===S.own&&x.owner!==S.user.id)S.modOf[x.channel]=x.permissions||{};
+      if(x.owner===S.user.id)S.mods.push(x);
+      else if(S.own&&x.login===S.own)S.modOf[x.channel]=x.permissions||{};
     });
     S.modsState='ok';
   }catch(e){S.modsState='err'}
@@ -715,9 +734,9 @@ function renderAll(still){renderSel();links();route(still===true)}
 async function loadRows(){
   S.rowsState='loading';
   try{
-    const r=await tmo(sb.from('scenes').select('id,name,overlay_key,updated_at').order('created_at'),12000);
+    const r=await tmo(sb.from('scenes').select('id,name,overlay_key,updated_at,user_id').order('created_at'),12000);
     if(r.error)throw r.error;
-    const rows={};(r.data||[]).forEach(x=>{rows[x.name]={id:x.id,key:x.overlay_key}});S.rows=rows;S.rowsState='ok';
+    const rows={};(r.data||[]).forEach(x=>{rows[x.name]={id:x.id,key:x.overlay_key,own:!!S.user&&x.user_id===S.user.id}});S.rows=rows;S.rowsState='ok';
   }catch(e){S.rowsState='err'}
   return S.rowsState==='ok';
 }
@@ -761,9 +780,11 @@ async function init(){
     try{const r=await tmo(sb.auth.getSession(),12000);ses=r.data&&r.data.session;err=r.error||null}catch(e){err=e}
     if(!ses){if(err&&isNet(err)||(!err&&navigator.onLine===false))netFail();else goLogin();return}
     try{sessionStorage.removeItem(LOOPK)}catch(e){}
-    S.user=ses.user;const m=S.user.user_metadata||{};
-    S.own=String(m.preferred_username||m.user_name||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
-    S.name=m.preferred_username||m.name||m.full_name||(S.user.email||'').split('@')[0]||'гость';
+    S.user=ses.user;
+    try{const gu=await tmo(sb.auth.getUser(),8000);if(gu&&gu.data&&gu.data.user)S.user=gu.data.user}catch(e){}
+    const m=S.user.user_metadata||{};
+    S.own=twitchLoginOf(S.user);
+    S.name=m.preferred_username||m.nickname||m.user_name||m.name||m.full_name||(S.user.email||'').split('@')[0]||'гость';
     $('#usrN').textContent=S.name;
     const ua=avatar(S.name,[m.avatar_url||m.picture,S.own&&'https://unavatar.io/twitch/'+encodeURIComponent(S.own)]);ua.id='usrA';$('#usrB').replaceChild(ua,$('#usrB').firstChild);
     {const c=lsg(PLK+':'+S.user.id);if(okPlan(c))S.plan=c}
