@@ -30,7 +30,7 @@ body.ov #vp,body.ov .box,body.ov #hint,body.ov #toast,body.ov dialog,body.ov .mo
 #vp{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;cursor:grab;background:#262626}
 #vp.pan{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
-#zone{position:absolute;left:0;top:0;width:1920px;height:1080px;outline:2px solid #2ee07f;outline-offset:-2px;border-radius:0;background:#13372b;pointer-events:none}
+#zone{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;border:2px solid #2ee07f;border-radius:0;background:#13372b;pointer-events:none}
 #zoneTag{position:absolute;right:36px;bottom:32px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 #zoneTag b{display:block;padding:4px 16px;background:#2ee07f;color:#062015;font-size:34px;line-height:1.25;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 #zoneTag small{font-size:26px;font-weight:700;color:#2ee07f;letter-spacing:.02em}
@@ -922,18 +922,21 @@ if(ov){
   fit();addEventListener('resize',fit);sync(z);requestAnimationFrame(loop);if(keyed)connectOverlay();
 }else{
   const vp=$('#vp'),world=$('#world');
-  let bgOn=false,myLogin='',drag=null,modOf={};
+  let bgOn=false,myLogin='',drag=null,modOf={},userView=false;
   const hist=mkHist(50);
   const mkEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const setBtn=(el,icon,label)=>{const k=icon+'|'+label;if(el._k===k)return;el._k=k;el.innerHTML=ico(icon)+'<span>'+label+'</span>'};
   // иконки и подписи кнопок из data-ic (статичная разметка)
   document.querySelectorAll('[data-ic]').forEach(b=>{b.insertAdjacentHTML('afterbegin',ico(b.dataset.ic,+b.dataset.is||16));if(!b.getAttribute('aria-label')&&b.title)b.setAttribute('aria-label',b.title)});
-  const apply=()=>{world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';
-    vp.style.backgroundSize=(40*view.k)+'px '+(40*view.k)+'px';vp.style.backgroundPosition=view.x+'px '+view.y+'px';const zp=$('#zPct');if(zp)zp.textContent=Math.round(view.k*100)+'%'};
+  const apply=()=>{world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';const zp=$('#zPct');if(zp)zp.textContent=Math.round(view.k*100)+'%'};
   const fitView=()=>{
     if(innerWidth<=700){const k=Math.max(.1,(innerWidth-24)/1920);view={k,x:12,y:Math.max(60,(innerHeight-130-1080*k)/2+40)}}
     else{const k=Math.max(.1,Math.min((innerWidth-170)/1920,(innerHeight-190)/1080));view={k,x:Math.max(12,(innerWidth+(EMB?0:52)-1920*k)/2),y:Math.max(100,(innerHeight-1080*k-70)/2+20)}}
-    apply()};
+    userView=false;apply()};
+  // если окно/панель сначала открылись маленькими, после расширения подгоняем вид заново
+  const autoFit=()=>{if(!userView)fitView()};
+  addEventListener('resize',autoFit);
+  try{new ResizeObserver(autoFit).observe(vp)}catch(e){}
   const cur=()=>items.find(i=>i.id===sel);
   const FONTS=[['Manrope','Manrope'],['Bangers','Bangers'],['Pacifico','Pacifico'],['Press Start 2P','Pixel'],['Impact','Impact'],['Georgia','Georgia'],['Consolas','Mono'],['Monocraft','Minecraft']];
   const F=[
@@ -1310,16 +1313,16 @@ if(ov){
     if(erasing){eraseAt(e);return}
     const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
     if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d),r=k/pinch.k,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
-      view.k=k;view.x=cx-(pinch.mx-pinch.vx)*r;view.y=cy-(pinch.my-pinch.vy)*r;apply();return}
+      userView=true;view.k=k;view.x=cx-(pinch.mx-pinch.vx)*r;view.y=cy-(pinch.my-pinch.vy)*r;apply();return}
     if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(drag.m==='rs'){drag.moved=true;doResize(drag,dx,dy);return}
     if(drag.m==='item'){drag.moved=drag.moved||Math.abs(dx)+Math.abs(dy)>0;drag.it.x=drag.ox+dx/view.k;drag.it.y=drag.oy+dy/view.k;
       if(!drag.q){const dd=drag;dd.q=1;setTimeout(()=>{dd.q=0;lastLive=Date.now();send('pos',{id:dd.it.id,x:dd.it.x,y:dd.it.y})},50)}}
-    else{view.x=drag.ox+dx;view.y=drag.oy+dy;apply()}
+    else{userView=true;view.x=drag.ox+dx;view.y=drag.oy+dy;apply()}
   });
   const pend=e=>{if(stroke){finishStroke();return}if(erasing){finishErase();return}ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;return}finishDrag()};
   vp.addEventListener('pointerup',pend);vp.addEventListener('pointercancel',pend);
-  vp.addEventListener('wheel',e=>{e.preventDefault();let dy=e.deltaY;if(e.deltaMode===1)dy*=33;else if(e.deltaMode===2)dy*=400;
+  vp.addEventListener('wheel',e=>{e.preventDefault();userView=true;let dy=e.deltaY;if(e.deltaMode===1)dy*=33;else if(e.deltaMode===2)dy*=400;
     dy=Math.max(-240,Math.min(240,dy));const k=clampK(view.k*Math.exp(-dy*(e.ctrlKey?.01:.0015)));
     const r=k/view.k;view.x=e.clientX-(e.clientX-view.x)*r;view.y=e.clientY-(e.clientY-view.y)*r;view.k=k;apply()},{passive:false});
   // ---- добавление элементов ----
@@ -1425,7 +1428,7 @@ if(ov){
   };
   $('#fit').onclick=fitView;
   // ---- масштаб, боковая рейка и меню правой кнопки ----
-  const zoomBy=f=>{const k=clampK(view.k*f),r=k/view.k,cx=innerWidth/2,cy=innerHeight/2;view.x=cx-(cx-view.x)*r;view.y=cy-(cy-view.y)*r;view.k=k;apply()};
+  const zoomBy=f=>{userView=true;const k=clampK(view.k*f),r=k/view.k,cx=innerWidth/2,cy=innerHeight/2;view.x=cx-(cx-view.x)*r;view.y=cy-(cy-view.y)*r;view.k=k;apply()};
   $('#zOut').onclick=()=>zoomBy(1/1.25);$('#zIn').onclick=()=>zoomBy(1.25);apply();
   [['rWs','#curWs'],['rLayers','#menuB'],['rLink','#link'],['rFit','#fit']].forEach(([a,b])=>{$('#'+a).onclick=()=>$(b).click()});
   addEventListener('message',e=>{if(!EMB||e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(!d||d.type!=='so-cmd')return;const m={ws:'#curWs',layers:'#menuB',link:'#link',fit:'#fit'}[d.cmd];if(m)$(m).click()});
@@ -1993,7 +1996,7 @@ setInterval(async()=>{if(!sess||authM!=='oauth')return;const ns=await restoreSes
       const el=world.querySelector('[data-id="'+it.id+'"]');if(el){el._cx=it.x;el._cy=it.y}
       commit()}
   });
-  fitView();sync(world);layers();panelUpdate();renderSt();requestAnimationFrame(loop);if(!DEMO)connectEditor();initBg();if(DEMO)demoUI();
+  fitView();setTimeout(()=>{if(!userView)fitView()},450);addEventListener('visibilitychange',()=>{if(!document.hidden&&!userView)fitView()});sync(world);layers();panelUpdate();renderSt();requestAnimationFrame(loop);if(!DEMO)connectEditor();initBg();if(DEMO)demoUI();
 }
 </script>
 </body>
