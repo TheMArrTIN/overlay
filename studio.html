@@ -16,7 +16,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src https: data: blob:; media-src 'self' https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co wss://ycqczfrphjhsnelivact.supabase.co https://7tv.io; frame-src https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="mosaic.css">
+<link rel="stylesheet" href="mosaic.css?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;500&family=Bangers&family=Pacifico&family=Press+Start+2P&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0e0e10;--panel:#151518;--hi:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#ededef;--mute:#9a9aa3;--faint:#74747e;--acc:#df3939;--accT:#0a0a0b;--accL:#f26b6b;--ok:#5fb37c;--warn:#e0a84a;--dot:rgba(255,255,255,.07);--ease:cubic-bezier(.2,0,0,1);--r:8px;--R:16px;--sa:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
@@ -980,7 +980,7 @@ if(ov){
   const alCh=()=>{const c=wkNow();return c&&c!=='main'&&NICK.test(c)?c:''};
   async function alCall(action,channel){
     const sb=getSB();if(!sb)throw new Error('нет связи');
-    const r=await Promise.race([sb.functions.invoke('twitch-bot',{body:{action,channel}}),new Promise((_,j)=>setTimeout(()=>j(new Error('время ожидания вышло')),20000))]);
+    const r=await Promise.race([(async()=>{let tk='';try{const q=await sb.auth.getSession();tk=(q.data&&q.data.session&&q.data.session.provider_token)||''}catch(e){}return sb.functions.invoke('twitch-bot',{body:{action,channel,twitch_token:tk}})})(),new Promise((_,j)=>setTimeout(()=>j(new Error('время ожидания вышло')),20000))]);
     let d=r.data;if(r.error&&r.error.context&&r.error.context.json){try{d=await r.error.context.json()}catch(e){}}
     if(!d)throw new Error(r.error?'ошибка сервера':'пустой ответ');return d;
   }
