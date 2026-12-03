@@ -916,7 +916,7 @@ if(ov){
   fit();addEventListener('resize',fit);sync(z);requestAnimationFrame(loop);if(keyed)connectOverlay();
 }else{
   const vp=$('#vp'),world=$('#world');
-  let bgOn=false,myLogin='',drag=null;
+  let bgOn=false,myLogin='',drag=null,modOf={};
   const hist=mkHist(50);
   const mkEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const setBtn=(el,icon,label)=>{const k=icon+'|'+label;if(el._k===k)return;el._k=k;el.innerHTML=ico(icon)+'<span>'+label+'</span>'};
@@ -1465,7 +1465,9 @@ if(ov){
   const hidGet=()=>lsList('hs-hidden');
   const saveCh=()=>{lss('hs-chs',JSON.stringify(chs));lss(bgKey+'-ch',curCh)};
   const setOn=v=>lss(bgKey,v?'1':'');
-  const streamers=()=>{const h=hidGet();return [...new Set([myLogin,...chs].filter(c=>c&&NICK.test(c)&&!h.includes(c)))]};
+  const isMod=c=>c!==myLogin&&!!modOf[c];
+  const canMod=(c,p)=>!isMod(c)||!!(modOf[c]&&modOf[c][p]);
+  const streamers=()=>{const h=hidGet();return [...new Set([myLogin,...chs,...Object.keys(modOf).filter(c=>canMod(c,'overlay'))].filter(c=>c&&NICK.test(c)&&!h.includes(c)))]};
   let menuOpener=null;
   function chOpts(){
     const T=$('#mnT');T.textContent='';
@@ -1480,10 +1482,11 @@ if(ov){
       av.style.background='linear-gradient(135deg,hsl('+h+' 65% 58%),hsl('+((h+40)%360)+' 60% 38%))';
       const im=mkEl('img','avi');im.alt='';im.loading='lazy';im.referrerPolicy='no-referrer';im.onload=()=>av.classList.add('hasimg');im.onerror=()=>im.remove();im.src='https://unavatar.io/twitch/'+encodeURIComponent(c);av.append(im);
       av.append(mkEl('span','nm',c+(c===myLogin?' (я)':'')));
-      if(on)av.append(mkEl('span','bd','Фон'));
+      const tags=[];if(on)tags.push('Фон');if(isMod(c))tags.push('Модератор');
+      if(tags.length)av.append(mkEl('span','bd',tags.join(' · ')));
       const x=mkEl('button','rm');x.type='button';x.innerHTML=ico('x',14);x.title=c===myLogin?'Скрыть из списка':'Удалить стримера';x.setAttribute('aria-label',(c===myLogin?'Скрыть стримера ':'Удалить стримера ')+c);
-      x.onclick=ev=>{ev.stopPropagation();removeStreamer(c)};av.append(x);
-      if(c!==myLogin){const rn=mkEl('button','rm rn');rn.type='button';rn.innerHTML=ico('edit',14);rn.title='Сменить ник стримера';rn.setAttribute('aria-label','Сменить ник стримера '+c);rn.onclick=ev=>{ev.stopPropagation();renameStreamer(c)};av.append(rn)}
+      x.onclick=ev=>{ev.stopPropagation();removeStreamer(c)};if(isMod(c))x.style.display='none';av.append(x);
+      if(c!==myLogin&&!isMod(c)){const rn=mkEl('button','rm rn');rn.type='button';rn.innerHTML=ico('edit',14);rn.title='Сменить ник стримера';rn.setAttribute('aria-label','Сменить ник стримера '+c);rn.onclick=ev=>{ev.stopPropagation();renameStreamer(c)};av.append(rn)}
       r.title='Выбрать стримера «'+c+'»';
       const lk=mkEl('button','lk2');lk.type='button';lk.innerHTML=ico('link',14)+'<span>Ссылка для OBS</span>';lk.onclick=ev=>{ev.stopPropagation();copyLink(c)};
       const open=mkEl('button','lk2');open.hidden=true;
@@ -1496,7 +1499,7 @@ if(ov){
   }
   // смена ника стримера: переименовывается строка scenes (overlay_key и ссылка для OBS не меняются)
   async function renameStreamer(c){
-    if(c===myLogin)return;
+    if(c===myLogin||isMod(c))return;
     const v=await modal.prompt({title:'Сменить ник стримера',text:'Сцены и ссылка для OBS останутся прежними, поменяется только ник.',placeholder:'новый ник без @',value:c,confirm:'Сменить',validate:nickErr});
     if(v==null)return;const n=normNick(v);if(!NICK.test(n)||n===c)return;
     if(n===myLogin||chs.includes(n)||ROWS[n]||WSMAP[n]){toast('Стример «'+n+'» уже есть в списке');return}
@@ -1523,6 +1526,7 @@ if(ov){
   }
   // удаление стримера: как в app.html — подтверждение, удаление строки scenes, свой канал только скрывается
   async function removeStreamer(c){
+    if(isMod(c)){toast('Это канал автора: убрать его из списка может только сам стример');return}
     const own=c===myLogin,has=!!ROWS[c]&&!!sess&&!DEMO;
     const text=own
       ?'Это ваш канал: из аккаунта его удалить нельзя, поэтому «'+c+'» будет только скрыт из списка. Сцены и ссылка для OBS останутся. Вернуть канал можно кнопкой «Добавить канал».'
@@ -1662,6 +1666,14 @@ if(ov){
     sel=null;hist.clear();saveScenes();sync(world);layers();panelUpdate();
   }
   const rowOf=x=>({id:x.id,key:x.overlay_key,ts:x.updated_at,data:x.data});
+  async function loadMods(sb){
+    modOf={};
+    try{
+      const r=await sb.from('moderators').select('owner,channel,login,permissions');
+      if(r.error)return;
+      (r.data||[]).forEach(x=>{if(x&&x.login===myLogin&&x.owner!==sess.user.id)modOf[x.channel]=x.permissions||{}});
+    }catch(e){}
+  }
   async function loadRows(sb){
     const r=await sb.from('scenes').select('id,name,overlay_key,data,updated_at').order('created_at');
     if(r.error)return false;
@@ -1671,6 +1683,7 @@ if(ov){
   }
   async function ensureRow(k,data,claim){
     if(ROWS[k])return ROWS[k];
+    if(isMod(k))return null;
     const sb=getSB(),names=Object.keys(ROWS);
     const src=claim?((adoptFrom&&ROWS[adoptFrom])?adoptFrom:(names.length===1&&(names[0]==='Основная'||names[0]==='main')?names[0]:'')):'';
     adoptFrom='';
@@ -1725,7 +1738,8 @@ if(ov){
   addEventListener('pagehide',flushSave);
   async function enterWS(k){
     const sb=getSB();if(!sb||!sess||DEMO)return;
-    const row=await ensureRow(k,k===wsOf()?packCur():[],true);if(!row)return;
+    const row=await ensureRow(k,k===wsOf()?packCur():[],true);
+    if(!row){if(isMod(k))toast('Автор канала ещё не создал сцену для «'+k+'»');return}
     const last=lsg(kS(k)),dirty=lsg(kD(k))==='1',lm=+lsg(kM(k))||0;
     // облако — главный источник: если локальных несохранённых правок нет, всегда берём его (раньше при совпадении метки времени оставался локальный кэш, и он мог затереть сцену)
     {
@@ -1764,6 +1778,7 @@ if(ov){
   }
   async function copyLink(k){
     if(!sess||DEMO){toast('Войдите через Twitch, чтобы получить ссылку для OBS');return}
+    if(isMod(k)&&!canMod(k,'obs')){toast('Автор канала не дал доступ к ссылке для OBS');return}
     const cur0=k===wsOf(),row=await ensureRow(k,cur0?packCur():(WSMAP[k]?packWS(WSMAP[k]):[]),false);if(!row)return;
     copyText(location.origin+location.pathname+'?o='+row.key,k,'Ссылка для '+k+' скопирована. Никому её не показывайте');
   }
@@ -1795,11 +1810,16 @@ if(ov){
       $('#auth').hidden=true;
       if(Q.get('next')==='app'){location.replace('app.html');return}
       const tw=((sess.user.user_metadata||{}).preferred_username||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
-      WSK=WSK||curCh||myLogin||tw||'main';
+      if(!myLogin)myLogin=tw;
+      await loadMods(sb);
+      WSK=WSK||curCh||myLogin||'main';
       if(!(await loadRows(sb))){toast('Не удалось открыть сцену. Проверьте соединение и обновите страницу');return}
       await enterWS(WSK);
       const ds=(Q.get('s')||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25),da=Q.get('add')||'';
-      if(ds&&ds!==wsOf()){if(ds!==myLogin&&!chs.includes(ds)){chs.push(ds);saveCh()}pick(ds)}
+      if(ds&&ds!==wsOf()){
+        if(isMod(ds)&&!canMod(ds,'overlay'))toast('Автор канала не дал доступ к студии «'+ds+'»');
+        else{if(ds!==myLogin&&!isMod(ds)&&!chs.includes(ds)){chs.push(ds);saveCh()}pick(ds)}
+      }
       const tm={text:'#aText',timer:'#aWd','7tv':'#a7',web:'#aWeb',twitch:'#aTw'};
       if(tm[da])setTimeout(()=>{const b=$(tm[da]);if(b)b.click()},900);
       if(ds||da){try{history.replaceState(null,'',location.pathname)}catch(e){}}
@@ -1866,10 +1886,12 @@ setInterval(async()=>{if(!sess||authM!=='oauth')return;const ns=await restoreSes
 
   $('#link').onclick=()=>{
     if(!sess||!myKey){toast('Войдите через Twitch, чтобы получить ссылку для OBS');return}
+    if(isMod(wsOf())&&!canMod(wsOf(),'obs')){toast('Автор канала не дал доступ к ссылке для OBS');return}
     copyText(location.origin+location.pathname+'?o='+myKey,wsOf(),'Ссылка для '+wsOf()+' скопирована. Никому её не показывайте');
   };
   $('#cfgB').onclick=async()=>{
     if(!sess){toast('Сначала войдите через Twitch');return}
+    if(isMod(wsOf())){toast('Сменить ссылку может только автор канала');return}
     const row=ROWS[wsOf()];if(!row){toast('Подождите, идёт подключение');return}
     const ok=await modal.confirm({title:'Создать новую ссылку для OBS?',text:'Для стримера «'+wsOf()+'» будет создана новая ссылка. Старая перестанет работать, и её нужно будет заменить в OBS.',confirm:'Создать новую',danger:true});
     if(!ok)return;

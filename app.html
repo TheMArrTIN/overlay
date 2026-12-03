@@ -240,6 +240,15 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
 .pop{background:#202021;border:1px solid rgba(255,255,255,.08);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
 .pop button,.pop a{border-radius:10px;font-weight:500}
 .md h2{font-family:Manrope,sans-serif;font-weight:700}
+/* команда канала */
+.tm{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--s1);margin-top:10px}
+.tm .tx{flex:1;min-width:0}
+.tm .tx b{display:block;font-size:15px}
+.tm .tx small{color:var(--t3)}
+.pms{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);cursor:pointer;user-select:none}
+.chk input{width:16px;height:16px;accent-color:var(--ac);cursor:pointer}
+.tm .ib{margin-left:auto;flex:none}
 @media(max-width:860px){#sb{width:min(300px,86vw)}#pg{padding:24px 16px 48px}}
 @media(min-width:861px){
  body.sbc #app{grid-template-columns:76px 1fr}
@@ -263,7 +272,7 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  <div class="sbh"><button class="ib" id="sbc" type="button" aria-label="Свернуть меню" title="Свернуть меню"><i data-ic="menu"></i></button></div>
  <div class="sel"><button id="selB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="selM"><span id="selA"></span><span class="tx"><b id="selN">Загрузка…</b><small id="selS">Секунду</small></span><i id="selI"></i></button><div class="pop" id="selM"></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g1"><span>Дашборд</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g1"><div class="gi">
-  <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Оверлеи</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a></div></div></div>
+  <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Оверлеи</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a><a href="#settings" data-r="settings"><i data-ic="gear"></i><span class="lb">Настройки</span></a></div></div></div>
  <div class="grp" id="gS"><button type="button" data-g aria-expanded="true" aria-controls="g3"><span>Сцена</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g3"><div class="gi">
   <a href="#studio" data-sc="ws"><i data-ic="monitor"></i><span class="lb">Стримеры</span></a><a href="#studio" data-sc="layers"><i data-ic="layers"></i><span class="lb">Сцены и слои</span></a><a href="#studio" data-sc="link"><i data-ic="link"></i><span class="lb">Ссылка для OBS</span></a><a href="#studio" data-sc="fit"><i data-ic="fit"></i><span class="lb">Вид</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Виджеты</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
@@ -271,7 +280,7 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
   <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
-  <button class="usr" id="usrB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="usrM"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="updown" data-s="16"></i></button>
+  <button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="gear" data-s="16"></i></button>
   <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div></div>
 </aside>
 <div id="bd"></div>
@@ -311,7 +320,7 @@ const mem={};
 function lsList(k){if(k in mem)return mem[k].slice();const r=parseList(lsg(k));if(r.bad&&lsg(k)!=null)lsr(k);return r.list}
 function lsSave(k,arr){const ok=lss(k,JSON.stringify(arr));if(ok)delete mem[k];else{mem[k]=arr.slice();toast('Браузер не даёт сохранить список (хранилище заполнено или отключено). Изменение действует до перезагрузки страницы.')}return ok}
 const chsGet=()=>lsList('hs-chs'),hidGet=()=>lsList('hs-hidden');
-const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
+const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),m.length>70?5200:2800)}
@@ -388,11 +397,19 @@ function copyText(t){
   try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>legacy())}catch(e){}
   return Promise.resolve(legacy());
 }
-const S={plan:'start',user:null,name:'',own:'',list:[],sel:'',rows:{},rowsState:'idle',ready:false,fresh:''};
+const S={plan:'start',user:null,name:'',own:'',list:[],sel:'',rows:{},rowsState:'idle',ready:false,fresh:'',mods:[],modOf:{},modsState:'idle'};
+const DEFAULT_PERMS={overlay:true,obs:false};
+const PERMS=[{k:'overlay',l:'Управление оверлеем',d:'Открывать студию и менять сцены канала'},{k:'obs',l:'Ссылка для OBS',d:'Копировать ссылку для OBS'}];
+const permOf=m=>Object.assign({},DEFAULT_PERMS,(m&&m.permissions)||{});
+const isMod=n=>!!n&&n!==S.own&&!!S.modOf[n];
+const canMod=(n,k)=>!isMod(n)||!!(S.modOf[n]&&S.modOf[n][k]);
+const canStudio=n=>!isMod(n)||canMod(n,'overlay');
 const base=new URL('./',location.href).href;
 const rowNames=()=>Object.keys(S.rows);
 function build(){
   S.list=buildList(S.own,chsGet(),hidGet(),rowNames());
+  const hid=hidGet();
+  Object.keys(S.modOf).forEach(n=>{if(n&&NICK.test(n)&&!hid.includes(n)&&!S.list.includes(n))S.list.push(n)});
   if(!S.list.includes(S.sel))S.sel=pickSel(S.list,S.sel,lsg('hs-dash-s'),lsg('hs-wk'));
 }
 function pick(n){S.sel=n;lss('hs-dash-s',n);renderAll(true)}
@@ -412,6 +429,7 @@ async function addStreamer(){
 }
 const studioUrl=(s,add)=>'studio.html'+(s||add?'?'+[s?'s='+encodeURIComponent(s):'',add?'add='+add:''].filter(Boolean).join('&'):'');
 async function copyLink(n){
+  if(isMod(n)&&!canMod(n,'obs')){toast('Автор канала не дал доступ к ссылке для OBS');return}
   const r=S.rows[n];
   if(!r){
     if(S.rowsState==='err'){toast('Не удалось загрузить список ссылок. Нажмите «Повторить» в жёлтой плашке сверху.');return}
@@ -426,6 +444,7 @@ async function copyLink(n){
 /* delete streamer */
 const delBusy=new Set();
 async function delStreamer(n){
+  if(isMod(n)){toast('Это канал автора: убрать его из списка может только сам стример');return}
   if(delBusy.has(n)||!S.list.includes(n))return;delBusy.add(n);
   try{
     const own=n===S.own,has=!!S.rows[n];
@@ -455,7 +474,7 @@ async function delStreamer(n){
   }finally{delBusy.delete(n)}
 }
 /* popovers */
-const pops={selM:'selB',usrM:'usrB'};
+const pops={selM:'selB'};
 const isOpen=id=>$('#'+id).classList.contains('open');
 function setPop(id,open){const m=$('#'+id),b=$('#'+pops[id]);m.classList.toggle('open',open);b.setAttribute('aria-expanded',open)}
 function closePops(focus){let any=false;Object.keys(pops).forEach(id=>{if(isOpen(id)){any=true;setPop(id,false);if(focus)$('#'+pops[id]).focus()}});return any}
@@ -478,11 +497,11 @@ function renderSel(){
   $('#selS').textContent=S.sel?'Выбран для студии и ссылок':'Добавьте первого стримера';
   const f=document.createDocumentFragment();
   S.list.forEach(n=>{const w=mk('div','pi'+(n===S.sel?' on':''));w.dataset.n=n;
-    const x=mk('button','pk');x.type='button';x.dataset.act='pick';x.dataset.n=n;x.append(chAv(n),mk('span',0,n));w.append(x,delBtn(n));f.append(w)});
+    const x=mk('button','pk');x.type='button';x.dataset.act='pick';x.dataset.n=n;x.append(chAv(n),mk('span',0,n));w.append(x);const d=delBtn(n);if(d)w.append(d);f.append(w)});
   const a=mk('button');a.type='button';a.dataset.act='add';a.innerHTML=ico('plus');a.append(mk('span',0,'Добавить стримера'));f.append(a);
   $('#selM').replaceChildren(f);
 }
-function delBtn(n){const b=mk('button','ib'),own=n===S.own,l=own?'Скрыть канал '+n:'Удалить стримера '+n;b.type='button';b.dataset.act='del';b.dataset.n=n;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=ico('trash',16);return b}
+function delBtn(n){if(isMod(n))return null;const b=mk('button','ib'),own=n===S.own,l=own?'Скрыть канал '+n:'Удалить стримера '+n;b.type='button';b.dataset.act='del';b.dataset.n=n;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=ico('trash',16);return b}
 function actBtn(cls,txt,act,n,ic){const b=mk('button',cls);b.type='button';b.dataset.act=act;if(n)b.dataset.n=n;if(ic)b.innerHTML=ico(ic,16);b.append(txt);return b}
 function hello(){const h=new Date().getHours();return h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}
 const stag=(e,i)=>{e.style.setProperty('--i',Math.min(i,8));return e};
@@ -521,9 +540,14 @@ function pageHome(f){
   const up=mk('a','bp');up.href='index.html#pricing';up.innerHTML=ico('bolt',16);up.append(S.plan==='start'?'Повысить тариф':'Сменить тариф');c1.append(up);
   const c2=stag(mk('section','card c2'),1);
   if(S.sel){
-    c2.append(chAv(S.sel),mk('h2',0,S.sel),mk('p',0,'Откройте студию, чтобы собрать оверлей, или скопируйте ссылку для OBS.'));
-    const r=mk('div','rw'),o=mk('a','bp');o.href=studioUrl(S.sel);o.innerHTML=ico('open',16);o.append('Открыть студию');
-    const own=S.sel===S.own;r.append(o,actBtn('bs','Ссылка для OBS','copy',S.sel,'copy'),actBtn('bs',own?'Скрыть канал':'Удалить стримера','del',S.sel,'trash'));c2.append(r);
+    const mod=isMod(S.sel);
+    c2.append(chAv(S.sel),mk('h2',0,S.sel),mk('p',0,mod?'Вы модератор этого канала: доступ зависит от прав, которые выдал автор.':'Откройте студию, чтобы собрать оверлей, или скопируйте ссылку для OBS.'));
+    const r=mk('div','rw');
+    if(canStudio(S.sel)){const o=mk('a','bp');o.href=studioUrl(S.sel);o.innerHTML=ico('open',16);o.append('Открыть студию');r.append(o)}
+    else r.append(actBtn('bs','Нет доступа к студии','studio-no',0,'monitor'));
+    if(canMod(S.sel,'obs'))r.append(actBtn('bs','Ссылка для OBS','copy',S.sel,'copy'));
+    const d=delBtn(S.sel);if(d)r.append(d);
+    c2.append(r);
   }else{
     const ic=mk('span','ic');ic.innerHTML=ico('cast',20);c2.append(ic,mk('h2',0,S.list.length?'Стример не выбран':'Начните со стримера'),mk('p',0,S.list.length?'Выберите стримера в боковой панели, чтобы открыть студию.':'Добавьте ник Twitch-канала, для которого делаете оверлей. У каждого стримера своя ссылка для OBS.'));
     c2.append((()=>{const r=mk('div','rw');r.append(actBtn('bp','Добавить стримера','add',0,'plus'));return r})());
@@ -532,8 +556,9 @@ function pageHome(f){
   const used=usedCount(S.list,rowNames()),hh=mk('h3','sh','Ваши стримеры'),cn=mk('span','cnt'+(S.cntPrev!=null&&S.cntPrev!==used?' bump':''),used+' из '+MAX);S.cntPrev=used;hh.append(cn);
   f.append(hh,mk('p','sub','Каналы, для которых вы собираете оверлеи. У каждого своя сцена и своя ссылка для OBS.'));
   const sg=mk('div','sg');
-  S.list.forEach((n,i)=>{const c=stag(mk('div','sc'+(n===S.sel?' on':'')+(n===S.fresh?' new':'')),i+3);c.dataset.n=n;const t=mk('div');t.append(mk('b',0,n),mk('small',0,rowTxt(n)));
-    const o=mk('a','bs');o.href=studioUrl(n);o.innerHTML=ico('open',16);o.append('Открыть студию');c.append(chAv(n),t,o,delBtn(n));sg.append(c)});
+  S.list.forEach((n,i)=>{const c=stag(mk('div','sc'+(n===S.sel?' on':'')+(n===S.fresh?' new':'')),i+3);c.dataset.n=n;const t=mk('div');t.append(mk('b',0,n+(isMod(n)?' · модератор':'')),mk('small',0,rowTxt(n)));
+    let o;if(canStudio(n)){o=mk('a','bs');o.href=studioUrl(n);o.innerHTML=ico('open',16);o.append('Открыть студию')}else o=actBtn('bs','Студия недоступна','studio-no',n,'monitor');
+    c.append(chAv(n),t,o);const d=delBtn(n);if(d)c.append(d);sg.append(c)});
   S.fresh='';
   const ad=stag(actBtn('sc add','','add'),S.list.length+3);ad.innerHTML=ico('plus',22);ad.append('Добавить стримера');sg.append(ad);
   f.append(sg);
@@ -543,10 +568,96 @@ function pageLinks(f){
   f.append(mk('h1',0,'Ссылки для OBS'));
   if(!S.list.length){f.append(mk('p','sub','Сначала добавьте стримера: ник Twitch-канала, для которого нужен оверлей.'),(()=>{const r=mk('div','rw');r.append(actBtn('bp','Добавить стримера','add',0,'plus'));return r})());return}
   S.list.forEach((n,i)=>{const r=stag(mk('div','lr'),i),t=mk('div','tx');r.dataset.n=n;const has=S.rows[n];
-    t.append(mk('b',0,n),mk('small','mono',has?'…?o='+has.key.slice(0,6)+'••••••':S.rowsState==='err'?'не удалось проверить':'ссылка ещё не создана'));
-    const c=actBtn('bs','Копировать','copy',n,'copy');
-    const o=mk('a','bs','Студия');o.href=studioUrl(n);r.append(chAv(n),t,c,o);f.append(r)});
+    t.append(mk('b',0,n+(isMod(n)?' · модератор':'')),mk('small','mono',has?'…?o='+has.key.slice(0,6)+'••••••':S.rowsState==='err'?'не удалось проверить':isMod(n)&&!canMod(n,'obs')?'нет доступа к ссылке':'ссылка ещё не создана'));
+    const c=canMod(n,'obs')?actBtn('bs','Копировать','copy',n,'copy'):(()=>{const b=mk('button','bs','Нет доступа');b.type='button';b.disabled=true;return b})();
+    let o;if(canStudio(n)){o=mk('a','bs','Студия');o.href=studioUrl(n)}else o=actBtn('bs','Студия недоступна','studio-no',n,'monitor');
+    r.append(chAv(n),t,c,o);f.append(r)});
   const p=mk('p','sub','Ссылка создаётся при первом сохранении сцены в студии. Это секретный адрес: не показывайте его в эфире.');p.style.marginTop='16px';f.append(p,obsHelp(S.list.length+1));
+}
+/* ---- настройки: аккаунт, команда и права ---- */
+function pageSettings(f){
+  f.append(mk('h1',0,'Настройки'));
+  const acc=mk('section','card c2');acc.style.minHeight='0';acc.style.gap='16px';
+  const av=avatar(S.name,[S.own&&'https://unavatar.io/twitch/'+encodeURIComponent(S.own)]);av.style.width='56px';av.style.height='56px';av.style.borderRadius='16px';
+  const tx=mk('div');tx.append(mk('h2',0,S.name||'Аккаунт'),mk('p',0,(S.own?'Канал #'+S.own+' · ':'')+'Тариф '+PN[S.plan]));
+  acc.append(av,tx);f.append(acc);
+  teamSection(f);
+  const r=mk('div','rw');r.style.marginTop='24px';
+  const site=mk('a','bs','На сайт');site.href='index.html';
+  r.append(site,actBtn('bs','Выйти из аккаунта','logout',0,'logout'));f.append(r);
+}
+function teamSection(f){
+  if(!S.own){f.append(mk('p','sub','Не удалось определить ваш Twitch-канал. Войдите заново через Twitch.'));return}
+  const hh=mk('h3','sh','Модераторы канала');hh.append(mk('span','cnt',S.modsState==='loading'?'загрузка…':S.mods.length?String(S.mods.length):'пока никого'));f.append(hh);
+  f.append(mk('p','sub','Добавьте модератора по нику Twitch. Он войдёт под своим аккаунтом и сразу увидит ваш канал; доступ к студии, сценам и ссылке для OBS выдаётся галочками.'));
+  if(S.modsState==='err'){
+    const n=mk('div','nt');n.setAttribute('role','status');n.innerHTML=ico('alert',18);
+    n.append(mk('span',0,'Не удалось загрузить команду. Если база ещё не обновлена, выполните supabase/moderators.sql.'),actBtn('bs','Повторить','retry-mods',0,'refresh'));
+    f.append(n);
+  }
+  if(S.modsState==='loading'){const s=mk('div','sk');s.style.height='92px';s.style.marginTop='8px';f.append(s)}
+  else if(!S.mods.length&&S.modsState!=='err')f.append(mk('p','sub','Пока никого. Нажмите «Добавить модератора» и введите ник на Twitch.'));
+  S.mods.forEach(m=>{
+    const row=mk('div','tm');row.dataset.id=m.id;row.append(chAv(m.login));
+    const tx=mk('div','tx');tx.append(mk('b',0,m.login),mk('small',0,'Модератор канала #'+S.own));
+    const pms=mk('div','pms');
+    PERMS.forEach(p=>{
+      const l=mk('label','chk'),cb=mk('input');cb.type='checkbox';cb.checked=!!permOf(m)[p.k];cb.disabled=!!m.busy;
+      cb.onchange=()=>savePerm(m,p.k,cb.checked,cb);
+      l.title=p.d;l.append(cb,mk('span',0,p.l));pms.append(l);
+    });
+    tx.append(pms);row.append(tx);
+    const rm=actBtn('ib','','rmmod',m.id,'trash');row.append(rm);
+    f.append(row);
+  });
+  const r=mk('div','rw');r.style.marginTop='16px';r.append(actBtn('bp','Добавить модератора','addmod',0,'plus'));f.append(r);
+  const tip=mk('p','sub','Модератору не нужно принимать приглашение: права начинают действовать при следующем входе. Убрать доступ можно в любой момент.');tip.style.marginTop='16px';f.append(tip);
+}
+async function savePerm(m,k,on,cb){
+  if(!sb||m.busy){cb.checked=!on;return}
+  const p=permOf(m);p[k]=on;m.busy=true;
+  try{
+    const r=await tmo(sb.from('moderators').update({permissions:p,updated_at:new Date().toISOString()}).eq('id',m.id),12000);
+    if(r.error)throw r.error;m.permissions=p;toast('Права обновлены');
+  }catch(e){cb.checked=!on;toast('Не удалось сохранить право доступа')}
+  finally{m.busy=false}
+}
+async function addMod(){
+  if(!S.own||!sb)return;
+  const v=await modal.prompt({title:'Добавить модератора',text:'Ник Twitch-аккаунта модератора. Он войдёт через Twitch и увидит канал #'+S.own+'.',placeholder:'ник без @, например shroud',confirm:'Добавить',
+    validate:v=>{const n=normNick(v);if(!n)return'Введите ник на Twitch';if(!NICK.test(n))return'Только латиница, цифры и «_», не длиннее 25 символов';if(n===S.own)return'Это ваш канал';if(S.mods.some(m=>m.login===n))return'Этот модератор уже в команде';return''}});
+  if(v==null)return;const n=normNick(v);if(!NICK.test(n)||n===S.own||S.mods.some(m=>m.login===n))return;
+  const btn=document.querySelector('[data-act="addmod"]');if(btn)btn.disabled=true;
+  try{
+    const r=await tmo(sb.from('moderators').insert({owner:S.user.id,channel:S.own,login:n,permissions:DEFAULT_PERMS}).select('id,login,permissions,created_at').single(),12000);
+    if(r.error)throw r.error;
+    S.mods.push(r.data);renderAll(true);toast('Модератор «'+n+'» добавлен');
+  }catch(e){toast('Не удалось добавить модератора: '+((e&&e.message)||'ошибка'))}
+  finally{if(btn)btn.disabled=false}
+}
+async function removeMod(m){
+  if(!sb||m.busy)return;
+  const ok=await modal.confirm({title:'Убрать модератора?',text:'«'+m.login+'» больше не будет видеть канал #'+S.own+' и его сцены. Вернуть доступ можно, добавив ник снова.',confirm:'Убрать',danger:true});
+  if(!ok)return;
+  m.busy=true;
+  try{
+    const r=await tmo(sb.from('moderators').delete().eq('id',m.id),12000);
+    if(r.error)throw r.error;S.mods=S.mods.filter(x=>x.id!==m.id);renderAll(true);toast('Модератор убран');
+  }catch(e){m.busy=false;toast('Не удалось убрать модератора')}
+}
+async function loadMods(){
+  S.modsState='loading';S.mods=[];S.modOf={};
+  try{
+    const r=await tmo(sb.from('moderators').select('id,owner,channel,login,permissions,created_at').order('created_at'),12000);
+    if(r.error)throw r.error;
+    (r.data||[]).forEach(x=>{
+      if(!x||!NICK.test(String(x.channel||'')))return;
+      if(x.owner===S.user.id&&x.channel===S.own)S.mods.push(x);
+      else if(x.login===S.own&&x.owner!==S.user.id)S.modOf[x.channel]=x.permissions||{};
+    });
+    S.modsState='ok';
+  }catch(e){S.modsState='err'}
+  return S.modsState==='ok';
 }
 function skeleton(){
   const f=document.createDocumentFragment(),a=mk('div','sk h1');f.append(a);
@@ -568,12 +679,13 @@ function setNv(o){
   if(o&&!was)$('#sbx').focus({preventScroll:true});
   else if(!o&&was&&mob)$('#burger').focus({preventScroll:true});
 }
-const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay',bot:'Чат-бот · Stream Overlay'};
+const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay',bot:'Чат-бот · Stream Overlay',settings:'Настройки · Stream Overlay'};
 const SBK='hs-sbc';let stAuto=false;
 function setSbc(c,keep){document.body.classList.toggle('sbc',c);const b=$('#sbc');if(b){b.title=c?'Развернуть меню':'Свернуть меню';b.setAttribute('aria-label',b.title)}if(!keep)try{localStorage.setItem(SBK,c?'1':'0')}catch(e){}}
 let stKey='';
 const embedUrl=u=>u+(u.includes('?')?'&':'?')+'embed=1';
 function openStudio(s,add){
+  if(s&&!canStudio(s)){toast('Автор канала не дал доступ к студии');return}
   const u=studioUrl(s,add);
   if(stKey!==u){stKey=u;$('#stf').src=embedUrl(u)}
   if(location.hash!=='#studio')location.hash='#studio';else route(true);
@@ -591,10 +703,10 @@ function route(still){
     return;
   }
   ns.classList.remove('on');ns.removeAttribute('aria-current');
-  const r=(location.hash||'#home').slice(1),k=r==='links'||r==='bot'?r:'home',p=$('#pg'),f=document.createDocumentFragment();
+  const r=(location.hash||'#home').slice(1),k=r==='links'||r==='bot'?r:(r==='settings'?'settings':'home'),p=$('#pg'),f=document.createDocumentFragment();
   $$('[data-r]').forEach(a=>{const on=a.dataset.r===k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title=TITLES[k];
-  p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');(k==='links'?pageLinks:k==='bot'&&window.PanelBot?PanelBot.page:pageHome)(f);p.replaceChildren(f);
+  p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');(k==='links'?pageLinks:k==='bot'&&window.PanelBot?PanelBot.page:k==='settings'?pageSettings:pageHome)(f);p.replaceChildren(f);
   if(document.body.classList.contains('nv'))setNv(false);
   if(!still&&!RM.matches&&p.animate)p.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:T.base+10,easing:EASE});
 }
@@ -655,7 +767,7 @@ async function init(){
     $('#usrN').textContent=S.name;
     const ua=avatar(S.name,[m.avatar_url||m.picture,S.own&&'https://unavatar.io/twitch/'+encodeURIComponent(S.own)]);ua.id='usrA';$('#usrB').replaceChild(ua,$('#usrB').firstChild);
     {const c=lsg(PLK+':'+S.user.id);if(okPlan(c))S.plan=c}
-    S.ready=true;S.rowsState='loading';build();
+    S.ready=true;S.rowsState='loading';await loadMods();build();
     await loadRows();build();renderAll(true);
     loadPlan().then(ch=>{if(ch&&S.ready)renderAll()},()=>{});
     if(!authSub){authSub=true;try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!leaving)goLogin()})}catch(e){}}
@@ -667,7 +779,7 @@ function main(){
   $('#selI').innerHTML=ico('updown',16);$('#selI').style.display='inline-flex';
   $$('[data-g]').forEach(b=>b.addEventListener('click',()=>{const s=b.parentElement.classList.toggle('shut');b.setAttribute('aria-expanded',!s)}));
   $('#selB').onclick=e=>{e.stopPropagation();isOpen('selM')?setPop('selM',false):openPop('selM',0)};
-  $('#usrB').onclick=e=>{e.stopPropagation();isOpen('usrM')?setPop('usrM',false):openPop('usrM',0)};
+  $('#usrB').onclick=e=>{e.stopPropagation();closePops(false);if(location.hash==='#settings')route(true);else location.hash='#settings'};
   Object.keys(pops).forEach(id=>{const tb=$('#'+pops[id]),m=$('#'+id);
     tb.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();openPop(id,'first')}else if(e.key==='ArrowUp'){e.preventDefault();openPop(id,'last')}});
     m.addEventListener('keydown',e=>popKeys(id,e));
@@ -689,6 +801,11 @@ function main(){
       case'copy':copyLink(n);break;
       case'del':e.stopPropagation();closePops(false);delStreamer(n);break;
       case'retry-rows':retryRows(t);break;
+      case'retry-mods':loadMods().then(()=>{build();renderAll(true)});break;
+      case'addmod':addMod();break;
+      case'rmmod':{const m=S.mods.find(x=>x.id===n);if(m)removeMod(m);break}
+      case'logout':logout(t);break;
+      case'studio-no':toast('Автор канала не дал доступ к студии');break;
       case'retry-init':init();break;
       case'reload':location.reload();break;
       case'home-site':location.href='index.html';break;
