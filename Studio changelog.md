@@ -46,3 +46,5 @@
 - «Показать тест» в панели элемента показывает карточку в редакторе и в OBS. Очередь до 20 событий на элемент.
 - Реальные события: `supabase/alerts.sql` + обновлённая функция `twitch-bot` (EventSub: follow, raid, subscribe, subscription.message, subscription.gift, cheer) → Realtime-событие `alert` в канал `ov:<ключ>`. Подключение: кнопка в панели алерта. Нужны права стримера: moderator:read:followers, channel:read:subscriptions, bits:read.
 - `chatterino.mp3` лежит рядом со `studio.html`; в CSP добавлен `'self'` в `media-src`.
+
+- Стиль алерта переделан под «Мозаику» Chatterino+: клеточные поверхности с текстурой, лавандовый акцент, Inter, чип события, клеточная шкала времени. Появление и уход — маска из клеток (`mosaic.css`, как в Chatterino+). `mosaic.css` должен лежать рядом со `studio.html`.

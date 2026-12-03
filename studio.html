@@ -16,6 +16,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src https: data: blob:; media-src 'self' https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co wss://ycqczfrphjhsnelivact.supabase.co https://7tv.io; frame-src https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="mosaic.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;500&family=Bangers&family=Pacifico&family=Press+Start+2P&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0e0e10;--panel:#151518;--hi:rgba(255,255,255,.05);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--text:#ededef;--mute:#9a9aa3;--faint:#74747e;--acc:#df3939;--accT:#0a0a0b;--accL:#f26b6b;--ok:#5fb37c;--warn:#e0a84a;--dot:rgba(255,255,255,.07);--ease:cubic-bezier(.2,0,0,1);--r:8px;--R:16px;--sa:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
@@ -85,24 +86,22 @@ body.ed #vp.erase{cursor:cell}
 .it iframe{display:block;border:0;width:100%;height:100%;pointer-events:none;background:transparent;color-scheme:normal}
 .wd{font-size:64px;font-weight:800;padding:18px 30px;border-radius:18px;background:rgba(24,16,18,.88);color:#fff;font-variant-numeric:tabular-nums;border:2px solid #df3939;box-shadow:0 0 30px rgba(223,57,57,.35)}
 .pulse{animation:pulse 1.6s ease-in-out infinite}.float{animation:float 3s ease-in-out infinite}.shake{animation:shake .6s linear infinite}.spin{animation:spin 6s linear infinite}
-/* ---- алерты: пиксельный стиль ---- */
+/* ---- алерты: стиль «Мозаика» Chatterino+ (поверхности и маска появления — в mosaic.css) ---- */
 .it .in.al{white-space:normal;line-height:1.3;width:auto}
-.alc{--n:4px;--pxp:polygon(0 calc(var(--n)*3),var(--n) calc(var(--n)*3),var(--n) calc(var(--n)*2),calc(var(--n)*2) calc(var(--n)*2),calc(var(--n)*2) var(--n),calc(var(--n)*3) var(--n),calc(var(--n)*3) 0,calc(100% - var(--n)*3) 0,calc(100% - var(--n)*3) var(--n),calc(100% - var(--n)*2) var(--n),calc(100% - var(--n)*2) calc(var(--n)*2),calc(100% - var(--n)) calc(var(--n)*2),calc(100% - var(--n)) calc(var(--n)*3),100% calc(var(--n)*3),100% calc(100% - var(--n)*3),calc(100% - var(--n)) calc(100% - var(--n)*3),calc(100% - var(--n)) calc(100% - var(--n)*2),calc(100% - var(--n)*2) calc(100% - var(--n)*2),calc(100% - var(--n)*2) calc(100% - var(--n)),calc(100% - var(--n)*3) calc(100% - var(--n)),calc(100% - var(--n)*3) 100%,calc(var(--n)*3) 100%,calc(var(--n)*3) calc(100% - var(--n)),calc(var(--n)*2) calc(100% - var(--n)),calc(var(--n)*2) calc(100% - var(--n)*2),var(--n) calc(100% - var(--n)*2),var(--n) calc(100% - var(--n)*3),0 calc(100% - var(--n)*3));
-  position:relative;width:640px;padding:var(--n);background:var(--a);clip-path:var(--pxp);font-family:'Press Start 2P','Monocraft',monospace;color:#f3f0fb;
-  opacity:0;transform:translateY(24px);transition:opacity .35s steps(4),transform .35s steps(4)}
-.alc.on{opacity:1;transform:none}.alc.out{opacity:0;transform:translateY(-16px)}
-.alb{padding:20px 24px 18px;background-color:#0c0b12;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:8px 8px;clip-path:var(--pxp)}
-.alrow{display:flex;gap:22px;align-items:center}
-.alic{flex:none;display:grid;place-items:center;width:96px;height:96px;color:var(--a);background-color:#17151f;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:12px 12px;clip-path:var(--pxp)}
-.alic svg{display:block;filter:drop-shadow(0 0 0 var(--a))}
+.alc{--cpx-c:8px;--a:#b8a7f0;position:relative;width:600px;padding:26px 28px 22px;font-family:Inter,system-ui,sans-serif;color:var(--cpx-ink)}
+.alc.cpx-mz-in{animation-duration:260ms}.alc.cpx-mz-out{animation-duration:220ms}
+.alrow{display:flex;gap:24px;align-items:center}
+.alic{--cpx-c:4px;position:relative;flex:none;display:grid;place-items:center;width:100px;height:100px;color:var(--a)}
+.alic svg{display:block}
 .alt{min-width:0;flex:1}
-.all{display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.4;color:var(--a)}
-.all i{flex:none;width:8px;height:8px;background:var(--a)}
-.aln{margin:12px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;color:transparent;background:linear-gradient(90deg,#ff3b4e,var(--a));-webkit-background-clip:text;background-clip:text}
-.als{font-size:10px;line-height:1.7;color:#9b97b0}
-.alm{margin-top:10px;font-size:10px;line-height:1.8;color:#d9d5ea;word-break:break-word}
-.alr{height:8px;margin-top:18px;overflow:hidden}
-.alr i{display:block;width:100%;height:100%;background:repeating-linear-gradient(90deg,var(--a) 0 6px,transparent 6px 9px);animation:alr linear forwards;animation-timing-function:steps(36,end)}
+.all{--cpx-c:3px;--cpx-fill:color-mix(in srgb,var(--a) 16%,#0f0f12);--cpx-rim:color-mix(in srgb,var(--a) 42%,#1f1e24);position:relative;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;font-size:13px;font-weight:600;color:var(--cpx-lav-ink)}
+.all i{flex:none;width:6px;height:6px;background:var(--a)}
+.aln{margin:14px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.als{font-size:14px;line-height:1.5;color:var(--cpx-muted)}
+.alm{margin-top:10px;font-size:14px;line-height:1.5;color:#c9c8d2;word-break:break-word}
+.alsep{height:1px;margin-top:20px;background:repeating-linear-gradient(90deg,#26252c 0 2px,transparent 2px 4px)}
+.alr{height:8px;margin-top:16px;overflow:hidden;-webkit-mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px);mask:repeating-linear-gradient(90deg,#000 0 7px,transparent 7px 9px)}
+.alr i{display:block;width:100%;height:100%;background:var(--a);animation:alr linear forwards;animation-timing-function:steps(66,end)}
 .alc.prev .alr i{animation:none}
 .in[data-ply] .prev{display:none}
 @keyframes alr{to{width:0}}
@@ -735,15 +734,15 @@ function alSub(e){
 }
 function alertCard(ev,it,prev){
   const D=(c,t)=>{const e=document.createElement('div');e.className=c;if(t!=null)e.textContent=t;return e};
-  const c=D('alc'+(prev?' prev on':'')),b=D('alb'),row=D('alrow'),ic=D('alic'),tx=D('alt'),lb=D('all');
+  const c=D('alc cpx-mz cpx-k2 cpx-t-panel'+(prev?' prev':'')),row=D('alrow'),ic=D('alic cpx-mz cpx-k1 cpx-t-well'),tx=D('alt'),lb=D('all cpx-mz cpx-k1');
   c.style.setProperty('--a',it.color);
   ic.append(pixSvg(ev.k));lb.append(document.createElement('i'),ALBL[ev.k]);
-  const nm=D('aln',ev.n);nm.style.fontSize=(ev.n.length>20?14:ev.n.length>13?19:26)+'px';
+  const nm=D('aln',ev.n);nm.style.fontSize=(ev.n.length>20?20:ev.n.length>13?26:34)+'px';
   tx.append(lb,nm,D('als',alSub(ev)));
   if(ev.m)tx.append(D('alm',ev.m));
   row.append(ic,tx);
   const bar=D('alr'),f=document.createElement('i');f.style.animationDuration=it.ad+'s';bar.append(f);
-  b.append(row,bar);c.append(b);return c;
+  c.append(row,D('alsep'),bar);return c;
 }
 function alertFill(n,it){
   const sig=it.ak+'|'+it.color+'|'+(ov?1:0);
@@ -761,9 +760,9 @@ function runAlert(el){
   const t=el._t;if(!t){el._aq.length=0;return}
   const ev=el._aq.shift(),host=el.firstChild;el._ab=1;
   const c=alertCard(ev,t,false);host.dataset.ply='1';host.append(c);
-  void c.offsetWidth;c.classList.add('on');playSnd(t.av);
-  setTimeout(()=>{c.classList.remove('on');c.classList.add('out');
-    setTimeout(()=>{c.remove();if(!host.querySelector('.alc:not(.prev)'))delete host.dataset.ply;el._ab=0;runAlert(el)},450)},Math.max(2,t.ad)*1000);
+  c.classList.add('cpx-mz-in');playSnd(t.av);
+  setTimeout(()=>{c.classList.remove('cpx-mz-in');c.classList.add('cpx-mz-out');
+    setTimeout(()=>{c.remove();if(!host.querySelector('.alc:not(.prev)'))delete host.dataset.ply;el._ab=0;runAlert(el)},230)},Math.max(2,t.ad)*1000);
 }
 // only — id одного элемента (проверка из панели); без него событие получают все подходящие алерты
 function fireAlert(p,only){
@@ -1323,7 +1322,7 @@ if(ov){
   const urlErr=v=>!v?'Вставьте ссылку':okUrl(v)?'':/^http:\/\//i.test(v)?'Нужна ссылка с https:// (http не поддерживается)':'Нужна ссылка вида https://…';
   $('#aText').onclick=()=>{add({type:'text',text:'Текст',color:'#ffffff'});setTimeout(()=>{const t=F[0].el;t.focus();t.select()},60)};
   $('#aWd').onclick=()=>add({type:'widget',t0:Date.now()});
-  $('#aAl').onclick=()=>add({type:'alert',color:'#a78bfa'});
+  $('#aAl').onclick=()=>add({type:'alert',color:'#b8a7f0'});
   $('#aUrl').onclick=async()=>{const v=await modal.prompt({title:'Картинка по ссылке',text:'Прямая ссылка на картинку или GIF. Она должна начинаться с https://',placeholder:'https://example.com/picture.png',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'img',src:okUrl(v)})};
   $('#aWeb').onclick=async()=>{const v=await modal.prompt({title:'Страница в браузере',text:'Адрес страницы или виджета (например, алерты). Многие сайты запрещают встраивание.',placeholder:'https://example.com/widget',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'web',url:okUrl(v),w:800,h:450})};
   $('#aTw').onclick=async()=>{const v=await modal.prompt({title:'Стрим другого канала',text:'Ник канала на Twitch, чей эфир показать на сцене',placeholder:'ник без @, например shroud',confirm:'Добавить',validate:nickErr});if(v!=null)add({type:'twitch',channel:normNick(v),w:960,h:540})};
