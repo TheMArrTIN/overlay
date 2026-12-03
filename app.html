@@ -767,8 +767,10 @@ async function init(){
     $('#usrN').textContent=S.name;
     const ua=avatar(S.name,[m.avatar_url||m.picture,S.own&&'https://unavatar.io/twitch/'+encodeURIComponent(S.own)]);ua.id='usrA';$('#usrB').replaceChild(ua,$('#usrB').firstChild);
     {const c=lsg(PLK+':'+S.user.id);if(okPlan(c))S.plan=c}
-    S.ready=true;S.rowsState='loading';await loadMods();build();
+    S.ready=true;S.rowsState='loading';build();renderAll(true);
+    const modsQ=loadMods();
     await loadRows();build();renderAll(true);
+    modsQ.then(()=>{if(S.ready){build();renderAll(true)}});
     loadPlan().then(ch=>{if(ch&&S.ready)renderAll()},()=>{});
     if(!authSub){authSub=true;try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!leaving)goLogin()})}catch(e){}}
   }finally{initBusy=false}
