@@ -227,9 +227,9 @@ async function dropSub(id: string | null) {
 // deno-lint-ignore no-explicit-any
 async function ownLogin(user: any) {
   const m = user.user_metadata || {};
-  const id = m.provider_id || m.sub ||
-    // deno-lint-ignore no-explicit-any
-    user.identities?.find((i: any) => i.provider === "twitch")?.id;
+  const ident = (user.identities || []).find((i: { provider?: string }) => i.provider === "twitch") || {};
+  const d = ident.identity_data || {};
+  const id = m.provider_id || m.sub || ident.id;
   if (id) {
     try {
       const r = await helix("/users?id=" + encodeURIComponent(String(id)));
@@ -237,7 +237,10 @@ async function ownLogin(user: any) {
       if (l) return String(l).toLowerCase();
     } catch (_) { /* fallback ниже */ }
   }
-  return String(m.preferred_username || m.user_name || "").toLowerCase();
+  return String(
+    d.preferred_username || d.user_name || d.nickname || d.name ||
+    m.preferred_username || m.user_name || m.nickname || m.name || "",
+  ).toLowerCase();
 }
 
 type TwitchTok = { id: string; login: string; clientId: string; scopes: string[] };
@@ -279,9 +282,21 @@ async function isModerator(u: TwitchTok, token: string, channel: string): Promis
   return false;
 }
 
-// проверка: канал свой, либо пользователь там модератор. Токен панели обязателен только для чужого канала.
-async function canManage(own: string, channel: string, token: string, known?: TwitchTok | null) {
+// Права, которые уже записаны в нашей базе: владелец сцены канала или
+// назначенный модератор. Тогда повторный вход в Twitch не нужен.
+async function managedInDb(userId: string, own: string, channel: string) {
+  const sc = await db.from("scenes").select("id").eq("user_id", userId).eq("name", channel).limit(1);
+  if (sc.data && sc.data.length) return true;
+  if (!own) return false;
+  const md = await db.from("moderators").select("id").eq("channel", channel).eq("login", own).limit(1);
+  return !!(md.data && md.data.length);
+}
+
+// проверка: канал свой, либо пользователь там модератор. Токен панели обязателен только
+// для чужого канала, которого нет в нашей базе.
+async function canManage(userId: string, own: string, channel: string, token: string, known?: TwitchTok | null) {
   if (own && channel === own) return { ok: true };
+  if (await managedInDb(userId, own, channel)) return { ok: true };
   if (!token) return { ok: false, code: "need_twitch", error: "Чтобы добавить чужой канал, подтвердите доступ к Twitch." };
   const u = known || await tokenUser(token);
   if (!u) {
@@ -309,7 +324,7 @@ async function manageAlerts(action: string, owner: string, own: string, channel:
     await db.from("alert_settings").upsert({ owner, channel, enabled: false, sub_ids: {} }, { onConflict: "owner,channel" });
     return json({ ok: true });
   }
-  const rights = await canManage(own, channel, token, known);
+  const rights = await canManage(owner, own, channel, token, known);
   if (!rights.ok) return json(rights, 403);
   const ur = await helix("/users?login=" + encodeURIComponent(channel));
   const tid = (await ur.json())?.data?.[0]?.id;
@@ -403,7 +418,7 @@ async function manage(req: Request) {
   }
 
   // enable
-  const rights = await canManage(own, channel, token, tokenUserInfo);
+  const rights = await canManage(user.id, own, channel, token, tokenUserInfo);
   if (!rights.ok) return json(rights, 403);
 
   // один активный бот на канал: не перетираем настройки другого аккаунта

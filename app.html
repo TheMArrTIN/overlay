@@ -781,6 +781,7 @@ async function init(){
     if(!ses){if(err&&isNet(err)||(!err&&navigator.onLine===false))netFail();else goLogin();return}
     try{sessionStorage.removeItem(LOOPK)}catch(e){}
     S.user=ses.user;
+    try{if(ses.provider_token)localStorage.setItem('hs-tw',JSON.stringify({at:ses.provider_token,rt:ses.provider_refresh_token||'',exp:Date.now()+50*24*3600*1000}))}catch(e){}
     try{const gu=await tmo(sb.auth.getUser(),8000);if(gu&&gu.data&&gu.data.user)S.user=gu.data.user}catch(e){}
     const m=S.user.user_metadata||{};
     S.own=twitchLoginOf(S.user);
@@ -793,7 +794,7 @@ async function init(){
     await loadRows();build();renderAll(true);
     modsQ.then(()=>{if(S.ready){build();renderAll(true)}});
     loadPlan().then(ch=>{if(ch&&S.ready)renderAll()},()=>{});
-    if(!authSub){authSub=true;try{sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&!leaving)goLogin()})}catch(e){}}
+    if(!authSub){authSub=true;try{sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.provider_token){try{localStorage.setItem('hs-tw',JSON.stringify({at:s.provider_token,rt:s.provider_refresh_token||'',exp:Date.now()+50*24*3600*1000}))}catch(e){}}if(ev==='SIGNED_OUT'&&!leaving)goLogin()})}catch(e){}}
   }finally{initBusy=false}
 }
 function main(){
