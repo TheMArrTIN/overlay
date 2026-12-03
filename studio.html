@@ -27,10 +27,10 @@ html.ov,body.ov{background:transparent!important}
 body.ov #vp,body.ov .box,body.ov #hint,body.ov #toast,body.ov dialog,body.ov .mo{display:none!important}
 
 /* ---- canvas ---- */
-#vp{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;cursor:grab;background:#171e1a}
+#vp{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;cursor:grab;background:#262626}
 #vp.pan{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
-#zone{position:absolute;left:0;top:0;width:1920px;height:1080px;outline:2px solid #2ee07f;outline-offset:-2px;border-radius:0;background:#0b3a2c;pointer-events:none}
+#zone{position:absolute;left:0;top:0;width:1920px;height:1080px;outline:2px solid #2ee07f;outline-offset:-2px;border-radius:0;background:#13372b;pointer-events:none}
 #zoneTag{position:absolute;right:36px;bottom:32px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 #zoneTag b{display:block;padding:4px 16px;background:#2ee07f;color:#062015;font-size:34px;line-height:1.25;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
 #zoneTag small{font-size:26px;font-weight:700;color:#2ee07f;letter-spacing:.02em}
@@ -533,6 +533,7 @@ function mkHist(max){
 /*PURE:end*/
 
 let items=[],sel=null,view={x:80,y:110,k:.4},bc=null,ch=null,chReady=false,sess=null,myKey='';
+let dragFast=false;
 try{bc=new BroadcastChannel('hs-scene')}catch(e){}
 const base={ak:'all',ad:6,av:.6,w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,pt:[]};
 const mkItem=o=>Object.assign({id:uid()},base,o);
@@ -842,7 +843,7 @@ function sync(c){
 }
 const fmt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function loop(now){
-  const f=ov?.16:(drag&&drag.m==='item'?1:.92);
+  const f=ov?.16:(dragFast?1:.92);
   for(let j=0;j<els.length;j++){
     const el=els[j],t=el._t;if(!t)continue;
     if(el._cx!==t.x)el._cx=Math.abs(t.x-el._cx)<.05?t.x:el._cx+(t.x-el._cx)*f;
@@ -948,12 +949,9 @@ if(ov){
     {k:'color',l:'Цвет',t:'c',only:'text draw alert',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text',g:'d'},
     {k:'stroke',l:'Обводка',t:'r',min:0,max:12,st:.5,only:'text',g:'d',sp:1},{k:'glow',l:'Свечение',t:'r',min:0,max:60,only:'text',g:'d',sp:1},
     {k:'lw',l:'Толщина линии',t:'r',min:1,max:40,only:'draw',g:'d',sp:1},
-    {k:'radius',l:'Скругление',t:'r',min:0,max:300,only:'img web twitch',g:'d',sp:1},
-    {k:'anim',l:'Движение',t:'s',o:[['','Нет'],['pulse','Пульс'],['float','Парение'],['shake','Тряска'],['spin','Вращение']],g:'a'},
-    {k:'fx',l:'Появление и скрытие',t:'s',o:[['fade','Плавно'],['slide','Снизу'],['pop','Всплытие'],['zoom','Приближение'],['blur','Размытие']],g:'a'},
-    {k:'dur',l:'Скорость появления, мс',t:'r',min:50,max:3000,st:50,g:'a',sp:1}
+    {k:'radius',l:'Скругление',t:'r',min:0,max:300,only:'img web twitch',g:'d',sp:1}
   ];
-  const GN={c:'Содержимое',p:'Положение',d:'Оформление',a:'Анимация'},GRP={},P=$('#fields');
+  const GN={c:'Содержимое',p:'Положение',d:'Оформление'},GRP={},P=$('#fields');
   const fmtN=v=>String(Math.round((parseFloat(v)||0)*100)/100);
   const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер',draw:'Рисунок',alert:'Алерт'};
   Object.keys(GN).forEach(k=>{const sec=mkEl('section','pg'),h=mkEl('h4',0,GN[k]),gr=mkEl('div','pgrid');sec.append(h,gr);P.append(sec);GRP[k]={sec,grid:gr}});
@@ -1280,7 +1278,7 @@ if(ov){
   const ptrs=new Map();let pinch=null;
   const clampK=k=>Math.min(3,Math.max(.1,k));
   function finishDrag(){
-    if(!drag)return;const d=drag;drag=null;vp.classList.remove('pan');
+    if(!drag)return;const d=drag;drag=null;dragFast=false;vp.classList.remove('pan');
     if(d.m==='rs'){const it=d.it;it.x=Math.round(it.x);it.y=Math.round(it.y);it.s=Math.round(it.s*100)/100;
       if(it.type==='web'||it.type==='twitch'){it.w=Math.round(it.w);it.h=Math.round(it.h)}
       if(d.moved)hist.pushRaw(d.pre);commit()}
@@ -1300,12 +1298,12 @@ if(ov){
     if(ptrs.size>2)return;
     const pre=()=>items.map(o=>Object.assign({},o));
     const hd=e.target.closest('.hd i');
-    if(hd){const e2=hd.closest('.it'),it=items.find(i=>i.id===e2.dataset.id),n=e2.firstChild;if(!it)return;
+    if(hd){const e2=hd.closest('.it'),it=items.find(i=>i.id===e2.dataset.id),n=e2.firstChild;if(!it)return;dragFast=false;
       drag={m:'rs',d:hd.dataset.d,it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,os:it.s,ow:it.w,oh:it.h,bw:n.offsetWidth,bh:n.offsetHeight,pre:pre()};return}
     const el=e.target.closest('.it');
     if(el&&!el.classList.contains('drw')){const it=items.find(i=>i.id===el.dataset.id);if(!it)return;if(sel!==it.id)select(it.id);
-      if(!it.locked){drag={m:'item',it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,pre:pre()}}}
-    else{if(sel)select(null);drag={m:'pan',sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y};vp.classList.add('pan')}
+      if(!it.locked){dragFast=true;drag={m:'item',it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,pre:pre()}}}
+    else{if(sel)select(null);dragFast=false;drag={m:'pan',sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y};vp.classList.add('pan')}
   });
   vp.addEventListener('pointermove',e=>{
     if(stroke){extendStroke(e);return}
