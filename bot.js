@@ -21,14 +21,17 @@ try{
 }catch(e){}
 const P=()=>window.PANEL;
 const PERM={all:'Все',sub:'Подписчики',vip:'VIP',mod:'Модераторы',broadcaster:'Стример'};
-const NAME=/^[a-z0-9_а-яё]{1,25}$/,MAXC=50;
+const NAME=/^[a-z0-9_]{1,25}$/,MAXC=50;
 const TPL=[
   {name:'discord',response:'Наш Discord: https://discord.gg/...'},
   {name:'tg',response:'Telegram канала: https://t.me/...'},
   {name:'lurk',response:'{user} уходит в лёрк, приятного просмотра!'},
-  {name:'donate',response:'Поддержать стрим: https://...'}];
-const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:''};
-const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false});
+  {name:'donate',response:'Поддержать стрим: https://...'},
+  {name:'tts',response:'{user}, ваше сообщение отправлено на озвучку.',permission:'all',cooldown:10,tts:true,ttsVoice:'Гоблин Б',ttsVol:80}];
+const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:{follow:'',sub:'',raid:'',gift:'',bits:''}};
+const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,tts:false,ttsVoice:'',ttsVol:80});
+const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
+const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
 function twSaved(){try{return JSON.parse(localStorage.getItem('hs-tw')||'null')}catch(e){return null}}
@@ -48,6 +51,8 @@ const SV={
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',
+  module:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SV[n]+'</svg>';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -157,6 +162,8 @@ async function load(){
     sortChs();
     await loadChannelData();
     B.state='ok';
+    // загрузка настроек модулей из localStorage
+    try{const ms=JSON.parse(localStorage.getItem('bot-mods')||'null');if(ms&&typeof ms==='object')Object.assign(B.mods,ms)}catch(e){}
   }catch(e){B.state='err'}
   refresh();
   // если пользователь ушёл переподключать Twitch — продолжаем добавление канала автоматически
@@ -180,7 +187,7 @@ async function reconnect(d,ch){
     if(ch)sessionStorage.setItem('bot-pending',ch);
     await P().sb.auth.signInWithOAuth({provider:'twitch',options:{
       scopes:'user:read:email user:read:moderated_channels',
-      redirectTo:location.origin+location.pathname}});
+      redirectTo:location.origin+location.pathname+location.hash}});
   }catch(e){try{sessionStorage.removeItem('bot-pending')}catch(x){}P().toast('Не удалось открыть Twitch')}
 }
 
@@ -303,6 +310,7 @@ async function save(){
   const {sb,toast}=P(),d=B.draft,e=B.editId?B.cmds.find(c=>c.id===B.editId):null;
   const name=String(d.name).trim().toLowerCase().replace(/^!/,'');
   const response=String(d.response).trim(),perm=d.permission,cd=Math.round(Number(d.cooldown));
+  const tts=d.tts===true,ttsVoice=String(d.ttsVoice||''),ttsVol=Math.round(Number(d.ttsVol||80));
   if(!NAME.test(name)){toast('Имя команды: до 25 символов, буквы, цифры и «_»');return false}
   if(!response||response.length>400){toast('Ответ: от 1 до 400 символов');return false}
   if(!PERM[perm]){toast('Выберите, кому доступна команда');return false}
@@ -310,7 +318,7 @@ async function save(){
   if(!e&&B.cmds.length>=MAXC){toast('Максимум '+MAXC+' команд');return false}
   B.busy=true;
   try{
-    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true};
+    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true,tts,ttsVoice,ttsVol};
     const r=e?await sb.from('bot_commands').update(row).eq('id',e.id).select().single()
              :await sb.from('bot_commands').insert({...row,channel:B.channel}).select().single();
     if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return false}
@@ -367,7 +375,10 @@ function fill(w){
     const nm=el('div','bt-name','!'+c.name);nm.title='!'+c.name;
     const rp=el('div','bt-resp',c.response);rp.title=c.response;
     const tp=el('div','bt-type');
-    tp.append(sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true),el('span',0,c.reply?'Ответ':'Сказать'));
+    tp.append(sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true));
+    const ttxt=el('span',0,(c.tts?'🔊 ':'')+(c.reply?'Ответ':'Сказать'));
+    tp.append(ttxt);
+    if(c.tts){const ti=el('span','bt-chip');ti.style.fontSize='11px';ti.style.padding='2px 8px';ti.style.background='rgba(223,57,57,.15)';ti.style.color='#f26b6b';ti.textContent='TTS';tp.append(ti)}
     const acts=el('div','bt-acts');
     const eb=rowBtn('Редактировать','edit',c.id,'edit'),db=rowBtn('Удалить','del',c.id,'trash',true);
     eb.title=eb.ariaLabel='Изменить !'+c.name;db.title=db.ariaLabel='Удалить !'+c.name;
@@ -399,7 +410,7 @@ function openForm(id){
   if($id('botMo'))return;
   const c=id?B.cmds.find(x=>x.id===id):null;
   B.open=true;B.editId=c?c.id:null;
-  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true}:blank();
+  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true,tts:c.tts===true,ttsVoice:c.ttsVoice||'',ttsVol:c.ttsVol||80}:blank();
   const d=B.draft;
 
   const mo=el('div','mo bt-mo');mo.id='botMo';
@@ -447,7 +458,27 @@ function openForm(id){
   sel.onchange=()=>{d.reply=sel.value==='reply'};
   tf.append(sel);
   tf.append(el('p','bt-hint','Ответ появится в чате как реплай на сообщение, которое вызвало команду.'));
-  gp.append(nf,fr,rf,tf);
+
+  // ---- TTS ----
+  const ttf=el('label','bt-f');ttf.append(el('span',0,'Озвучка (TTS)'));
+  const ttsSel=el('select','bt-in bt-sel');ttsSel.style.maxWidth='220px';
+  ['Гоблин Б','Алиса','Махмут','Jane','Олег'].forEach(vn=>{const o=el('option',0,vn);ttsSel.append(o);});
+  ttsSel.value=d.ttsVoice||'Гоблин Б';ttsSel.onchange=()=>{d.ttsVoice=ttsSel.value;};
+  const ttsVol=el('input','bt-in bt-cd');ttsVol.type='number';ttsVol.min=0;ttsVol.max=100;ttsVol.value=d.ttsVol||80;
+  ttsVol.addEventListener('input',()=>{d.ttsVol=ttsVol.value;});
+  const ttsw=mswitch(d.tts===true,(on)=>{ttsSel.disabled=!on;ttsVol.disabled=!on;});
+  ttsSel.disabled=!d.tts;ttsVol.disabled=!d.tts;
+  const ttsRow=el('div','bt-row');ttsRow.style.marginTop='8px';ttsRow.style.gap='10px';ttsRow.style.alignItems='center';
+  ttsRow.append(el('span','bt-ic'));ttsRow.firstChild.innerHTML=ico('volume-2',18);
+  ttsRow.append(ttsw);
+  ttsRow.append(el('p','bt-hint','Когда команда срабатывает, оверлей проголосует текст ответа.'));
+  ttf.append(ttsw,ttsRow);
+  const tvf=el('div','bt-row');tvf.style.marginTop='8px';tvf.style.gap='10px';tvf.style.alignItems='center';
+  tvf.append(el('span',0,'Голос:'),ttsSel);
+  const tvf2=el('div','bt-row');tvf2.style.marginTop='8px';tvf2.style.gap='10px';tvf2.style.alignItems='center';
+  tvf2.append(el('span',0,'Громкость:'),ttsVol,el('span',0,'%'));
+  ttf.append(tvf,tvf2);
+  gp.append(nf,fr,rf,tf,ttf);
 
   // ---- Условия ----
   const cp=el('div','bt-pane');cp.setAttribute('role','tabpanel');cp.hidden=true;
@@ -514,7 +545,7 @@ function openForm(id){
 
 function page(f){
   css();
-  f.append(el('h1',0,'Команды'),el('p','bt-sub','Автоматизируйте повторяющиеся сообщения.'));
+  f.append(el('h1',0,'Чат-бот'),el('p','bt-sub','Команды, модули и уведомления для чата.'));
   if(B.state==='idle')load();
   if(B.state==='idle'||B.state==='loading'){
     const a=el('div','sk');a.style.height='88px';a.style.borderRadius='20px';f.append(a);return}
@@ -545,12 +576,58 @@ function page(f){
   else st.append(ic,tx,sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
   f.append(st);
 
+  // ---- вкладки: Команды / Модули ----
+  const tabs=el('div','bt-seg');
+  const tc1=el('button','',B.tab==='cmds'?'Команды':'Команды');tc1.type='button';tc1.dataset.bot='tab';tc1.dataset.t='cmds';tc1.setAttribute('aria-pressed',B.tab==='cmds'?'true':'false');
+  const tc2=el('button','',B.tab==='mods'?'Модули':'Модули');tc2.type='button';tc2.dataset.bot='tab';tc2.dataset.t='mods';tc2.setAttribute('aria-pressed',B.tab==='mods'?'true':'false');
+  tc1.onclick=()=>{B.tab='cmds';tc1.setAttribute('aria-pressed','true');tc2.setAttribute('aria-pressed','false');refresh();};
+  tc2.onclick=()=>{B.tab='mods';tc1.setAttribute('aria-pressed','false');tc2.setAttribute('aria-pressed','true');refresh();};
+  tabs.append(tc1,tc2);f.append(tabs);
+
+  if(B.tab==='mods'){renderMods(f);return}
+
   const hd=el('div','bt-head');
   hd.append(el('h3',0,'Команды чата'),el('span','cnt',B.cmds.length+' из '+MAXC),el('span','sp'),btn('bp','Создать','new',0,'plus'));
   f.append(hd);
   const qw=el('div','bt-search');qw.innerHTML=ico('search');
   const qi=el('input','bt-in');qi.id='botQ';qi.placeholder='Поиск команд…';qi.value=B.q;qi.autocomplete='off';qw.append(qi);f.append(qw);
   const tbl=el('div','bt-table'),w=el('div');w.id='botList';fill(w);tbl.append(w);f.append(tbl);
+}
+
+function renderMods(f){
+  f.append(el('h3',0,'Модули'),el('p','bt-sub','Подключите модули и настройте их под свой стрим.'));
+  const mods=[
+    {k:'notif',l:'Уведомления',ic:'bell',d:'Сообщения о новых фолловерах, рейдах, подписках, дарах и битах. Можно изменить текст каждого сообщения.'}];
+  mods.forEach(m=>{
+    const card=el('div','bt-fm');
+    const head=el('div','bt-row');head.style.gap='12px';head.style.alignItems='center';
+    head.append(el('span','bt-ic'+' mod-ic') );head.firstChild.innerHTML=ico(m.ic,20);
+    const info=el('div');info.style.flex='1';info.style.minWidth='0';
+    info.append(el('b',0,m.l),el('small',0,m.d));
+    head.append(info);
+    const on=el('button','bt-sw');on.type='button';on.setAttribute('role','switch');on.setAttribute('aria-checked',B.mods[m.k]!==false?'true':'false');on.setAttribute('aria-label',m.l);
+    const setOn=en=>{on.setAttribute('aria-checked',en?'true':'false');body.style.display=en?'':'none';};
+    setOn(B.mods[m.k]!==false);
+    on.onclick=()=>{const en=on.getAttribute('aria-checked')==='true';B.mods[m.k]=!en;setOn(!en);try{localStorage.setItem('bot-mods',JSON.stringify(B.mods))}catch(e){}};
+    head.append(on);
+    card.append(head);
+    const body=el('div','bt-pane');body.style.marginTop='16px';body.style.display=B.mods[m.k]!==false?'':'none';
+    if(m.k==='notif')renderNotif(body);
+    card.append(body);f.append(card);
+  });
+}
+
+function renderNotif(w){
+  w.innerHTML='';
+  Object.keys(NOTIF_KEYS).forEach(k=>{
+    const row=el('div','bt-fr');row.style.padding='12px 14px';
+    row.append(el('span',0,NOTIF_KEYS[k]));
+    const ta=el('textarea','bt-in');ta.rows=2;ta.maxLength=200;ta.placeholder=NOTIF_DEFAULT[k];ta.value=B.mods[k]||NOTIF_DEFAULT[k];
+    ta.addEventListener('input',()=>{B.mods[k]=ta.value;try{localStorage.setItem('bot-mods',JSON.stringify(B.mods))}catch(e){}});
+    row.append(ta);
+    w.append(row);
+    w.append(el('p','bt-hint','Поддерживается подстановка {user} — nick того, кто вызвал событие, и {v} — количество (для рейдов и битсов).'));
+  });
 }
 
 document.addEventListener('input',e=>{
@@ -571,6 +648,7 @@ document.addEventListener('click',e=>{
     case'switch':switchChannel(t.dataset.ch);break;
     case'addch':addChannel();break;
     case'rmch':removeChannel();break;
+    case'tab':B.tab=t.dataset.t;refresh();break;
   }
 });
 window.PanelBot={page};

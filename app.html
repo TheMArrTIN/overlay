@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co https://api.twitch.tv https://unavatar.io https://id.twitch.tv; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -262,6 +262,39 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  body.sbc .sel .pop.open{transform:none}
  body.sbc .sbf .pop.open{transform:none}
 }
+
+/* ===== TTS модальное окно в app.html (стиль Windows) ===== */
+.tts-mo-app{position:fixed;inset:0;z-index:160;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s var(--e);pointer-events:none}
+.tts-mo-app[hidden]{display:none}
+.tts-mo-app:not([hidden]){pointer-events:auto;opacity:1}
+.tts-md-app{width:min(420px,92vw);max-height:88vh;overflow:hidden;background:#1a1a1d;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.6);transform:translateY(12px);transition:transform .2s var(--e);opacity:0}
+.tts-mo-app:not([hidden]) .tts-md-app{transform:none;opacity:1}
+.tts-mh-app{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tts-mh-app h2{margin:0;font:600 16px/22px Manrope,sans-serif;color:#fff}
+.tts-mh-app button{background:none;border:0;color:#888;font-size:22px;line-height:1;padding:2px 8px;border-radius:6px;cursor:pointer}
+.tts-mh-app button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tts-mb-app{padding:20px}
+.tts-pane-app{display:flex;flex-direction:column;gap:16px}
+.tts-f-app{display:flex;flex-direction:column;gap:7px}
+.tts-f-app label{font:500 13px/18px Manrope,sans-serif;color:#b0b0b8}
+.tts-sel-app,.tts-ta-app{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#242429;color:#fff;font:14px/20px Manrope,sans-serif;outline:0;resize:vertical}
+.tts-sel-app:focus,.tts-ta-app:focus{border-color:var(--act)}
+.tts-ta-app{min-height:96px}
+.tts-vol-app{display:flex;align-items:center;gap:10px}
+.tts-vlab-app{flex:none;width:40px;text-align:right;font:600 13px/18px Manrope,sans-serif;color:#b0b0b8}
+.tts-vol-app input{flex:1;height:6px;appearance:none;background:rgba(255,255,255,.12);border-radius:3px;outline:0;cursor:pointer}
+.tts-vol-app input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ac);cursor:pointer}
+.tts-mf-app{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);background:#202024}
+.tts-cb-app,.tts-sb-app{padding:10px 20px;border:0;border-radius:10px;font:600 14px/20px Manrope,sans-serif;cursor:pointer}
+.tts-cb-app{background:rgba(255,255,255,.06);color:#c0c0c8}
+.tts-cb-app:hover{background:rgba(255,255,255,.12);color:#fff}
+.tts-sb-app{background:var(--ac);color:#fff}
+.tts-sb-app:hover{background:var(--act)}
+.tts-h-app{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.tts-h-app h3{margin:0 0 8px;font:600 12px/18px Manrope,sans-serif;color:#888;letter-spacing:.04em;text-transform:uppercase}
+.tts-h-app .t-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);font:13px/19px Manrope,sans-serif;color:#d0d0d8}
+.tts-h-app .t-item b{color:var(--ac);font-size:11px}
+.tts-h-app .t-item .t-vo{font-size:11px;color:#888;margin-left:auto}
 </style>
 </head>
 <body>
@@ -281,12 +314,56 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
   <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
   <button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="gear" data-s="16"></i></button>
-  <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div></div>
+  <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div>
+  <button class="dlb" id="ttsB" type="button" title="Отправить TTS" aria-label="Отправить TTS"><i data-ic="volume-2" data-s="16"></i><span class="lb">TTS</span></button></div>
 </aside>
 <div id="bd"></div>
 <main id="mn"><div class="mh"><button id="burger" type="button" aria-expanded="false" aria-controls="sb" aria-label="Открыть меню"><i data-ic="menu"></i>Меню</button><b>Stream Overlay</b></div><div id="pg" aria-live="polite"></div><iframe id="stf" title="Студия оверлея" allow="clipboard-write; fullscreen" referrerpolicy="same-origin"></iframe></main>
 </div>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Модельное окно TTS (стиль Windows, нижняя панель) -->
+<div id="ttsMoApp" class="mo tts-mo-app" hidden>
+  <div class="tts-md-app">
+    <div class="tts-mh-app">
+      <h2 id="ttsTApp">Отправить TTS</h2>
+      <button id="ttsXApp" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="tts-mb-app">
+      <div class="tts-pane-app">
+        <div class="tts-f-app">
+          <label>Голос</label>
+          <select id="ttsVoiceApp" class="tts-sel-app">
+            <option value="Гоблин Б">Гоблин Б</option>
+            <option value="Алиса">Алиса</option>
+            <option value="Махмут">Махмут</option>
+            <option value="Jane">Jane</option>
+            <option value="Олег">Олег</option>
+          </select>
+        </div>
+        <div class="tts-f-app">
+          <label>Громкость</label>
+          <div class="tts-vol-app">
+            <span class="tts-vlab-app" id="ttsVolLabApp">75%</span>
+            <input id="ttsVolApp" type="range" min="0" max="100" value="75">
+          </div>
+        </div>
+        <div class="tts-f-app">
+          <label>Сообщение</label>
+          <textarea id="ttsMsgApp" class="tts-ta-app" rows="4" placeholder="Текст, который проговорит голос…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="tts-mf-app">
+      <button id="ttsCancelApp" type="button" class="tts-cb-app">Отмена</button>
+      <button id="ttsSendApp" type="button" class="tts-sb-app">Отправить</button>
+    </div>
+    <div class="tts-h-app">
+      <h3>ИСТОРИЯ</h3>
+      <div id="ttsHistApp"></div>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -320,10 +397,37 @@ const mem={};
 function lsList(k){if(k in mem)return mem[k].slice();const r=parseList(lsg(k));if(r.bad&&lsg(k)!=null)lsr(k);return r.list}
 function lsSave(k,arr){const ok=lss(k,JSON.stringify(arr));if(ok)delete mem[k];else{mem[k]=arr.slice();toast('Браузер не даёт сохранить список (хранилище заполнено или отключено). Изменение действует до перезагрузки страницы.')}return ok}
 const chsGet=()=>lsList('hs-chs'),hidGet=()=>lsList('hs-hidden');
-const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
+const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>','volume-2':'<path d="M5 5v14M11 5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4M15.53 11A10 10 0 0 0 19.87 5.5a9.8 9.8 0 0 0-2.13-.52L15.53 11z"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),m.length>70?5200:2800)}
+
+/* ===== TTS в app.html ===== */
+const TTS_APP=$('#ttsMoApp'),TTS_MSG_APP=$('#ttsMsgApp'),TTS_VOL_APP=$('#ttsVolApp'),TTS_VOL_LAB_APP=$('#ttsVolLabApp'),TTS_VOICE_APP=$('#ttsVoiceApp');
+let ttsSynthApp=null;
+function ttsInitApp(){if(!ttsSynthApp&&'speechSynthesis' in window){ttsSynthApp=window.speechSynthesis;const vs=ttsSynthApp.getVoices()||[];TTS_VOICE_APP.innerHTML='';vs.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+(v.lang?' · '+v.lang:'');TTS_VOICE_APP.append(o)});if(!TTS_VOICE_APP.value&&vs.length)TTS_VOICE_APP.value=vs[0].name}};
+ttsInitApp();
+if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=ttsInitApp;
+TTS_VOL_APP.addEventListener('input',()=>{TTS_VOL_LAB_APP.textContent=TTS_VOL_APP.value+'%'});
+$('#ttsB').onclick=()=>{ttsInitApp();TTS_APP.hidden=false;TTS_MSG_APP.focus()};
+$('#ttsXApp').onclick=()=>{TTS_APP.hidden=true;if(ttsSynthApp)ttsSynthApp.cancel()};
+$('#ttsCancelApp').onclick=()=>{TTS_APP.hidden=true;if(ttsSynthApp)ttsSynthApp.cancel()};
+$('#ttsSendApp').onclick=()=>{
+  const msg=TTS_MSG_APP.value.trim();if(!msg){toast('Введите текст');return}if(!('speechSynthesis' in window)){toast('Браузер не поддерживает речь');return}
+  if(ttsSynthApp)ttsSynthApp.cancel();
+  const u=new SpeechSynthesisUtterance(msg);u.volume=parseInt(TTS_VOL_APP.value,10)/100;u.rate=1;
+  const name=TTS_VOICE_APP.value;const vs=ttsSynthApp.getVoices()||[];const v=vs.find(x=>x.name===name);if(v)u.voice=v;
+  ttsSynthApp.speak(u);
+  u.onend=()=>{ttsAddHistoryApp(msg,name,TTS_VOL_APP.value+'%')};
+  u.onerror=()=>{toast('Ошибка воспроизведения голоса')};
+  TTS_APP.hidden=true;toast('TTS mówi…');
+};
+function ttsAddHistoryApp(msg,voice,vol){
+  const H=$('#ttsHistApp');if(!H)return;
+  const d=document.createElement('div');d.className='t-item';d.innerHTML='<span>'+String(msg).slice(0,60)+'</span><b>'+voice+'</b><span class="t-vo">'+vol+'</span>';
+  H.insertBefore(d,H.firstChild);while(H.children.length>8)H.lastChild.remove();
+}
+TTS_APP.addEventListener('click',e=>{if(e.target===TTS_APP){TTS_APP.hidden=true;if(ttsSynthApp)ttsSynthApp.cancel()}});
 /* avatar: tries the sources in order, remembers which loaded / failed, falls back to the first letter */
 const avc=new Map();
 function avatar(label,srcs){
@@ -410,7 +514,7 @@ function twitchLoginOf(u){
   const ids=Array.isArray(u.identities)?u.identities:[];
   const tw=ids.find(i=>i&&i.provider==='twitch')||{};
   const d=tw.identity_data||{};
-  const raw=[m.preferred_username,m.user_name,m.nickname,m.username,m.login,m.name,m.full_name,m.display_name,m.slug,d.preferred_username,d.user_name,d.nickname,d.username,d.login,d.name,d.full_name,d.display_name,d.slug].find(v=>typeof v==='string'&&v.trim());
+  const raw=[d.preferred_username,d.user_name,d.nickname,d.username,d.login,d.name,d.full_name,d.display_name,d.slug,m.preferred_username,m.user_name,m.nickname,m.username,m.login,m.name,m.full_name,m.display_name,m.slug].find(v=>typeof v==='string'&&v.trim());
   return String(raw||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);
 }
 /* канал автора: свой Twitch-ник, иначе выбранный/первый собственный канал из списка */
