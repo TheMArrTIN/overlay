@@ -377,16 +377,16 @@ button{border-color:transparent;background:var(--hi)}
 @media(min-width:701px){html.emb #rail{display:none}html.emb #brand{left:12px}html.emb #tl{left:172px}html.emb #zw{left:12px}}
 
 /* ===== TTS модальное окно (стиль «Windows», нижняя панель) ===== */
-.tts-mo{position:fixed;inset:0;z-index:160;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .2s var(--ease);pointer-events:none}
+.tts-mo{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:20px;background:transparent;opacity:1;transition:none;pointer-events:none}
 .tts-mo[hidden]{display:none}
-.tts-mo:not([hidden]){pointer-events:auto;opacity:1}
-.tts-md{width:min(470px,92vw);max-height:88vh;overflow:hidden;background:#1a1a1d;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.6);transform:translateY(12px);transition:transform .2s var(--ease);opacity:0}
+.tts-mo:not([hidden]){pointer-events:none;opacity:1}
+.tts-md{pointer-events:auto;width:min(440px,92vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;background:#1a1a1d;border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 22px 70px rgba(0,0,0,.6);transform:translateY(10px) scale(.98);transition:transform .18s var(--ease),opacity .18s var(--ease);opacity:0}
 .tts-mo:not([hidden]) .tts-md{transform:none;opacity:1}
 .tts-mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);cursor:move;user-select:none;touch-action:none}
 .tts-mh h2{margin:0;font:600 16px/22px Inter,sans-serif;color:#fff}
 .tts-mh button{background:none;border:0;color:#888;font-size:22px;line-height:1;padding:2px 8px;border-radius:6px;cursor:pointer}
 .tts-mh button:hover{color:#fff;background:rgba(255,255,255,.06)}
-.tts-mb{padding:20px}
+.tts-mb{flex:1;min-height:0;overflow:auto;padding:20px}
 .tts-pane{display:flex;flex-direction:column;gap:16px}
 .tts-f{display:flex;flex-direction:column;gap:7px}
 .tts-f label{font:500 13px/18px Inter,sans-serif;color:#b0b0b8}
@@ -485,15 +485,15 @@ button{border-color:transparent;background:var(--hi)}
           <textarea id="ttsMsg" class="tts-ta" rows="4" placeholder="Текст, который проговорит голос…"></textarea>
         </div>
       </div>
+      <div class="tts-h">
+        <h3>История</h3>
+        <div id="ttsHist"></div>
+      </div>
     </div>
     <div class="tts-mf">
       <button id="ttsPrev" type="button" class="tts-cb tts-prev">Проверить голос</button>
       <button id="ttsCancel" type="button" class="tts-cb">Отмена</button>
       <button id="ttsSend" type="button" class="tts-sb">Отправить</button>
-    </div>
-    <div class="tts-h">
-      <h3>ИСТОРИЯ</h3>
-      <div id="ttsHist"></div>
     </div>
   </div>
 </div>
@@ -1447,10 +1447,16 @@ if(ov){
     H.insertBefore(d,H.firstChild);
     while(H.children.length>8)H.lastChild.remove();
   }
-  // история в модалке (создаём контейнер при первом открытии)
-  let ttsHistReady=false;
-  TTS.addEventListener('click',e=>{if(e.target===TTS){TTS.hidden=true;if(ttsSynth)ttsSynth.cancel()}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawMode)setDraw(false)});
+  // клик мимо окна и Esc закрывают TTS
+  document.addEventListener('pointerdown',e=>{
+    if(TTS.hidden)return;
+    if(TTS_MD.contains(e.target)||(e.target.closest&&e.target.closest('#aTts')))return;
+    TTS.hidden=true;if(ttsSynth)ttsSynth.cancel();
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!TTS.hidden){TTS.hidden=true;if(ttsSynth)ttsSynth.cancel();return}
+    if(e.key==='Escape'&&drawMode)setDraw(false)
+  });
   function doResize(dr,dx,dy){
     const it=dr.it,d=dr.d,th=(it.rot||0)*Math.PI/180,c=Math.cos(th),sn=Math.sin(th),os=dr.os;
     const wx=dx/view.k,wy=dy/view.k,lx=wx*c+wy*sn,ly=-wx*sn+wy*c;
