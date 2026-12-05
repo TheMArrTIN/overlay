@@ -24,7 +24,7 @@
   if(weak)d.classList.add('perf-lite');
 }catch(e){}})();
 </script>
-<script defer src="bot.js?v=8"></script>
+<script defer src="bot.js?v=9"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
 /* Motion tokens: one scale for the whole dashboard. Only transform/opacity are animated
@@ -263,38 +263,6 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  body.sbc .sbf .pop.open{transform:none}
 }
 
-/* ===== TTS модальное окно в app.html (стиль Windows) ===== */
-.tts-mo-app{position:fixed;inset:0;z-index:160;display:flex;align-items:flex-end;justify-content:center;padding-bottom:40px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s var(--e);pointer-events:none}
-.tts-mo-app[hidden]{display:none}
-.tts-mo-app:not([hidden]){pointer-events:auto;opacity:1}
-.tts-md-app{width:min(420px,92vw);max-height:88vh;overflow:hidden;background:#1a1a1d;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.6);transform:translateY(12px);transition:transform .2s var(--e);opacity:0}
-.tts-mo-app:not([hidden]) .tts-md-app{transform:none;opacity:1}
-.tts-mh-app{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
-.tts-mh-app h2{margin:0;font:600 16px/22px Manrope,sans-serif;color:#fff}
-.tts-mh-app button{background:none;border:0;color:#888;font-size:22px;line-height:1;padding:2px 8px;border-radius:6px;cursor:pointer}
-.tts-mh-app button:hover{color:#fff;background:rgba(255,255,255,.06)}
-.tts-mb-app{padding:20px}
-.tts-pane-app{display:flex;flex-direction:column;gap:16px}
-.tts-f-app{display:flex;flex-direction:column;gap:7px}
-.tts-f-app label{font:500 13px/18px Manrope,sans-serif;color:#b0b0b8}
-.tts-sel-app,.tts-ta-app{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#242429;color:#fff;font:14px/20px Manrope,sans-serif;outline:0;resize:vertical}
-.tts-sel-app:focus,.tts-ta-app:focus{border-color:var(--act)}
-.tts-ta-app{min-height:96px}
-.tts-vol-app{display:flex;align-items:center;gap:10px}
-.tts-vlab-app{flex:none;width:40px;text-align:right;font:600 13px/18px Manrope,sans-serif;color:#b0b0b8}
-.tts-vol-app input{flex:1;height:6px;appearance:none;background:rgba(255,255,255,.12);border-radius:3px;outline:0;cursor:pointer}
-.tts-vol-app input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--ac);cursor:pointer}
-.tts-mf-app{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);background:#202024}
-.tts-cb-app,.tts-sb-app{padding:10px 20px;border:0;border-radius:10px;font:600 14px/20px Manrope,sans-serif;cursor:pointer}
-.tts-cb-app{background:rgba(255,255,255,.06);color:#c0c0c8}
-.tts-cb-app:hover{background:rgba(255,255,255,.12);color:#fff}
-.tts-sb-app{background:var(--ac);color:#fff}
-.tts-sb-app:hover{background:var(--act)}
-.tts-h-app{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
-.tts-h-app h3{margin:0 0 8px;font:600 12px/18px Manrope,sans-serif;color:#888;letter-spacing:.04em;text-transform:uppercase}
-.tts-h-app .t-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);font:13px/19px Manrope,sans-serif;color:#d0d0d8}
-.tts-h-app .t-item b{color:var(--ac);font-size:11px}
-.tts-h-app .t-item .t-vo{font-size:11px;color:#888;margin-left:auto}
 </style>
 </head>
 <body>
@@ -311,59 +279,17 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Виджеты</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
   <a href="studio.html" data-st="text"><i data-ic="type"></i><span class="lb">Текст</span></a><a href="studio.html" data-st="timer"><i data-ic="timer"></i><span class="lb">Таймер</span></a><a href="studio.html" data-st="7tv"><i data-ic="smile"></i><span class="lb">7TV-эмодзи</span></a><a href="studio.html" data-st="web"><i data-ic="globe"></i><span class="lb">Браузер</span></a><a href="studio.html" data-st="twitch"><i data-ic="tv"></i><span class="lb">Чужой стрим</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
-  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a></div></div></div>
+  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
   <button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="gear" data-s="16"></i></button>
   <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div>
-  <button class="dlb" id="ttsB" type="button" title="Отправить TTS" aria-label="Отправить TTS"><i data-ic="volume-2" data-s="16"></i><span class="lb">TTS</span></button></div>
+</div>
 </aside>
 <div id="bd"></div>
 <main id="mn"><div class="mh"><button id="burger" type="button" aria-expanded="false" aria-controls="sb" aria-label="Открыть меню"><i data-ic="menu"></i>Меню</button><b>Stream Overlay</b></div><div id="pg" aria-live="polite"></div><iframe id="stf" title="Студия оверлея" allow="clipboard-write; fullscreen" referrerpolicy="same-origin"></iframe></main>
 </div>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<!-- Модельное окно TTS (стиль Windows, нижняя панель) -->
-<div id="ttsMoApp" class="mo tts-mo-app" hidden>
-  <div class="tts-md-app">
-    <div class="tts-mh-app">
-      <h2 id="ttsTApp">Отправить TTS</h2>
-      <button id="ttsXApp" type="button" aria-label="Закрыть">×</button>
-    </div>
-    <div class="tts-mb-app">
-      <div class="tts-pane-app">
-        <div class="tts-f-app">
-          <label>Голос</label>
-          <select id="ttsVoiceApp" class="tts-sel-app">
-            <option value="Гоблин Б">Гоблин Б</option>
-            <option value="Алиса">Алиса</option>
-            <option value="Махмут">Махмут</option>
-            <option value="Jane">Jane</option>
-            <option value="Олег">Олег</option>
-          </select>
-        </div>
-        <div class="tts-f-app">
-          <label>Громкость</label>
-          <div class="tts-vol-app">
-            <span class="tts-vlab-app" id="ttsVolLabApp">75%</span>
-            <input id="ttsVolApp" type="range" min="0" max="100" value="75">
-          </div>
-        </div>
-        <div class="tts-f-app">
-          <label>Сообщение</label>
-          <textarea id="ttsMsgApp" class="tts-ta-app" rows="4" placeholder="Текст, который проговорит голос…"></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="tts-mf-app">
-      <button id="ttsCancelApp" type="button" class="tts-cb-app">Отмена</button>
-      <button id="ttsSendApp" type="button" class="tts-sb-app">Отправить</button>
-    </div>
-    <div class="tts-h-app">
-      <h3>ИСТОРИЯ</h3>
-      <div id="ttsHistApp"></div>
-    </div>
-  </div>
-</div>
 <script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -402,32 +328,6 @@ const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),m.length>70?5200:2800)}
 
-/* ===== TTS в app.html ===== */
-const TTS_APP=$('#ttsMoApp'),TTS_MSG_APP=$('#ttsMsgApp'),TTS_VOL_APP=$('#ttsVolApp'),TTS_VOL_LAB_APP=$('#ttsVolLabApp'),TTS_VOICE_APP=$('#ttsVoiceApp');
-let ttsSynthApp=null;
-function ttsInitApp(){if(!ttsSynthApp&&'speechSynthesis' in window){ttsSynthApp=window.speechSynthesis;const vs=ttsSynthApp.getVoices()||[];TTS_VOICE_APP.innerHTML='';vs.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+(v.lang?' · '+v.lang:'');TTS_VOICE_APP.append(o)});if(!TTS_VOICE_APP.value&&vs.length)TTS_VOICE_APP.value=vs[0].name}};
-ttsInitApp();
-if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=ttsInitApp;
-TTS_VOL_APP.addEventListener('input',()=>{TTS_VOL_LAB_APP.textContent=TTS_VOL_APP.value+'%'});
-$('#ttsB').onclick=()=>{ttsInitApp();TTS_APP.hidden=false;TTS_MSG_APP.focus()};
-$('#ttsXApp').onclick=()=>{TTS_APP.hidden=true;if(ttsSynthApp)ttsSynthApp.cancel()};
-$('#ttsCancelApp').onclick=()=>{TTS_APP.hidden=true;if(ttsSynthApp)ttsSynthApp.cancel()};
-$('#ttsSendApp').onclick=()=>{
-  const msg=TTS_MSG_APP.value.trim();if(!msg){toast('Введите текст');return}if(!('speechSynthesis' in window)){toast('Браузер не поддерживает речь');return}
-  if(ttsSynthApp)ttsSynthApp.cancel();
-  const u=new SpeechSynthesisUtterance(msg);u.volume=parseInt(TTS_VOL_APP.value,10)/100;u.rate=1;
-  const name=TTS_VOICE_APP.value;const vs=ttsSynthApp.getVoices()||[];const v=vs.find(x=>x.name===name);if(v)u.voice=v;
-  ttsSynthApp.speak(u);
-  u.onend=()=>{ttsAddHistoryApp(msg,name,TTS_VOL_APP.value+'%')};
-  u.onerror=()=>{toast('Ошибка воспроизведения голоса')};
-  TTS_APP.hidden=true;toast('TTS озвучен');
-};
-function ttsAddHistoryApp(msg,voice,vol){
-  const H=$('#ttsHistApp');if(!H)return;
-  const d=document.createElement('div');d.className='t-item';d.innerHTML='<span>'+String(msg).slice(0,60)+'</span><b>'+voice+'</b><span class="t-vo">'+vol+'</span>';
-  H.insertBefore(d,H.firstChild);while(H.children.length>8)H.lastChild.remove();
-}
-TTS_APP.addEventListener('click',e=>{if(e.target===TTS_APP){TTS_APP.hidden=true;if(ttsSynthApp)ttsSynthApp.cancel()}});
 /* avatar: tries the sources in order, remembers which loaded / failed, falls back to the first letter */
 const avc=new Map();
 function avatar(label,srcs){
@@ -826,10 +726,15 @@ function route(still){
     return;
   }
   ns.classList.remove('on');ns.removeAttribute('aria-current');
-  const r=(location.hash||'#home').slice(1),k=r==='links'||r==='bot'?r:(r==='settings'?'settings':'home'),p=$('#pg'),f=document.createDocumentFragment();
-  $$('[data-r]').forEach(a=>{const on=a.dataset.r===k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const raw=(location.hash||'#home').slice(1),sub=(raw.split('/')[1]||''),r=raw.split('/')[0],k=r==='links'||r==='bot'?r:(r==='settings'?'settings':'home'),p=$('#pg'),f=document.createDocumentFragment();
+  $$('[data-r]').forEach(a=>{const on=a.dataset.r===k&&(a.dataset.sub||'')===sub;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title=TITLES[k];
-  p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');(k==='links'?pageLinks:k==='bot'&&window.PanelBot?PanelBot.page:k==='settings'?pageSettings:pageHome)(f);p.replaceChildren(f);
+  p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');
+  if(k==='links')pageLinks(f);
+  else if(k==='bot'&&window.PanelBot){window.PanelBot.setTab(sub==='mods'?'mods':'cmds');window.PanelBot.page(f)}
+  else if(k==='settings')pageSettings(f);
+  else pageHome(f);
+  p.replaceChildren(f);
   if(document.body.classList.contains('nv'))setNv(false);
   if(!still&&!RM.matches&&p.animate)p.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:T.base+10,easing:EASE});
 }

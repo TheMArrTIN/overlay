@@ -44,7 +44,8 @@ async function twToken(){
     if(s){twRemember(s);if(s.provider_token)return s.provider_token}}catch(e){}
   const st=twSaved();return st&&st.at&&(!st.exp||st.exp>Date.now())?st.at:'';
 }
-const refresh=()=>{if(location.hash==='#bot')P().route(true)};
+const refresh=()=>{const h=location.hash;if(h==='#bot'||h==='#bot/mods')P().route(true)};
+const setTab=t=>{B.tab=t==='mods'?'mods':'cmds';const h=B.tab==='mods'?'#bot/mods':'#bot';if(location.hash!==h)location.hash=h;else refresh()};
 const $id=id=>document.getElementById(id);
 
 const SV={
@@ -611,8 +612,8 @@ function page(f){
   const tabs=el('div','bt-seg');
   const tc1=el('button','',B.tab==='cmds'?'Команды':'Команды');tc1.type='button';tc1.dataset.bot='tab';tc1.dataset.t='cmds';tc1.setAttribute('aria-pressed',B.tab==='cmds'?'true':'false');
   const tc2=el('button','',B.tab==='mods'?'Модули':'Модули');tc2.type='button';tc2.dataset.bot='tab';tc2.dataset.t='mods';tc2.setAttribute('aria-pressed',B.tab==='mods'?'true':'false');
-  tc1.onclick=()=>{B.tab='cmds';tc1.setAttribute('aria-pressed','true');tc2.setAttribute('aria-pressed','false');refresh();};
-  tc2.onclick=()=>{B.tab='mods';tc1.setAttribute('aria-pressed','false');tc2.setAttribute('aria-pressed','true');refresh();};
+  tc1.onclick=()=>setTab('cmds');
+  tc2.onclick=()=>setTab('mods');
   tabs.append(tc1,tc2);f.append(tabs);
 
   if(B.tab==='mods'){renderMods(f);return}
@@ -666,15 +667,16 @@ function renderNotif(w){
 function speakTts(text,voice,vol){
   if(!('speechSynthesis' in window)){P().toast('Браузер не поддерживает озвучку');return}
   try{
-    speechSynthesis.cancel();
+    const synth=window.speechSynthesis;synth.cancel();
     const u=new SpeechSynthesisUtterance(String(text||''));
-    u.volume=Math.min(1,Math.max(0,Math.round(Number(vol)||0)/100));
-    const vs=speechSynthesis.getVoices()||[];
+    const n=Number(vol);u.volume=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));u.rate=1;
+    const vs=synth.getVoices()||[];
     let v=vs.find(x=>x.name===voice);
-    if(!v&&vs.length){let h=0;for(let i=0;i<String(voice||'').length;i++)h=(h*31+String(voice).charCodeAt(i))>>>0;v=vs[h%vs.length]}
+    if(!v&&vs.length){let h=0;const src=String(voice||'');for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;v=vs[h%vs.length]}
     if(v)u.voice=v;
-    speechSynthesis.speak(u);
-  }catch(e){}
+    u.onerror=()=>P().toast('Не удалось воспроизвести голос');
+    setTimeout(()=>{try{synth.speak(u)}catch(e){P().toast('Не удалось воспроизвести голос')}},50);
+  }catch(e){P().toast('Не удалось воспроизвести голос')}
 }
 
 function renderTts(w){
@@ -741,8 +743,8 @@ document.addEventListener('click',e=>{
     case'switch':switchChannel(t.dataset.ch);break;
     case'addch':addChannel();break;
     case'rmch':removeChannel();break;
-    case'tab':B.tab=t.dataset.t;refresh();break;
+    case'tab':setTab(t.dataset.t);break;
   }
 });
-window.PanelBot={page};
+window.PanelBot={page,setTab(t){B.tab=t==='mods'?'mods':'cmds'}};
 })();
