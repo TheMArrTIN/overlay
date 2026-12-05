@@ -42,6 +42,8 @@
 2. **Authentication → Providers → Twitch**: включите провайдер, вставьте Client ID и Secret из [консоли разработчика Twitch](https://dev.twitch.tv/console), в Twitch добавьте Redirect URL из Supabase.
 3. **Authentication → URL Configuration**: добавьте адрес, где будут лежать страницы (например, `http://localhost:8000`), в Site URL и Redirect URLs.
 4. **SQL Editor**: выполните `supabase/schema.reference.sql` (после сверки), затем `supabase/plans.sql` (выбор тарифа; без него тариф запоминается только на устройстве) и `supabase/moderators.sql` (команда канала). Пока нет оплаты, любой вошедший пользователь может сам выбрать любой тариф; когда оплата появится, отзовите право на `set_my_plan` (команда в начале файла).
+
+   Если в уже настроенном проекте при создании сцены появляется ошибка `infinite recursion detected in policy for relation "scenes"`, выполните `supabase/fix-scenes-recursion.sql`.
 5. **Realtime**: убедитесь, что Realtime включён, а в настройках разрешены приватные каналы (Authorization).
 6. В `index.html`, `app.html` и `studio.html` замените константы `SB_URL` и `SB_KEY` на `Project URL` и `anon public` ключ вашего проекта. Также замените хост в `connect-src` внутри `<meta http-equiv="Content-Security-Policy">`. Если используете вход через браузер из приложения для Windows, укажите свой `OAUTH_CLIENT_ID` в `studio.html`.
 7. Прочитайте [SECURITY.md](SECURITY.md): RLS должен быть включён.

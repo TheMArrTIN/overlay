@@ -39,12 +39,20 @@ fn wait_callback(listener: TcpListener, timeout: Duration) -> Result<String, Str
     Err("время ожидания входа истекло".to_string())
 }
 
+/// Проверяет, свободен ли порт
+fn is_port_free(port: u16) -> bool {
+    TcpListener::bind(("127.0.0.1", port)).is_ok()
+}
+
 #[tauri::command]
 async fn browser_login(url: String) -> Result<String, String> {
     if !url.starts_with(AUTH_PREFIX) {
         return Err("недопустимый адрес".into());
     }
-    let listener = TcpListener::bind(("127.0.0.1", PORT)).map_err(|e| format!("порт {} занят: {}", PORT, e))?;
+    if !is_port_free(PORT) {
+        return Err(format!("порт {} уже занят. Закройте другие копии приложения и попробуйте снова.", PORT));
+    }
+    let listener = TcpListener::bind(("127.0.0.1", PORT)).map_err(|e| format!("не удалось привязать порт {}: {}", PORT, e))?;
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     webbrowser::open(&url).map_err(|e| format!("не удалось открыть браузер: {}", e))?;
     tauri::async_runtime::spawn_blocking(move || wait_callback(listener, Duration::from_secs(300)))

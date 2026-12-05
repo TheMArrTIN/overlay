@@ -420,7 +420,7 @@ $('#ttsSendApp').onclick=()=>{
   ttsSynthApp.speak(u);
   u.onend=()=>{ttsAddHistoryApp(msg,name,TTS_VOL_APP.value+'%')};
   u.onerror=()=>{toast('Ошибка воспроизведения голоса')};
-  TTS_APP.hidden=true;toast('TTS mówi…');
+  TTS_APP.hidden=true;toast('TTS озвучен');
 };
 function ttsAddHistoryApp(msg,voice,vol){
   const H=$('#ttsHistApp');if(!H)return;

@@ -16,8 +16,11 @@
 -- ---------- 1. Аккаунт Twitch текущего пользователя --------------------------------
 create extension if not exists pgcrypto;
 
--- Ник Twitch текущего пользователя. Сначала смотрим JWT, затем — запись входа
--- в auth.identities: у разных версий Supabase поля называются по-разному.
+-- Ник Twitch текущего пользователя. Сначала смотрим запись входа Twitch
+-- в auth.identities (она не зависит от того, через какого провайдера выполнен
+-- последний вход), затем — метаданные JWT: у разных версий Supabase поля
+-- называются по-разному, а у аккаунтов с несколькими провайдерами в JWT
+-- может лежать ник другого сервиса.
 create or replace function public.twitch_login()
 returns text
 language sql
@@ -37,14 +40,6 @@ as $$
   select nullif(
     regexp_replace(
       lower(coalesce(
-        (select doc -> 'user_metadata' ->> 'preferred_username' from j),
-        (select doc -> 'user_metadata' ->> 'user_name' from j),
-        (select doc -> 'user_metadata' ->> 'nickname' from j),
-        (select doc -> 'user_metadata' ->> 'username' from j),
-        (select doc -> 'user_metadata' ->> 'login' from j),
-        (select doc -> 'user_metadata' ->> 'name' from j),
-        (select doc -> 'user_metadata' ->> 'full_name' from j),
-        (select doc -> 'user_metadata' ->> 'display_name' from j),
         (select d ->> 'preferred_username' from ident),
         (select d ->> 'user_name' from ident),
         (select d ->> 'nickname' from ident),
@@ -53,6 +48,14 @@ as $$
         (select d ->> 'name' from ident),
         (select d ->> 'full_name' from ident),
         (select d ->> 'display_name' from ident),
+        (select doc -> 'user_metadata' ->> 'preferred_username' from j),
+        (select doc -> 'user_metadata' ->> 'user_name' from j),
+        (select doc -> 'user_metadata' ->> 'nickname' from j),
+        (select doc -> 'user_metadata' ->> 'username' from j),
+        (select doc -> 'user_metadata' ->> 'login' from j),
+        (select doc -> 'user_metadata' ->> 'name' from j),
+        (select doc -> 'user_metadata' ->> 'full_name' from j),
+        (select doc -> 'user_metadata' ->> 'display_name' from j),
         ''
       )),
       '[^a-z0-9_]', '', 'g'

@@ -50,12 +50,29 @@ create policy "scenes_select_own" on public.scenes
 
 -- The client treats an error matching /row-level security/ on insert as "maximum 10 streamers".
 -- A failed WITH CHECK raises: 'new row violates row-level security policy for table "scenes"'.
+--
+-- The count must be wrapped in a SECURITY DEFINER function: a subquery on public.scenes
+-- inside a policy of public.scenes is re-checked against the same policy and Postgres
+-- fails with 'infinite recursion detected in policy for relation "scenes"'.
+create or replace function public.scene_count_ok()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select (select count(*) from public.scenes s where s.user_id = (select auth.uid())) < 10;
+$$;
+
+revoke all on function public.scene_count_ok() from public;
+grant execute on function public.scene_count_ok() to authenticated;
+
 drop policy if exists "scenes_insert_own_limited" on public.scenes;
 create policy "scenes_insert_own_limited" on public.scenes
   for insert to authenticated
   with check (
     user_id = (select auth.uid())
-    and (select count(*) from public.scenes s where s.user_id = (select auth.uid())) < 10
+    and public.scene_count_ok()
   );
 
 drop policy if exists "scenes_update_own" on public.scenes;

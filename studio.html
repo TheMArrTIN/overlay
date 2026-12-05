@@ -742,11 +742,12 @@ function playOverlayTTS(p){
     const u=new SpeechSynthesisUtterance(String(p.text||''));
     u.volume=Math.min(1,Math.max(0,num(p.vol,80,0,100)/100));
     u.rate=1;
-    const name=p.voice||'Гоблин Б';
+    const name=String(p.voice||'Гоблин Б');
     const vs=window.speechSynthesis.getVoices()||[];
-    const v=vs.find(x=>x.name===name);
+    let v=vs.find(x=>x.name===name);
+    if(!v&&vs.length){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;v=vs[h%vs.length]}
     if(v)u.voice=v;
-    const r=window.speechSynthesis.speak(u);
+    window.speechSynthesis.speak(u);
   }catch(e){}
 }
 let SB=null;
@@ -831,7 +832,7 @@ function pixSvg(k){
 }
 function normEv(p){
   if(!p||typeof p!=='object'||!ALBL[String(p.k)])return null;
-  return {k:String(p.k),n:str(p.n,40).trim()||'Аноним',v:Math.round(num(p.v,0,0,1e7)),m:str(p.m,140).trim()};
+  return {k:String(p.k),n:str(p.n,40).trim()||'Аноним',v:Math.round(num(p.v,0,0,1e7)),m:str(p.m,140).trim(),t:str(p.t,200).trim()};
 }
 function alSub(e){
   if(e.k==='follow')return 'Добро пожаловать на канал';
@@ -846,7 +847,7 @@ function alertCard(ev,it,prev){
   c.style.setProperty('--a',it.color);
   ic.append(pixSvg(ev.k));lb.append(document.createElement('i'),ALBL[ev.k]);
   const nm=D('aln',ev.n);nm.style.fontSize=(ev.n.length>20?20:ev.n.length>13?26:34)+'px';
-  tx.append(lb,nm,D('als',alSub(ev)));
+  tx.append(lb,nm,D('als',ev.t||alSub(ev)));
   if(ev.m)tx.append(D('alm',ev.m));
   row.append(ic,tx);
   const bar=D('alr'),f=document.createElement('i');f.style.animationDuration=it.ad+'s';bar.append(f);

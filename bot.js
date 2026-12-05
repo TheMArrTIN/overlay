@@ -28,10 +28,13 @@ const TPL=[
   {name:'lurk',response:'{user} уходит в лёрк, приятного просмотра!'},
   {name:'donate',response:'Поддержать стрим: https://...'},
   {name:'tts',response:'{user}, ваше сообщение отправлено на озвучку.',permission:'all',cooldown:10,tts:true,ttsVoice:'Гоблин Б',ttsVol:80}];
-const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:{follow:'',sub:'',raid:'',gift:'',bits:''}};
-const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,tts:false,ttsVoice:'',ttsVol:80});
 const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
-const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'});
+const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
+const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,reply:true,response:'{user}, озвучиваю: {text}'};
+const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
+const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
+const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
+const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,tts:false,ttsVoice:'',ttsVol:80});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
 function twSaved(){try{return JSON.parse(localStorage.getItem('hs-tw')||'null')}catch(e){return null}}
@@ -53,6 +56,7 @@ const SV={
   chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',
   module:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  'volume-2':'<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SV[n]+'</svg>';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -146,6 +150,33 @@ async function loadChannelData(){
   B.enabled=!!(a.data&&a.data.enabled);B.cmds=b.data||[];
 }
 
+async function loadModules(){
+  const {sb}=P();
+  B.mods=blankMods();
+  try{
+    const r=await sb.from('bot_modules').select('notifications,tts').eq('channel',B.channel).maybeSingle();
+    if(r.error||!r.data)return;
+    const n=r.data.notifications,t=r.data.tts;
+    if(n&&typeof n==='object')B.mods.notif={enabled:n.enabled!==false,texts:Object.assign({},NOTIF_DEFAULT,n.texts||{})};
+    if(t&&typeof t==='object')B.mods.tts=Object.assign({},TTS_DEFAULT,t);
+  }catch(e){}
+}
+let modsT=0;
+function saveModules(note){
+  clearTimeout(modsT);
+  const go=async()=>{
+    const {sb,toast}=P();
+    try{
+      const u=(await sb.auth.getUser()).data.user;
+      if(!u){if(note)toast('Войдите в аккаунт, чтобы сохранить настройки');return}
+      const r=await sb.from('bot_modules').upsert({owner:u.id,channel:B.channel,notifications:B.mods.notif,tts:B.mods.tts,updated_at:new Date().toISOString()},{onConflict:'owner,channel'});
+      if(r.error){if(note)toast('Не удалось сохранить настройки модуля');return}
+      if(note)toast('Настройки сохранены');
+    }catch(e){if(note)toast('Нет соединения: настройки не сохранены')}
+  };
+  if(note)go();else modsT=setTimeout(go,700);
+}
+
 async function load(){
   const {sb,tmo}=P();B.state='loading';
   try{
@@ -161,9 +192,8 @@ async function load(){
     if(!B.channels.some(c=>c.channel===B.channel))B.channel=B.own;
     sortChs();
     await loadChannelData();
+    await loadModules();
     B.state='ok';
-    // загрузка настроек модулей из localStorage
-    try{const ms=JSON.parse(localStorage.getItem('bot-mods')||'null');if(ms&&typeof ms==='object')Object.assign(B.mods,ms)}catch(e){}
   }catch(e){B.state='err'}
   refresh();
   // если пользователь ушёл переподключать Twitch — продолжаем добавление канала автоматически
@@ -243,6 +273,7 @@ async function enableChannel(ch){
       sortChs();
       B.channel=ch;
       await loadChannelData();
+      await loadModules();
       B.state='ok';
       toast('Бот добавлен на канал '+ch);
       return true;
@@ -283,7 +314,7 @@ async function addChannel(){
 async function switchChannel(ch){
   if(!ch||ch===B.channel||B.busy)return;
   B.channel=ch;B.state='loading';refresh();
-  try{await loadChannelData();B.state='ok'}catch(e){B.state='err'}
+  try{await loadChannelData();await loadModules();B.state='ok'}catch(e){B.state='err'}
   refresh();
 }
 
@@ -318,7 +349,7 @@ async function save(){
   if(!e&&B.cmds.length>=MAXC){toast('Максимум '+MAXC+' команд');return false}
   B.busy=true;
   try{
-    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true,tts,ttsVoice,ttsVol};
+    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true,tts,tts_voice:ttsVoice,tts_vol:ttsVol};
     const r=e?await sb.from('bot_commands').update(row).eq('id',e.id).select().single()
              :await sb.from('bot_commands').insert({...row,channel:B.channel}).select().single();
     if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return false}
@@ -410,7 +441,7 @@ function openForm(id){
   if($id('botMo'))return;
   const c=id?B.cmds.find(x=>x.id===id):null;
   B.open=true;B.editId=c?c.id:null;
-  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true,tts:c.tts===true,ttsVoice:c.ttsVoice||'',ttsVol:c.ttsVol||80}:blank();
+  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true,tts:c.tts===true,ttsVoice:c.tts_voice||'',ttsVol:c.tts_vol||80}:blank();
   const d=B.draft;
 
   const mo=el('div','mo bt-mo');mo.id='botMo';
@@ -462,7 +493,7 @@ function openForm(id){
   // ---- TTS ----
   const ttf=el('label','bt-f');ttf.append(el('span',0,'Озвучка (TTS)'));
   const ttsSel=el('select','bt-in bt-sel');ttsSel.style.maxWidth='220px';
-  ['Гоблин Б','Алиса','Махмут','Jane','Олег'].forEach(vn=>{const o=el('option',0,vn);ttsSel.append(o);});
+  VOICES.forEach(vn=>{const o=el('option',0,vn);ttsSel.append(o);});
   ttsSel.value=d.ttsVoice||'Гоблин Б';ttsSel.onchange=()=>{d.ttsVoice=ttsSel.value;};
   const ttsVol=el('input','bt-in bt-cd');ttsVol.type='number';ttsVol.min=0;ttsVol.max=100;ttsVol.value=d.ttsVol||80;
   ttsVol.addEventListener('input',()=>{d.ttsVol=ttsVol.value;});
@@ -594,40 +625,102 @@ function page(f){
   const tbl=el('div','bt-table'),w=el('div');w.id='botList';fill(w);tbl.append(w);f.append(tbl);
 }
 
+/* карточка модуля: заголовок, описание, переключатель и тело */
+function moduleCard(f,o){
+  const card=el('div','bt-fm');
+  const head=el('div','bt-row');head.style.gap='12px';head.style.alignItems='center';
+  const ic=el('span','bt-ic');ic.innerHTML=ico(o.icon,20);head.append(ic);
+  const info=el('div');info.style.flex='1';info.style.minWidth='0';
+  const b=el('b',0,o.title);b.style.display='block';
+  const sm=el('small',0,o.desc);sm.style.color='var(--t3)';
+  info.append(b,sm);head.append(info);
+  const on=el('button','bt-sw');on.type='button';on.setAttribute('role','switch');
+  const body=el('div','bt-pane');body.style.marginTop='16px';
+  const setOn=en=>{on.setAttribute('aria-checked',en?'true':'false');on.setAttribute('aria-label',o.title);body.style.display=en?'':'none'};
+  setOn(o.enabled!==false);
+  on.onclick=()=>{const en=on.getAttribute('aria-checked')==='true';o.onToggle(!en);setOn(!en)};
+  head.append(on);card.append(head,body);f.append(card);
+  return body;
+}
+
 function renderMods(f){
   f.append(el('h3',0,'Модули'),el('p','bt-sub','Подключите модули и настройте их под свой стрим.'));
-  const mods=[
-    {k:'notif',l:'Уведомления',ic:'bell',d:'Сообщения о новых фолловерах, рейдах, подписках, дарах и битах. Можно изменить текст каждого сообщения.'}];
-  mods.forEach(m=>{
-    const card=el('div','bt-fm');
-    const head=el('div','bt-row');head.style.gap='12px';head.style.alignItems='center';
-    head.append(el('span','bt-ic'+' mod-ic') );head.firstChild.innerHTML=ico(m.ic,20);
-    const info=el('div');info.style.flex='1';info.style.minWidth='0';
-    info.append(el('b',0,m.l),el('small',0,m.d));
-    head.append(info);
-    const on=el('button','bt-sw');on.type='button';on.setAttribute('role','switch');on.setAttribute('aria-checked',B.mods[m.k]!==false?'true':'false');on.setAttribute('aria-label',m.l);
-    const setOn=en=>{on.setAttribute('aria-checked',en?'true':'false');body.style.display=en?'':'none';};
-    setOn(B.mods[m.k]!==false);
-    on.onclick=()=>{const en=on.getAttribute('aria-checked')==='true';B.mods[m.k]=!en;setOn(!en);try{localStorage.setItem('bot-mods',JSON.stringify(B.mods))}catch(e){}};
-    head.append(on);
-    card.append(head);
-    const body=el('div','bt-pane');body.style.marginTop='16px';body.style.display=B.mods[m.k]!==false?'':'none';
-    if(m.k==='notif')renderNotif(body);
-    card.append(body);f.append(card);
-  });
+  const nb=moduleCard(f,{icon:'bell',title:'Уведомления',desc:'Сообщения о новых фолловерах, рейдах, подписках, подарках и битах.',enabled:B.mods.notif.enabled!==false,onToggle:en=>{B.mods.notif.enabled=en;saveModules()}});
+  renderNotif(nb);
+  const tb=moduleCard(f,{icon:'volume-2',title:'TTS — озвучка чата',desc:'Зрители пишут команду с текстом — оверлей произносит его выбранным голосом.',enabled:B.mods.tts.enabled===true,onToggle:en=>{B.mods.tts.enabled=en;saveModules()}});
+  renderTts(tb);
 }
 
 function renderNotif(w){
-  w.innerHTML='';
+  w.replaceChildren();
   Object.keys(NOTIF_KEYS).forEach(k=>{
-    const row=el('div','bt-fr');row.style.padding='12px 14px';
+    const row=el('div','bt-fr');row.style.padding='12px 14px';row.style.flexDirection='column';row.style.alignItems='stretch';row.style.gap='8px';
     row.append(el('span',0,NOTIF_KEYS[k]));
-    const ta=el('textarea','bt-in');ta.rows=2;ta.maxLength=200;ta.placeholder=NOTIF_DEFAULT[k];ta.value=B.mods[k]||NOTIF_DEFAULT[k];
-    ta.addEventListener('input',()=>{B.mods[k]=ta.value;try{localStorage.setItem('bot-mods',JSON.stringify(B.mods))}catch(e){}});
-    row.append(ta);
-    w.append(row);
-    w.append(el('p','bt-hint','Поддерживается подстановка {user} — nick того, кто вызвал событие, и {v} — количество (для рейдов и битсов).'));
+    const ta=el('textarea','bt-in');ta.rows=2;ta.maxLength=200;ta.placeholder=NOTIF_DEFAULT[k];ta.value=B.mods.notif.texts[k]!=null?B.mods.notif.texts[k]:NOTIF_DEFAULT[k];
+    ta.addEventListener('input',()=>{B.mods.notif.texts[k]=ta.value;saveModules()});
+    row.append(ta);w.append(row);
   });
+  w.append(el('p','bt-hint','Подстановки: {user} — ник зрителя, {v} — количество (для рейдов, подарков и битсов). Текст показывается в алертах оверлея.'));
+}
+
+function speakTts(text,voice,vol){
+  if(!('speechSynthesis' in window)){P().toast('Браузер не поддерживает озвучку');return}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text||''));
+    u.volume=Math.min(1,Math.max(0,Math.round(Number(vol)||0)/100));
+    const vs=speechSynthesis.getVoices()||[];
+    let v=vs.find(x=>x.name===voice);
+    if(!v&&vs.length){let h=0;for(let i=0;i<String(voice||'').length;i++)h=(h*31+String(voice).charCodeAt(i))>>>0;v=vs[h%vs.length]}
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function renderTts(w){
+  w.replaceChildren();
+  const t=B.mods.tts;
+
+  const cf=el('label','bt-f');cf.append(el('span',0,'Команда'));
+  const pre=el('div','bt-pre');pre.append(el('i',0,'!'));
+  const ci=el('input','bt-in');ci.maxLength=25;ci.placeholder='tts';ci.value=t.command||'tts';ci.autocomplete='off';ci.spellcheck=false;
+  ci.addEventListener('input',()=>{t.command=ci.value.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);saveModules()});
+  pre.append(ci);cf.append(pre);
+
+  const pf=el('label','bt-f');pf.append(el('span',0,'Кто может озвучивать'));
+  const ps=el('select','bt-in bt-sel');Object.keys(PERM).forEach(k=>ps.add(new Option(PERM[k],k)));
+  ps.value=t.permission||'all';ps.onchange=()=>{t.permission=ps.value;saveModules()};
+  pf.append(ps);
+
+  const rr=el('div','bt-row');rr.style.gap='16px';rr.style.alignItems='flex-end';
+  const cdf=el('label','bt-f');cdf.append(el('span',0,'Кулдаун, секунд'));
+  const cdi=el('input','bt-in bt-cd');cdi.type='number';cdi.min=0;cdi.max=3600;cdi.value=t.cooldown??15;
+  cdi.addEventListener('input',()=>{t.cooldown=Math.max(0,Math.min(3600,Math.round(Number(cdi.value)||0)));saveModules()});
+  cdf.append(cdi);
+  const vf=el('label','bt-f');vf.append(el('span',0,'Громкость, %'));
+  const vi=el('input','bt-in bt-cd');vi.type='number';vi.min=0;vi.max=100;vi.value=t.volume??80;
+  vi.addEventListener('input',()=>{t.volume=Math.max(0,Math.min(100,Math.round(Number(vi.value)||0)));saveModules()});
+  vf.append(vi);
+  rr.append(cdf,vf);
+
+  const vof=el('label','bt-f');vof.append(el('span',0,'Голос'));
+  const vs=el('select','bt-in bt-sel');VOICES.forEach(v=>vs.add(new Option(v,v)));
+  vs.value=t.voice||'Гоблин Б';vs.onchange=()=>{t.voice=vs.value;saveModules()};
+  vof.append(vs);
+
+  const rf=el('label','bt-f');rf.append(el('span',0,'Ответ в чат'));
+  const ri=el('input','bt-in');ri.maxLength=200;ri.placeholder='{user}, озвучиваю: {text}';ri.value=t.response||'';
+  ri.addEventListener('input',()=>{t.response=ri.value;saveModules()});
+  rf.append(ri);
+
+  const rf2=el('div','bt-fr');rf2.append(el('span',0,'Отвечать реплаем на сообщение зрителя'));
+  rf2.append(mswitch(t.reply!==false,v=>{t.reply=v;saveModules()}));
+
+  const test=el('button','bt-tb','Проверить голос');test.type='button';
+  test.onclick=()=>speakTts('Привет! Так звучит выбранный голос.',t.voice,t.volume);
+
+  w.append(cf,pf,rr,vof,rf,rf2,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Права и кулдаун проверяет бот.'));
+  w.append(test);
 }
 
 document.addEventListener('input',e=>{
