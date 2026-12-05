@@ -376,40 +376,43 @@ button{border-color:transparent;background:var(--hi)}
 @media(max-width:700px){#rail{display:none}#brand{display:none}#tl{left:8px;top:calc(8px + var(--st))}#top{left:auto;right:8px;transform:none;top:calc(8px + var(--st))}#zw{left:8px;bottom:calc(72px + var(--sa))}#tl #curWs{max-width:90px}}
 @media(min-width:701px){html.emb #rail{display:none}html.emb #brand{left:12px}html.emb #tl{left:172px}html.emb #zw{left:12px}}
 
-/* ===== TTS модальное окно (стиль «Windows», нижняя панель) ===== */
+/* ===== TTS окно ===== */
 .tts-mo{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:20px;background:transparent;opacity:1;transition:none;pointer-events:none}
 .tts-mo[hidden]{display:none}
 .tts-mo:not([hidden]){pointer-events:none;opacity:1}
-.tts-md{pointer-events:auto;width:min(440px,92vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden;background:#1a1a1d;border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 22px 70px rgba(0,0,0,.6);transform:translateY(10px) scale(.98);transition:transform .18s var(--ease),opacity .18s var(--ease);opacity:0}
+.tts-md{pointer-events:auto;width:min(360px,calc(100vw - 32px));max-height:min(86vh,680px);display:flex;flex-direction:column;overflow:hidden;background:#171719;border:1px solid rgba(255,255,255,.09);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.65);transform:translateY(10px) scale(.98);transition:transform .18s var(--ease),opacity .18s var(--ease);opacity:0}
 .tts-mo:not([hidden]) .tts-md{transform:none;opacity:1}
-.tts-mh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);cursor:move;user-select:none;touch-action:none}
-.tts-mh h2{margin:0;font:600 16px/22px Inter,sans-serif;color:#fff}
-.tts-mh button{background:none;border:0;color:#888;font-size:22px;line-height:1;padding:2px 8px;border-radius:6px;cursor:pointer}
-.tts-mh button:hover{color:#fff;background:rgba(255,255,255,.06)}
-.tts-mb{flex:1;min-height:0;overflow:auto;padding:20px}
-.tts-pane{display:flex;flex-direction:column;gap:16px}
-.tts-f{display:flex;flex-direction:column;gap:7px}
-.tts-f label{font:500 13px/18px Inter,sans-serif;color:#b0b0b8}
-.tts-sel,.tts-ta{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#242429;color:#fff;font:14px/20px Inter,sans-serif;outline:0;resize:vertical}
-.tts-sel:focus,.tts-ta:focus{border-color:#df3939}
-.tts-ta{min-height:96px}
-.tts-vol{display:flex;align-items:center;gap:10px}
-.tts-vlab{flex:none;width:40px;text-align:right;font:600 13px/18px Inter,sans-serif;color:#b0b0b8}
-.tts-vol input{flex:1;height:6px;appearance:none;background:rgba(255,255,255,.12);border-radius:3px;outline:0;cursor:pointer}
-.tts-vol input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#df3939;cursor:pointer}
-.tts-mf{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid rgba(255,255,255,.08);background:#202024}
-.tts-cb,.tts-sb{padding:10px 20px;border:0;border-radius:10px;font:600 14px/20px Inter,sans-serif;cursor:pointer}
-.tts-cb{background:rgba(255,255,255,.06);color:#c0c0c8}
-.tts-cb:hover{background:rgba(255,255,255,.12);color:#fff}
-.tts-prev{margin-right:auto}
-.tts-sb{background:#df3939;color:#fff}
-.tts-sb:hover{background:#e54b4b}
-/* История TTS (внизу модалки) */
-.tts-h{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
-.tts-h h3{margin:0 0 8px;font:600 12px/18px Inter,sans-serif;color:#888;letter-spacing:.04em;text-transform:uppercase}
-.tts-h .t-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);font:13px/19px Inter,sans-serif;color:#d0d0d8}
-.tts-h .t-item b{color:#df3939;font-size:11px}
-.tts-h .t-item .t-vo{font-size:11px;color:#888;margin-left:auto}
+.tts-mh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 8px;cursor:move;user-select:none;touch-action:none}
+.tts-mh h2{margin:0;font:600 16px/22px Inter,sans-serif;color:#fff;letter-spacing:-.01em}
+.tts-mh button{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:8px;color:#8b8b94;font-size:20px;line-height:1;cursor:pointer}
+.tts-mh button:hover{color:#fff;background:rgba(255,255,255,.07)}
+.tts-mb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.tts-pane{display:flex;flex-direction:column;gap:14px}
+.tts-f{display:flex;flex-direction:column;gap:7px;min-width:0}
+.tts-f label,.tts-labrow label{font:500 12px/16px Inter,sans-serif;color:#8f8f98}
+.tts-labrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tts-labrow .tts-vlab{padding:0;width:auto;text-align:right;font:600 12px/16px Inter,sans-serif;color:#b8b8c0}
+.tts-mini{background:none;border:0;padding:0;color:#9a9aa3;font:500 12px/16px Inter,sans-serif;cursor:pointer}
+.tts-mini:hover{color:#fff}
+.tts-sel{width:100%;height:42px;padding:0 38px 0 13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#0e0e10;color:#f2f2f5;font:400 14px/42px Inter,sans-serif;outline:0;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8b94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 14px center}
+.tts-sel:focus,.tts-ta:focus{border-color:rgba(223,57,57,.65)}
+.tts-ta{width:100%;min-height:76px;max-height:150px;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#0e0e10;color:#f2f2f5;font:400 14px/20px Inter,sans-serif;outline:0;resize:vertical;overflow-wrap:anywhere}
+.tts-vol{display:block;width:100%;height:18px;margin:0;appearance:none;background:transparent;outline:0;cursor:pointer}
+.tts-vol::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,#d9d9dd 0 var(--p,75%),#3a3a3f var(--p,75%) 100%)}
+.tts-vol::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#151517;border:2px solid #d9d9dd;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.tts-vol::-moz-range-track{height:4px;border-radius:2px;background:#3a3a3f}
+.tts-vol::-moz-range-progress{height:4px;border-radius:2px;background:#d9d9dd}
+.tts-vol::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#151517;border:2px solid #d9d9dd}
+.tts-send{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:46px;border:0;border-radius:10px;background:#e9e9ec;color:#171719;font:600 14px/20px Inter,sans-serif;cursor:pointer;transition:background .15s}
+.tts-send:hover{background:#fff}
+.tts-send svg{width:17px;height:17px;flex:none}
+.tts-h{display:flex;flex-direction:column;gap:8px;margin-top:2px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07);min-width:0}
+.tts-h h3{margin:0;font:600 10px/14px Inter,sans-serif;color:#77777f;letter-spacing:.12em;text-transform:uppercase}
+#ttsHist{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tts-h .t-item{display:flex;flex-direction:column;gap:5px;min-width:0;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,.035)}
+.tts-h .t-tx{min-width:0;font:400 13px/18px Inter,sans-serif;color:#e7e7ec;overflow-wrap:anywhere}
+.tts-h .t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font:400 11px/15px Inter,sans-serif;color:#7f7f88}
+.tts-h .t-meta span{white-space:nowrap}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -464,7 +467,7 @@ button{border-color:transparent;background:var(--hi)}
     <div class="tts-mb">
       <div class="tts-pane">
         <div class="tts-f">
-          <label>Голос</label>
+          <div class="tts-labrow"><label>Голос</label><button id="ttsPrev" type="button" class="tts-mini">Проверить</button></div>
           <select id="ttsVoice" class="tts-sel">
             <option value="Гоблин Б">Гоблин Б</option>
             <option value="Алиса">Алиса</option>
@@ -474,26 +477,19 @@ button{border-color:transparent;background:var(--hi)}
           </select>
         </div>
         <div class="tts-f">
-          <label>Громкость</label>
-          <div class="tts-vol">
-            <span class="tts-vlab" id="ttsVolLab">75%</span>
-            <input id="ttsVol" type="range" min="0" max="100" value="75">
-          </div>
+          <div class="tts-labrow"><label>Громкость</label><span class="tts-vlab" id="ttsVolLab">75%</span></div>
+          <input id="ttsVol" class="tts-vol" type="range" min="0" max="100" value="75">
         </div>
         <div class="tts-f">
           <label>Сообщение</label>
           <textarea id="ttsMsg" class="tts-ta" rows="4" placeholder="Текст, который проговорит голос…"></textarea>
         </div>
       </div>
+      <button id="ttsSend" type="button" class="tts-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span>Отправить</span></button>
       <div class="tts-h">
         <h3>История</h3>
         <div id="ttsHist"></div>
       </div>
-    </div>
-    <div class="tts-mf">
-      <button id="ttsPrev" type="button" class="tts-cb tts-prev">Проверить голос</button>
-      <button id="ttsCancel" type="button" class="tts-cb">Отмена</button>
-      <button id="ttsSend" type="button" class="tts-sb">Отправить</button>
     </div>
   </div>
 </div>
@@ -1391,19 +1387,8 @@ if(ov){
   // ---- TTS модальное окно ----
   const TTS=$('#ttsMo'),TTS_MSG=$('#ttsMsg'),TTS_VOL=$('#ttsVol'),TTS_VOL_LAB=$('#ttsVolLab'),TTS_VOICE=$('#ttsVoice'),TTS_MD=TTS.querySelector('.tts-md'),TTS_MH=TTS.querySelector('.tts-mh');
   let ttsSynth=null,ttsUtter=null;
-  function ttsInit(){
-    if(!('speechSynthesis' in window))return;
-    ttsSynth=window.speechSynthesis;
-    const vs=ttsSynth.getVoices()||[];
-    if(!vs.length)return;
-    const prev=TTS_VOICE.value;
-    TTS_VOICE.innerHTML='';
-    vs.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+(v.lang?' · '+v.lang:'');TTS_VOICE.append(o)});
-    if(prev&&vs.some(v=>v.name===prev))TTS_VOICE.value=prev;
-    else TTS_VOICE.value=(vs.find(v=>/^ru/i.test(v.lang))||vs[0]).name;
-  }
+  function ttsInit(){if('speechSynthesis' in window)ttsSynth=window.speechSynthesis}
   ttsInit();
-  if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=ttsInit;
   function ttsSpeak(text,voice,vol){
     if(!('speechSynthesis' in window))return false;
     const synth=window.speechSynthesis;synth.cancel();
@@ -1418,7 +1403,8 @@ if(ov){
     synth.speak(u);
     return true;
   }
-  TTS_VOL.addEventListener('input',()=>{TTS_VOL_LAB.textContent=TTS_VOL.value+'%'});
+  const ttsSetVol=()=>{TTS_VOL_LAB.textContent=TTS_VOL.value+'%';TTS_VOL.style.setProperty('--p',TTS_VOL.value+'%')};
+  TTS_VOL.addEventListener('input',ttsSetVol);ttsSetVol();
   /* перетаскивание окна за заголовок */
   let tDx=0,tDy=0;
   TTS_MH.addEventListener('pointerdown',e=>{
@@ -1432,7 +1418,6 @@ if(ov){
   });
   $('#aTts').onclick=()=>{ttsInit();TTS.hidden=false;TTS_MSG.focus()};
   $('#ttsX').onclick=()=>{TTS.hidden=true;if(ttsSynth)ttsSynth.cancel()};
-  $('#ttsCancel').onclick=()=>{TTS.hidden=true;if(ttsSynth)ttsSynth.cancel()};
   $('#ttsPrev').onclick=()=>{ttsInit();if(!ttsSpeak('Привет! Так звучит выбранный голос.',TTS_VOICE.value,TTS_VOL.value))toast('Браузер не поддерживает речь')};
   $('#ttsSend').onclick=()=>{
     const msg=TTS_MSG.value.trim();if(!msg){toast('Введите текст');return}
@@ -1443,7 +1428,13 @@ if(ov){
   };
   function ttsAddHistory(msg,voice,vol){
     const H=$('#ttsHist');if(!H)return;
-    const d=document.createElement('div');d.className='t-item';d.innerHTML='<span>'+str(msg,60)+'</span><b>'+voice+'</b><span class="t-vo">'+vol+'</span>';
+    const d=document.createElement('div');d.className='t-item';
+    const tx=document.createElement('div');tx.className='t-tx';tx.textContent=str(msg,90);
+    const meta=document.createElement('div');meta.className='t-meta';
+    const v=document.createElement('span');v.textContent=voice||'Голос';
+    const vl=document.createElement('span');vl.textContent=vol;
+    const cnt=document.createElement('span');cnt.textContent='1×';
+    meta.append(v,vl,cnt);d.append(tx,meta);
     H.insertBefore(d,H.firstChild);
     while(H.children.length>8)H.lastChild.remove();
   }
