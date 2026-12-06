@@ -361,14 +361,96 @@ async function botAuthReturn(req: Request) {
       status: 502, headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
+  let who = "";
+  try {
+    const vr = await fetch("https://id.twitch.tv/oauth2/validate", {
+      headers: { Authorization: "OAuth " + j.access_token },
+    });
+    const vj = await vr.json();
+    if (vr.status === 200) who = "Аккаунт: " + vj.login + " (id " + vj.user_id + ")\n";
+  } catch (_) { /* не критично */ }
   return new Response(
     "Готово. Добавьте эти секреты в Supabase (Project Settings → Edge Functions → Secrets):\n\n" +
+    who +
     "BOT_ACCESS_TOKEN=" + j.access_token + "\n" +
     "BOT_REFRESH_TOKEN=" + (j.refresh_token || "") + "\n\n" +
     "Права токена: " + (Array.isArray(j.scope) ? j.scope.join(" ") : "неизвестно") + "\n\n" +
-    "Затем передеплойте функцию: supabase functions deploy twitch-bot --no-verify-jwt",
+    "Теперь вернись в панель и выключи/включи бота заново.",
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   );
+}
+
+// Диагностика: открой ?botstatus=1 — увидишь, чей токен, совпадает ли BOT_USER_ID
+// и какие подписки на чат реально есть у Twitch. Секреты не показываются.
+async function botStatus() {
+  const out: string[] = [];
+  out.push("BOT_ACCESS_TOKEN: " + (BOT_TOKEN_ENV ? "задан" : "НЕ ЗАДАН"));
+  out.push("BOT_REFRESH_TOKEN: " + (BOT_REFRESH_ENV ? "задан" : "НЕ ЗАДАН"));
+  out.push("BOT_USER_ID (секрет): " + (BOT_ENV || "НЕ ЗАДАН"));
+  out.push("");
+
+  let login = "", uid = "";
+  try {
+    const tok = await botToken();
+    if (!tok) {
+      out.push("Итог: без токена аккаунта-бота чат работать не будет.");
+      return new Response(out.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    const vr = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: "OAuth " + tok } });
+    const vj = await vr.json();
+    if (vr.status !== 200) {
+      out.push("!!! Токен недействителен: " + (vj?.message || vr.status));
+    } else {
+      login = String(vj.login || "");
+      uid = String(vj.user_id || "");
+      const scopes = Array.isArray(vj.scopes) ? vj.scopes.join(" ") : "нет";
+      out.push("Токен принадлежит аккаунту: " + login + " (id " + uid + ")");
+      out.push("Права токена: " + scopes);
+      if (!/user:read:chat/.test(scopes) || !/user:write:chat/.test(scopes)) {
+        out.push("!!! В токене нет user:read:chat и/или user:write:chat — получи токен заново через ?bot=1.");
+      }
+    }
+  } catch (e) {
+    out.push("!!! Ошибка проверки токена: " + String(e));
+  }
+
+  const bid = await botId();
+  out.push("ID бота, который использует функция: " + bid);
+  if (uid && bid !== uid) {
+    out.push("!!! НЕСОВПАДЕНИЕ: BOT_USER_ID=" + bid + ", а токен выдан аккаунту " + login + " (id " + uid + ").");
+    out.push("    Исправь секрет BOT_USER_ID на " + uid + " — числовой ID при смене ника не меняется.");
+  } else if (uid) {
+    out.push("OK: BOT_USER_ID совпадает с владельцем токена.");
+  }
+  out.push("");
+
+  try {
+    const sr = await helixBot("/eventsub/subscriptions?type=channel.chat.message&user_id=" + encodeURIComponent(bid));
+    if (sr.ok) {
+      const sj = await sr.json();
+      const subs = sj?.data || [];
+      out.push("Подписок на чат (channel.chat.message): " + subs.length);
+      for (const s of subs) {
+        out.push("  broadcaster_user_id=" + s?.condition?.broadcaster_user_id + ", статус=" + s?.status);
+      }
+      if (!subs.length) out.push("  Подписок нет — выключи и снова включи бота в панели.");
+    } else {
+      out.push("!!! Не удалось получить подписки: HTTP " + sr.status + " " + (await sr.text()).slice(0, 200));
+    }
+  } catch (e) {
+    out.push("!!! Ошибка запроса подписок: " + String(e));
+  }
+  out.push("");
+
+  try {
+    const { data } = await db.from("bot_settings").select("channel,enabled,sub_id").eq("enabled", true);
+    out.push("Включённых ботов в базе: " + (data?.length || 0));
+    for (const s of data || []) out.push("  " + s.channel + ": sub_id=" + (s.sub_id || "НЕТ"));
+  } catch (e) {
+    out.push("!!! Ошибка базы: " + String(e));
+  }
+
+  return new Response(out.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
 
 async function dropSub(id: string | null, asBot = false) {
@@ -659,6 +741,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
     const u = new URL(req.url);
+    if (u.searchParams.get("botstatus") === "1") return await botStatus();
     if (u.searchParams.get("bot") === "1") return Response.redirect(botAuthUrl(), 302);
     if (u.searchParams.get("state") === "botauth") return await botAuthReturn(req);
     return oauthReturn();
