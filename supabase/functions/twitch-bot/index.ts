@@ -425,11 +425,13 @@ async function botStatus() {
   out.push("");
 
   try {
-    const sr = await helixBot("/eventsub/subscriptions?type=channel.chat.message&user_id=" + encodeURIComponent(bid));
+    // Twitch не разрешает одновременно type и user_id — берём по типу и фильтруем сами.
+    const sr = await helixBot("/eventsub/subscriptions?type=channel.chat.message");
     if (sr.ok) {
       const sj = await sr.json();
-      const subs = sj?.data || [];
-      out.push("Подписок на чат (channel.chat.message): " + subs.length);
+      const all = sj?.data || [];
+      const subs = all.filter((s: { condition?: { user_id?: string } }) => String(s?.condition?.user_id || "") === bid);
+      out.push("Подписок на чат для этого бота: " + subs.length);
       for (const s of subs) {
         out.push("  broadcaster_user_id=" + s?.condition?.broadcaster_user_id + ", статус=" + s?.status);
       }
@@ -443,9 +445,11 @@ async function botStatus() {
   out.push("");
 
   try {
-    const { data } = await db.from("bot_settings").select("channel,enabled,sub_id").eq("enabled", true);
-    out.push("Включённых ботов в базе: " + (data?.length || 0));
-    for (const s of data || []) out.push("  " + s.channel + ": sub_id=" + (s.sub_id || "НЕТ"));
+    const { data } = await db.from("bot_settings").select("channel,enabled,sub_id").order("channel");
+    out.push("Каналов бота в базе: " + (data?.length || 0));
+    for (const s of data || []) {
+      out.push("  " + s.channel + ": " + (s.enabled ? "ВКЛЮЧЁН" : "выключен") + ", sub_id=" + (s.sub_id || "НЕТ"));
+    }
   } catch (e) {
     out.push("!!! Ошибка базы: " + String(e));
   }
@@ -713,9 +717,12 @@ async function manage(req: Request) {
   if (sr.status === 202) {
     subId = (await sr.json())?.data?.[0]?.id ?? null;
   } else if (sr.status === 409) {
-    const lr = await helixBot("/eventsub/subscriptions?type=channel.chat.message&user_id=" + bid);
+    // Twitch не разрешает одновременно type и user_id — берём по типу и фильтруем сами.
+    const lr = await helixBot("/eventsub/subscriptions?type=channel.chat.message");
     const lj = await lr.json();
-    subId = lj?.data?.find((s: { condition: { broadcaster_user_id: string }; id: string }) => s.condition?.broadcaster_user_id === tid)?.id ?? null;
+    subId = (lj?.data || []).find((s: { condition: { broadcaster_user_id: string; user_id?: string }; id: string }) =>
+      s.condition?.broadcaster_user_id === tid && String(s.condition?.user_id || "") === bid
+    )?.id ?? null;
   } else if (sr.status === 401 || sr.status === 403) {
     // у бота нет прав на канале: нужна авторизация стримера (channel:bot) или модерка
     const detail = await sr.text();
