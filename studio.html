@@ -749,21 +749,76 @@ function onMsg(e,p){
 if(bc)bc.onmessage=m=>{try{onMsg(m.data.e,m.data.p)}catch(_){}};
 
 // ---- TTS воспроизведение на оверлее ----
-let ttsAudio=null;
-function playOverlayTTS(p){
-  if(!p||!'speechSynthesis' in window)return;
+// speechSynthesis в OBS (CEF) часто молчит, поэтому звук берём готовым mp3:
+// так TTS слышно и в OBS, и в обычном браузере. speechSynthesis — только запасной вариант.
+const TTS_VOICE_MAP={
+  'Гоблин Б':{tl:'ru-RU',pitch:0.3,rate:0.5},
+  'Алиса':{tl:'ru-RU',pitch:0.7,rate:0.55},
+  'Махмут':{tl:'ru-RU',pitch:0.2,rate:0.45},
+  'Jane':{tl:'en-US',pitch:0.6,rate:0.5},
+  'Олег':{tl:'ru-RU',pitch:0.45,rate:0.5}
+};
+let ttsQueue=[],ttsBusy=false,ttsAudio=null;
+function ttsAudioUrl(text,voice){
+  const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
+  return 'https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(text)+
+    '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+cfg.rate+'&vol=1';
+}
+// запасной источник mp3: у него нет выбора тембра, но он стабильно отдаёт звук
+function ttsGoogleUrl(text,voice){
+  const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
+  return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+    encodeURIComponent(cfg.tl.slice(0,2))+'&q='+encodeURIComponent(text);
+}
+function ttsFallback(text,voice,vol){
+  if(!('speechSynthesis' in window))return false;
   try{
-    window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(p.text||''));
-    u.volume=Math.min(1,Math.max(0,num(p.vol,80,0,100)/100));
-    u.rate=1;
-    const name=String(p.voice||'Гоблин Б');
+    const u=new SpeechSynthesisUtterance(String(text||''));
+    u.volume=Math.min(1,Math.max(0,vol));u.rate=1;
     const vs=window.speechSynthesis.getVoices()||[];
-    let v=vs.find(x=>x.name===name);
-    if(!v&&vs.length){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;v=vs[h%vs.length]}
+    let v=vs.find(x=>x.name===voice);
+    if(!v&&vs.length){let h=0;for(let i=0;i<voice.length;i++)h=(h*31+voice.charCodeAt(i))>>>0;v=vs[h%vs.length]}
     if(v)u.voice=v;
     window.speechSynthesis.speak(u);
-  }catch(e){}
+    return true;
+  }catch(e){return false}
+}
+function ttsPump(){
+  if(ttsBusy||!ttsQueue.length)return;
+  const job=ttsQueue.shift();ttsBusy=true;
+  const done=()=>{ttsBusy=false;ttsAudio=null;ttsPump()};
+  const urls=[ttsAudioUrl(job.text,job.voice),ttsGoogleUrl(job.text,job.voice)];
+  let i=0;
+  const next=()=>{
+    if(i>=urls.length){ttsFallback(job.text,job.voice,job.vol);done();return}
+    let failed=false;
+    const fail=()=>{if(failed)return;failed=true;try{ttsAudio&&ttsAudio.pause()}catch(_){}next()};
+    try{
+      const a=new Audio(urls[i++]);
+      ttsAudio=a;a.volume=job.vol;a.preload='auto';
+      a.onended=done;a.onerror=fail;
+      const r=a.play();
+      if(r&&r.catch)r.catch(fail);
+    }catch(e){fail()}
+  };
+  next();
+}
+function playOverlayTTS(p){
+  if(!p)return;
+  const text=String(p.text||'').replace(/\s+/g,' ').trim().slice(0,300);
+  if(!text)return;
+  const voice=String(p.voice||'Гоблин Б');
+  const vol=Math.min(1,Math.max(0,num(p.vol,80,0,100)/100));
+  // режем длинный текст по предложениям, чтобы mp3 не обрезался на лимите сервиса
+  const parts=[];let rest=text;
+  while(rest.length>180){
+    let cut=Math.max(rest.lastIndexOf('. ',180),rest.lastIndexOf('! ',180),rest.lastIndexOf('? ',180),rest.lastIndexOf(', ',180),rest.lastIndexOf(' ',180));
+    if(cut<60)cut=180;
+    parts.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim();
+  }
+  if(rest)parts.push(rest);
+  parts.forEach(t=>ttsQueue.push({text:t,voice,vol}));
+  ttsPump();
 }
 let SB=null;
 // ---- запоминание входа: копия refresh-токена и восстановление, если штатная сессия пропала ----
@@ -1434,13 +1489,23 @@ if(ov){
   });
   $('#aTts').onclick=()=>{ttsInit();TTS.hidden=false;TTS_MSG.focus()};
   $('#ttsX').onclick=()=>{TTS.hidden=true;if(ttsSynth)ttsSynth.cancel()};
-  $('#ttsPrev').onclick=()=>{ttsInit();if(!ttsSpeak('Привет! Так звучит выбранный голос.',TTS_VOICE.value,TTS_VOL.value))toast('Браузер не поддерживает речь')};
+  $('#ttsPrev').onclick=()=>{
+    const text='Привет! Так звучит выбранный голос.';
+    try{
+      const a=new Audio(ttsAudioUrl(text,TTS_VOICE.value));
+      a.volume=Math.min(1,Math.max(0,num(TTS_VOL.value,75,0,100)/100));
+      const r=a.play();
+      if(r&&r.catch)r.catch(()=>{if(!ttsSpeak(text,TTS_VOICE.value,TTS_VOL.value))toast('Не удалось воспроизвести голос')});
+    }catch(e){if(!ttsSpeak(text,TTS_VOICE.value,TTS_VOL.value))toast('Не удалось воспроизвести голос')}
+  };
   $('#ttsSend').onclick=()=>{
     const msg=TTS_MSG.value.trim();if(!msg){toast('Введите текст');return}
-    if(!ttsSpeak(msg,TTS_VOICE.value,TTS_VOL.value)){toast('Браузер не поддерживает речь');return}
-    const name=TTS_VOICE.value,utter=ttsUtter;
-    if(utter)utter.onend=()=>{ttsUtter=null;ttsAddHistory(msg,name,TTS_VOL.value+'%')};
-    TTS.hidden=true;toast('TTS говорит…');
+    const name=TTS_VOICE.value,vol=TTS_VOL.value;
+    let sent=false;
+    if(!DEMO&&ch&&chReady){try{ch.send({type:'broadcast',event:'tts',payload:{text:msg,voice:name,vol:Number(vol)}});sent=true}catch(_){sent=false}}
+    if(!sent)ttsSpeak(msg,name,vol);
+    ttsAddHistory(msg,name,vol+'%');
+    TTS.hidden=true;toast(sent?'TTS отправлен в эфир':'TTS говорит в этом окне');
   };
   function ttsAddHistory(msg,voice,vol){
     const H=$('#ttsHist');if(!H)return;

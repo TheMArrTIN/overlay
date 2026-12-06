@@ -1,5 +1,9 @@
 // Деплой: supabase functions deploy twitch-bot --no-verify-jwt
 // Секреты: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET, BOT_USER_ID, EVENTSUB_SECRET, PANEL_URL
+// Для чтения/отправки чата дополнительно нужен токен аккаунта-бота:
+//   BOT_ACCESS_TOKEN  — user access token со scopes user:read:chat, user:write:chat
+//   BOT_REFRESH_TOKEN — необязательно, но с ним токен обновляется автоматически
+// Получить токен: открой <функция>?bot=1, войди аккаунтом бота и скопируй значения из ответа.
 // Чужие каналы: вход через Twitch должен запрашивать scope user:read:moderated_channels
 // (см. login.html). Токен панели приходит в body.twitch_token; по нему определяем,
 // кто именно вошёл (бродкастер/модератор), и проверяем права на канал.
@@ -31,6 +35,44 @@ async function botId(): Promise<string> {
   return (botIdCache = v);
 }
 const HOOK_SECRET = Deno.env.get("EVENTSUB_SECRET")!;
+// Токен самого аккаунта-бота. App access token не может читать чат и писать от имени
+// пользователя, поэтому для channel.chat.message и chat/messages нужен user access token
+// со scopes user:read:chat и user:write:chat. Если задан refresh-токен, access обновляется сам.
+const BOT_TOKEN_ENV = Deno.env.get("BOT_ACCESS_TOKEN") || Deno.env.get("BOT_TOKEN") || "";
+const BOT_REFRESH_ENV = Deno.env.get("BOT_REFRESH_TOKEN") || "";
+let botTok = { v: BOT_TOKEN_ENV, exp: 0 };
+let botTokPending: Promise<string> | null = null;
+async function botToken(): Promise<string> {
+  if (!BOT_TOKEN_ENV && !BOT_REFRESH_ENV) return "";
+  if (botTok.v && (!botTok.exp || Date.now() < botTok.exp)) return botTok.v;
+  if (botTokPending) return botTokPending;
+  botTokPending = (async () => {
+    if (!BOT_REFRESH_ENV) return botTok.v;
+    const r = await fetch("https://id.twitch.tv/oauth2/token", {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: CID, client_secret: CSEC,
+        grant_type: "refresh_token", refresh_token: BOT_REFRESH_ENV,
+      }),
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error("bot token refresh: " + (j.message || r.status));
+    botTok = { v: j.access_token, exp: Date.now() + (j.expires_in - 300) * 1000 };
+    console.error("bot token refreshed, scopes=" + (j.scope || "").join(" "));
+    return botTok.v;
+  })();
+  try { return await botTokPending; } finally { botTokPending = null; }
+}
+// Запросы от имени бота. Если токен не задан, работаем как раньше (app token),
+// но чат при этом работать не будет — об этом пишем в лог.
+async function helixBot(path: string, init: RequestInit = {}) {
+  const t = await botToken();
+  if (!t) return helix(path, init);
+  return fetch("https://api.twitch.tv/helix" + path, {
+    ...init,
+    headers: { "Client-Id": CID, Authorization: "Bearer " + t, "Content-Type": "application/json", ...(init.headers || {}) },
+  });
+}
 const CALLBACK = `${SB_URL}/functions/v1/twitch-bot`;
 const db = createClient(SB_URL, SERVICE);
 const enc = new TextEncoder();
@@ -100,11 +142,11 @@ async function sendChat(broadcasterId: string, message: string, replyTo?: string
   const sender = await botId();
   const body: Record<string, string> = { broadcaster_id: broadcasterId, sender_id: sender, message };
   if (replyTo) body.reply_parent_message_id = replyTo;
-  const r = await helix("/chat/messages", { method: "POST", body: JSON.stringify(body) });
+  const r = await helixBot("/chat/messages", { method: "POST", body: JSON.stringify(body) });
   if (!r.ok && replyTo) {
     console.error("chat reply failed", r.status, await r.text());
     const plain: Record<string, string> = { broadcaster_id: broadcasterId, sender_id: sender, message };
-    const r2 = await helix("/chat/messages", { method: "POST", body: JSON.stringify(plain) });
+    const r2 = await helixBot("/chat/messages", { method: "POST", body: JSON.stringify(plain) });
     if (!r2.ok) console.error("chat send fallback failed", r2.status, await r2.text());
     return r2;
   }
@@ -289,8 +331,50 @@ function oauthReturn() {
   });
 }
 
-async function dropSub(id: string | null) {
-  if (id) await helix("/eventsub/subscriptions?id=" + encodeURIComponent(id), { method: "DELETE" });
+// ---- авторизация аккаунта-бота: получаем user access token для чата ----
+function botAuthUrl() {
+  return "https://id.twitch.tv/oauth2/authorize?client_id=" + encodeURIComponent(CID) +
+    "&redirect_uri=" + encodeURIComponent(CALLBACK) +
+    "&response_type=code&force_verify=true&state=botauth&scope=" +
+    encodeURIComponent("user:read:chat user:write:chat");
+}
+
+async function botAuthReturn(req: Request) {
+  const u = new URL(req.url);
+  const code = u.searchParams.get("code");
+  const err = u.searchParams.get("error_description") || u.searchParams.get("error");
+  if (!code) {
+    return new Response("Twitch не выдал код авторизации: " + (err || "нет code"), {
+      status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+  const r = await fetch("https://id.twitch.tv/oauth2/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: CID, client_secret: CSEC, code,
+      grant_type: "authorization_code", redirect_uri: CALLBACK,
+    }),
+  });
+  const j = await r.json();
+  if (!j.access_token) {
+    return new Response("Не удалось обменять код: " + (j.message || r.status), {
+      status: 502, headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+  return new Response(
+    "Готово. Добавьте эти секреты в Supabase (Project Settings → Edge Functions → Secrets):\n\n" +
+    "BOT_ACCESS_TOKEN=" + j.access_token + "\n" +
+    "BOT_REFRESH_TOKEN=" + (j.refresh_token || "") + "\n\n" +
+    "Права токена: " + (Array.isArray(j.scope) ? j.scope.join(" ") : "неизвестно") + "\n\n" +
+    "Затем передеплойте функцию: supabase functions deploy twitch-bot --no-verify-jwt",
+    { headers: { "Content-Type": "text/plain; charset=utf-8" } },
+  );
+}
+
+async function dropSub(id: string | null, asBot = false) {
+  if (!id) return;
+  const url = "/eventsub/subscriptions?id=" + encodeURIComponent(id);
+  await (asBot ? helixBot(url, { method: "DELETE" }) : helix(url, { method: "DELETE" }));
 }
 
 // ник канала берём у Twitch по ID аккаунта: в метаданных входа его может не быть
@@ -506,7 +590,7 @@ async function manage(req: Request) {
 
   if (body.action === "disable" || body.action === "remove") {
     if (!cur) return json({ ok: false, error: "Бот не подключён к этому каналу" }, 404);
-    await dropSub(cur.sub_id ?? null);
+    await dropSub(cur.sub_id ?? null, true);
     if (body.action === "remove") {
       const { error } = await db.from("bot_settings").delete().eq("owner", user.id).eq("channel", channel);
       if (error) return json({ ok: false, error: "Не удалось убрать канал" }, 500);
@@ -533,7 +617,9 @@ async function manage(req: Request) {
   if (!tid) return json({ ok: false, error: "Канал не найден на Twitch" }, 404);
 
   const bid = await botId();
-  const sr = await helix("/eventsub/subscriptions", {
+  // channel.chat.message требует user access token бота со scope user:read:chat.
+  // С app access token Twitch отвечает 401/403 и бот «не слышит» чат.
+  const sr = await helixBot("/eventsub/subscriptions", {
     method: "POST",
     body: JSON.stringify({
       type: "channel.chat.message", version: "1",
@@ -545,29 +631,38 @@ async function manage(req: Request) {
   if (sr.status === 202) {
     subId = (await sr.json())?.data?.[0]?.id ?? null;
   } else if (sr.status === 409) {
-    const lr = await helix("/eventsub/subscriptions?type=channel.chat.message&user_id=" + bid);
+    const lr = await helixBot("/eventsub/subscriptions?type=channel.chat.message&user_id=" + bid);
     const lj = await lr.json();
     subId = lj?.data?.find((s: { condition: { broadcaster_user_id: string }; id: string }) => s.condition?.broadcaster_user_id === tid)?.id ?? null;
   } else if (sr.status === 401 || sr.status === 403) {
     // у бота нет прав на канале: нужна авторизация стримера (channel:bot) или модерка
     const detail = await sr.text();
     console.error("eventsub create", sr.status, detail, "bot_id=" + bid, "broadcaster=" + tid);
+    const hasBotToken = !!(await botToken());
     return json({
-      ok: false, code: "need_perm", auth_url: authUrl("channel:bot"), detail,
-      error: "Боту нужны права на вашем канале: выдайте их кнопкой или добавьте бота в модераторы (/mod ник_бота).",
+      ok: false, code: hasBotToken ? "need_perm" : "need_bot_token",
+      auth_url: hasBotToken ? authUrl("channel:bot") : CALLBACK + "?bot=1", detail,
+      error: hasBotToken
+        ? "Боту нужны права на вашем канале: выдайте их кнопкой или добавьте бота в модераторы (/mod ник_бота)."
+        : "Не задан токен аккаунта-бота (BOT_ACCESS_TOKEN с правами user:read:chat и user:write:chat), поэтому бот не может читать чат.",
     });
   } else {
     return json({ ok: false, error: "Twitch не дал подключить бота. Повторите позже." }, 502);
   }
   // Новая подписка создана успешно — теперь удаляем старую
-  await dropSub(cur?.sub_id ?? null);
+  await dropSub(cur?.sub_id ?? null, true);
   await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: true, twitch_id: tid, sub_id: subId }, { onConflict: "owner,channel" });
   return json({ ok: true });
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-  if (req.method === "GET") return oauthReturn();
+  if (req.method === "GET") {
+    const u = new URL(req.url);
+    if (u.searchParams.get("bot") === "1") return Response.redirect(botAuthUrl(), 302);
+    if (u.searchParams.get("state") === "botauth") return await botAuthReturn(req);
+    return oauthReturn();
+  }
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
   try {
     if (req.headers.get("twitch-eventsub-message-type")) return await webhook(req);

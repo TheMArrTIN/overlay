@@ -235,6 +235,15 @@ async function failModal(d,ch){
   if(code==='no_identity'){
     await P().modal.alert({title:'Не удалось подтвердить аккаунт',text:d.error||'Войдите через Twitch заново и повторите попытку.'});return true;
   }
+  if(code==='need_bot_token'){
+    const go=await P().modal.confirm({
+      title:'Чат-бот не авторизован',
+      text:(d.error||'У функции twitch-bot нет токена аккаунта-бота.')+
+        ' Нажмите «Авторизовать бота», войдите аккаунтом бота и скопируйте BOT_ACCESS_TOKEN и BOT_REFRESH_TOKEN в секреты Supabase. После этого передеплойте функцию и включите бота снова.',
+      confirm:'Авторизовать бота',cancel:'Позже'});
+    if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
+    return true;
+  }
   return false;
 }
 
