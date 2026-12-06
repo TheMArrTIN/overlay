@@ -6,116 +6,116 @@
 <title>Вход — Stream Overlay</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data:; connect-src https://ycqczfrphjhsnelivact.supabase.co https://id.twitch.tv https://api.twitch.tv; base-uri 'none'; form-action 'none'">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 50' width='64' height='50'%3E%3Cpath fill='%23ff2030' fill-opacity='0.100' fill-rule='evenodd' d='M29.4,2.9L32.6,3.0L33.3,3.2L33.7,3.4L33.8,3.9L33.6,4.8L32.7,6.6L30.6,7.7L27.1,9.0L24.5,9.6L22.6,10.2L15.8,11.8L13.9,12.7L12.7,13.8L11.8,15.1L10.6,17.8L10.0,19.4L8.8,21.8L7.7,23.1L7.1,23.4L5.2,23.3L3.6,22.9L2.9,22.3L2.6,21.3L2.8,17.6L3.8,13.6L4.7,10.9L5.7,9.6L6.6,8.7L7.7,7.7L9.1,6.8L12.6,5.7L15.4,5.2L17.7,4.6L20.6,4.2L22.6,3.7L29.4,2.9ZM61.8,27.8L62.3,27.8L62.7,28.2L62.9,29.2L63.0,30.8L62.4,35.7L61.3,39.8L60.3,41.8L59.1,43.2L57.4,44.4L55.8,45.2L54.8,45.5L49.8,46.4L46.4,46.7L43.6,47.3L36.8,47.5L35.2,47.2L34.2,46.7L34.0,46.2L34.2,44.7L34.6,44.1L35.5,43.4L38.7,42.2L41.6,41.6L43.9,40.9L47.5,40.3L49.4,39.8L51.3,39.4L52.2,39.0L53.3,38.3L54.3,37.2L55.3,35.2L56.1,33.0L57.2,30.7L58.1,29.5L58.9,28.8L61.7,27.8Z'/%3E%3Cpath fill='%23ff2030' fill-opacity='0.111' fill-rule='evenodd' d='M25.0,3.9L28.4,3.9L29.4,4.1L29.9,4.3L30.1,4.8L29.7,5.8L28.7,7.2L28.0,7.7L25.6,8.7L21.6,10.0L15.6,11.4L13.7,12.4L12.4,13.5L11.5,14.7L9.8,18.4L8.7,20.2L8.2,20.7L7.3,21.0L4.1,20.3L3.6,19.8L3.5,18.9L3.9,14.7L4.8,11.8L5.8,10.1L6.8,8.9L8.1,7.9L10.3,6.7L13.4,5.9L16.3,5.4L18.3,4.9L24.9,3.9ZM61.2,30.1L61.7,30.1L62.1,30.7L62.2,32.7L62.1,34.9L60.9,39.6L60.1,41.3L58.7,42.9L57.0,44.2L54.4,45.2L51.5,45.6L48.8,46.1L43.1,46.7L39.8,46.8L38.7,46.6L38.1,46.1L38.0,45.2L38.3,43.8L38.9,43.3L41.2,42.2L45.7,41.0L48.9,40.4L52.4,39.4L53.6,38.6L54.6,37.6L55.6,36.0L56.3,34.1L57.6,32.1L58.7,31.2L61.2,30.1Z'/%3E%3Cpath fill='%23ff2030' fill-opacity='0.125' fill-rule='evenodd' d='M25.0,4.3L26.9,4.4L27.8,4.8L27.7,5.8L26.6,7.4L24.3,8.7L21.0,9.8L15.2,11.3L13.4,12.3L11.4,14.3L9.6,18.0L8.6,19.2L8.1,19.4L4.7,18.9L4.3,18.6L4.1,17.7L4.2,15.2L5.0,12.1L6.0,10.2L7.1,9.0L8.3,8.0L10.6,6.9L14.1,6.0L16.8,5.6L18.9,5.1L24.9,4.3ZM60.9,31.6L61.3,31.5L61.6,31.7L61.8,33.3L61.8,34.7L60.9,38.8L60.1,40.9L59.2,42.1L58.2,43.1L56.7,44.1L53.8... (line truncated to 2000 chars)
-8: <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-9: <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
-10: <script src="https://cdn.tailwindcss.com"></script>
-11: <script>tailwind.config={theme:{extend:{colors:{accent:{400:'#e56060',500:'#df3939'}},fontFamily:{manrope:['Manrope','sans-serif'],sans:['Inter','system-ui','sans-serif']},borderRadius:{14:'14px'}}}}</script>
-12: <style>
-13: html,body{height:100%}
-14: body{margin:0;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif}
-15: .bg{background:radial-gradient(ellipse 55% 70% at 72% 105%,rgba(229,96,96,.95) 0%,rgba(170,60,60,.6) 35%,rgba(90,30,30,.3) 60%,transparent 80%),linear-gradient(110deg,#000 0%,#000 30%,#140b0b 60%,#1c0f0f 100%)}
-16: .grain{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");background-size:160px 160px;mix-blend-mode:overlay;pointer-events:none;opacity:.06}
-17: [hidden]{display:none!important}
-18: </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{accent:{400:'#e56060',500:'#df3939'}},fontFamily:{manrope:['Manrope','sans-serif'],sans:['Inter','system-ui','sans-serif']},borderRadius:{14:'14px'}}}}</script>
+<style>
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif}
+.bg{background:radial-gradient(ellipse 55% 70% at 72% 105%,rgba(229,96,96,.95) 0%,rgba(170,60,60,.6) 35%,rgba(90,30,30,.3) 60%,transparent 80%),linear-gradient(110deg,#000 0%,#000 30%,#140b0b 60%,#1c0f0f 100%)}
+.grain{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");background-size:160px 160px;mix-blend-mode:overlay;pointer-events:none;opacity:.06}
+[hidden]{display:none!important}
+</style>
 </head>
 <body class="antialiased">
 <main class="bg relative flex min-h-full items-center justify-center overflow-hidden px-4 py-10">
 <div class="grain absolute inset-0" aria-hidden="true"></div>
 <div class="relative flex w-full max-w-[308px] flex-col items-center sm:max-w-[340px]">
 <a href="index.html" aria-label="На главную" class="mb-8 block"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 348 80' width='348' height='80'%3E%3Cpath fill='%23ff2028' fill-opacity='0.100' fill-rule='evenodd' d='M57.1,0.9L60.6,0.7L61.9,0.9L62.6,1.4L62.7,1.9L63.0,6.4L62.5,6.9L61.1,7.8L57.9,9.0L55.1,9.6L53.4,10.3L50.9,10.6L48.6,11.3L46.4,11.6L43.9,12.3L40.2,12.9L38.1,13.5L35.4,13.9L33.4,14.5L30.6,14.8L29.1,15.3L25.9,15.9L24.1,16.6L22.6,17.6L21.6,18.6L20.6,19.8L19.6,21.6L14.2,33.4L11.0,39.6L8.7,43.4L7.6,44.3L7.1,44.5L6.4,44.4L4.1,43.6L0.6,43.0L0.4,42.7L0.2,42.1L0.3,40.9L1.8,36.6L4.7,29.9L7.1,25.1L8.7,21.6L11.1,17.0L11.8,15.4L12.8,13.6L15.6,10.6L18.1,8.7L21.1,7.5L25.4,6.5L28.2,6.1L30.1,5.6L33.1,5.1L34.6,4.7L43.6,3.2L45.6,2.7L48.4,2.3L50.9,1.7L53.4,1.5L56.9,0.9ZM116.1,22.1L116.9,22.1L117.6,22.7L118.0,23.1L118.1,23.9L117.3,27.9L116.7,29.6L115.3,35.6L110.2,52.6L109.6,53.9L109.2,55.4L108.6,56.5L108.0,58.1L106.9,59.6L106.4,59.8L105.6,59.6L105.3,59.1L105.0,57.9L105.1,56.6L105.7,53.1L107.1,48.1L108.7,41.4L110.7,35.1L111.1,34.1L111.7,31.9L113.8,25.4L114.9,22.9L115.4,22.5L116.1,22.1ZM93.1,35.1L93.9,35.1L95.4,35.6L98.4,35.9L99.1,36.3L99.6,37.1L99.6,37.9L99.1,40.9L97.3,46.9L96.6,48.3L95.2,52.6L93.9,55.8L91.3,62.9L90.2,65.1L88.1,67.9L85.4,70.3L83.6,71.3L80.4,72.4L77.3,72.9L75.1,73.5L72.4,73.9L70.4,74.5L67.6,74.9L66.1,75.3L57.6,76.8L55.6,77.3L53.1,77.6L50.6,78.2L45.6,79.0L40.4,79.5L38.4,79.5L37.8,79.4L37.6,79.1L38.1,77.4L38.5,73.9L38.8,73.1L39.2,72.4L40.9,71.3L44.6,70.0L53.9,67.7L56.9,67.2L58.9,66.6L61.4,66.2L62.9,65.7L72.6,63.7L76.2,63.1L78.1,62.4L80.1,61.1L81.4,59.9L83.1,57.1L84.7,52.4L85.2,51.4L86.7,47.1L87.4,45.9L88.8,41.9L91.4,36.7L92.4,35.4L92.9,35.2Z'/%3E%3Cpath fill='%23ff2028' fill-opacity='0.111' fill-rule='evenodd' d='M54.1,1.9L57.6,1.7L58.9,1.9L59.4,2.1L59.8,2.6L59.8,4.4L60.2,6.4L59.8,7.1L59.2,7.6L56.4,8.7L52.6,9.9L50.0,10.4L42.6,12.1L39.6,12.6L37.4,13.2L34.9,13.6L33.1,14.1L30.6,14.4L25.9,15.4L23.6,16.4L22.0,17.6L20.6,19.1L19.6,20.7... (line truncated to 2000 chars)
-25: <section class="w-full rounded-3xl border border-white/[0.06] bg-white/[0.12] p-5 shadow-2xl backdrop-blur-xl">
-26: <h1 class="text-center font-manrope text-[20px] font-semibold leading-7 text-white">Войдите в аккаунт</h1>
-27: <div class="mt-5 space-y-1">
-28: <button id="bTw" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M4 3 3 7v12h4v3h3l3-3h4l5-5V3H4zm15 10-3 3h-4l-3 3v-3H6V5h13v8zm-3-5h-2v4h2V8zm-5 0H9v4h2V8z"/></svg>Войти через Twitch</button>
-29: <button id="bKick" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M3 2h5v6h2l4-6h6l-6 8 6 12h-6l-4-8h-2v8H3z"/></svg>Войти через Kick</button>
-30: <button id="bYt" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M23 7.5a3 3 0 0 0-2.1-2.1C19 5 12 5 12 5s-7 0-8.9.4A3 3 0 0 0 1 7.5C.6 9.4.6 12 .6 12s0 2.6.4 4.5a3 3 0 0 0 2.1 2.1C5 19 12 19 12 19s7 0 8.9-.4a3 3 0 0 0 2.1-2.1c.4-1.9.4-4.5.4-4.5s0-2.6-.4-4.5zM9.7 15V9l5.2 3-5.2 3z"/></svg>Войти через YouTube</button>
-31: <button id="bTg" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.9 6.8-1.7 7.8c-.1.6-.5.7-1 .4l-2.6-1.9-1.2 1.2c-.1.1-.3.3-.6.3l.2-2.7 4.9-4.4c.2-.2 0-.3-.3-.1l-6.1 3.8-2.6-.8c-.6-.2-.6-.6.1-.8l10.2-3.9c.5-.2.9.1.7.8z"/></svg>Войти через Telegram</button>
-32: </div>
-33: <p class="mt-3 text-center text-[12px] font-medium leading-4 text-white/70">Или войти по email</p>
-34: <div id="stMail" class="mt-4">
-35: <label for="email" class="mb-1.5 block text-[13px] font-medium leading-4 text-white/80">Email</label>
-36: <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" class="w-full rounded-14 border border-white/10 bg-white/10 px-3 py-2.5 text-[14px] leading-5 text-white placeholder-white/40 outline-none transition focus:border-white/30 focus:bg-white/[0.14]">
-37: <button id="bSend" type="button" class="mt-3 flex w-full items-center justify-center rounded-14 bg-accent-500 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white transition hover:bg-accent-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60">Отправить код</button>
-38: </div>
-39: <div id="stCode" class="mt-4" hidden>
-40: <p id="sent" class="mb-3 text-center text-[13px] leading-5 text-white/70"></p>
-41: <label for="code" class="mb-1.5 block text-[13px] font-medium leading-4 text-white/80">Код из письма</label>
-42: <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" class="w-full rounded-14 border border-white/10 bg-white/10 px-3 py-2.5 text-[14px] leading-5 text-white placeholder-white/40 outline-none transition focus:border-white/30 focus:bg-white/[0.14] text-center tracking-[0.3em]">
-43: <button id="bVerify" type="button" class="mt-3 flex w-full items-center justify-center rounded-14 bg-accent-500 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white transition hover:bg-accent-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60">Войти</button>
-44: <div class="mt-3 flex items-center justify-between text-[12px] leading-4 text-white/60">
-45: <button id="bBack" type="button" class="hover:text-white">Изменить email</button>
-46: <button id="bResend" type="button" class="hover:text-white disabled:pointer-events-none disabled:opacity-50">Отправить ещё раз</button>
-47: </div>
-48: </div>
-49: <p id="err" role="alert" aria-live="assertive" class="mt-3 min-h-[16px] text-center text-[13px] leading-4 text-accent-400"></p>
-50: </section>
-51: <a href="index.html" class="mt-6 text-[13px] font-medium text-white/60 hover:text-white">← На главную</a>
-52: </div>
-53: </main>
-54: <script>
-55: (function(){
-56: if(self!==top){document.documentElement.innerHTML="";return}
-57: const $=s=>document.querySelector(s);
-58: const SB_URL='https://ycqczfrphjhsnelivact.supabase.co';
-59: const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljcWN6ZnJwaGpoc25lbGl2YWN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3Njc5ODAsImV4cCI6MjEwODM0Mzk4MH0.9GCUHuAi_g0MZWtH4DaH2Rp5iLkdelowwl3TkaTTnB4';
-60: const q=new URLSearchParams(location.search),nx=q.get('next');
-61: const NEXT={app:'app.html',studio:'studio.html'}[nx]||'app.html';
-62: let sb=null,busy=false,email='',cd=null;
-63: const say=t=>{$('#err').textContent=t||''};
-64: const nice=m=>{m=String(m||'');
-65:   if(/rate|too many|seconds|after/i.test(m))return'Слишком часто. Попробуйте через минуту.';
-66:   if(/expired|invalid|token/i.test(m))return'Неверный или просроченный код.';
-67:   if(/provider|unsupported|not enabled/i.test(m))return'Этот способ входа пока не подключён.';
-68:   if(/valid email|invalid format/i.test(m))return'Введите корректный email.';
-69:   return m||'Не удалось выполнить вход.'};
-70: const lock=on=>{busy=on;document.querySelectorAll('button').forEach(b=>{if(b.id!=='bResend')b.disabled=on})};
-71: const go=()=>location.replace(NEXT);
-72: const back=location.origin+location.pathname+(nx?'?next='+encodeURIComponent(nx):'');
-73: async function oauth(provider,scopes){
-74:   if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
-75:   say('');lock(true);
-76:   try{const o={redirectTo:back};if(scopes)o.scopes=scopes;
-77:     const r=await sb.auth.signInWithOAuth({provider,options:o});
-78:     if(r&&r.error){say(nice(r.error.message));lock(false)}}
-79:   catch(e){say(nice(e&&e.message));lock(false)}}
-80: $('#bTw').onclick=()=>oauth('twitch','user:read:email user:read:moderated_channels');
-81: $('#bKick').onclick=()=>oauth('kick');
-82: $('#bYt').onclick=()=>oauth('google','https://www.googleapis.com/auth/youtube.readonly');
-83: $('#bTg').onclick=()=>say('Вход через Telegram пока не подключён. Используйте другой способ.');
-84: function cool(){const b=$('#bResend');let n=30;b.disabled=true;clearInterval(cd);
-85:   const t=()=>{b.textContent=n>0?'Отправить ещё раз ('+n+')':'Отправить ещё раз';if(n--<=0){clearInterval(cd);b.disabled=false}};t();cd=setInterval(t,1000)}
-86: async function send(again){
-87:   if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
-88:   const v=(again?email:$('#email').value).trim();
-89:   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say('Введите корректный email.');return}
-90:   say('');lock(true);
-91:   try{const r=await sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}});
-92:     if(r.error){say(nice(r.error.message));return}
-93:     email=v;$('#sent').textContent='Код отправлен на '+v;
-94:     $('#stMail').hidden=true;$('#stCode').hidden=false;$('#code').value='';$('#code').focus();cool()}
-95:   catch(e){say(nice(e&&e.message))}finally{lock(false);if(!$('#stCode').hidden)$('#bResend').disabled=!!cd&&$('#bResend').textContent.indexOf('(')>0}}
-96: async function verify(){
-97:   if(busy)return;const t=$('#code').value.replace(/\s/g,'');
-98:   if(t.length<6){say('Введите код из письма.');return}
-99:   say('');lock(true);
-100:   try{const r=await sb.auth.verifyOtp({email,token:t,type:'email'});
-101:     if(r.error){say(nice(r.error.message));return}
-102:     go()}
-103:   catch(e){say(nice(e&&e.message))}finally{lock(false)}}
-104: $('#bSend').onclick=()=>send(false);
-105: $('#bResend').onclick=()=>send(true);
-106: $('#bVerify').onclick=verify;
-107: $('#bBack').onclick=()=>{say('');clearInterval(cd);$('#stCode').hidden=true;$('#stMail').hidden=false;$('#email').focus()};
-108: $('#email').addEventListener('keydown',e=>{if(e.key==='Enter')send(false)});
-109: $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')verify()});
-110: function initSb(){
-111:   try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}})}catch(e){}
-112:   const ed=q.get('error_description')||new URLSearchParams(location.hash.slice(1)).get('error_description');if(ed)say(nice(ed.replace(/\+/g,' ')));
-113:   if(!sb)return;
-114:   sb.auth.getSession().then(r=>{if(r.data&&r.data.session)go()}).catch(()=>{});
-115:   sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))go()})}
-116: if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSb);else initSb();
-117: })();
-118: </script>
+<section class="w-full rounded-3xl border border-white/[0.06] bg-white/[0.12] p-5 shadow-2xl backdrop-blur-xl">
+<h1 class="text-center font-manrope text-[20px] font-semibold leading-7 text-white">Войдите в аккаунт</h1>
+<div class="mt-5 space-y-1">
+<button id="bTw" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M4 3 3 7v12h4v3h3l3-3h4l5-5V3H4zm15 10-3 3h-4l-3 3v-3H6V5h13v8zm-3-5h-2v4h2V8zm-5 0H9v4h2V8z"/></svg>Войти через Twitch</button>
+<button id="bKick" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M3 2h5v6h2l4-6h6l-6 8 6 12h-6l-4-8h-2v8H3z"/></svg>Войти через Kick</button>
+<button id="bYt" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M23 7.5a3 3 0 0 0-2.1-2.1C19 5 12 5 12 5s-7 0-8.9.4A3 3 0 0 0 1 7.5C.6 9.4.6 12 .6 12s0 2.6.4 4.5a3 3 0 0 0 2.1 2.1C5 19 12 19 12 19s7 0 8.9-.4a3 3 0 0 0 2.1-2.1c.4-1.9.4-4.5.4-4.5s0-2.6-.4-4.5zM9.7 15V9l5.2 3-5.2 3z"/></svg>Войти через YouTube</button>
+<button id="bTg" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.9 6.8-1.7 7.8c-.1.6-.5.7-1 .4l-2.6-1.9-1.2 1.2c-.1.1-.3.3-.6.3l.2-2.7 4.9-4.4c.2-.2 0-.3-.3-.1l-6.1 3.8-2.6-.8c-.6-.2-.6-.6.1-.8l10.2-3.9c.5-.2.9.1.7.8z"/></svg>Войти через Telegram</button>
+</div>
+<p class="mt-3 text-center text-[12px] font-medium leading-4 text-white/70">Или войти по email</p>
+<div id="stMail" class="mt-4">
+<label for="email" class="mb-1.5 block text-[13px] font-medium leading-4 text-white/80">Email</label>
+<input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" class="w-full rounded-14 border border-white/10 bg-white/10 px-3 py-2.5 text-[14px] leading-5 text-white placeholder-white/40 outline-none transition focus:border-white/30 focus:bg-white/[0.14]">
+<button id="bSend" type="button" class="mt-3 flex w-full items-center justify-center rounded-14 bg-accent-500 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white transition hover:bg-accent-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60">Отправить код</button>
+</div>
+<div id="stCode" class="mt-4" hidden>
+<p id="sent" class="mb-3 text-center text-[13px] leading-5 text-white/70"></p>
+<label for="code" class="mb-1.5 block text-[13px] font-medium leading-4 text-white/80">Код из письма</label>
+<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" class="w-full rounded-14 border border-white/10 bg-white/10 px-3 py-2.5 text-[14px] leading-5 text-white placeholder-white/40 outline-none transition focus:border-white/30 focus:bg-white/[0.14] text-center tracking-[0.3em]">
+<button id="bVerify" type="button" class="mt-3 flex w-full items-center justify-center rounded-14 bg-accent-500 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white transition hover:bg-accent-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60">Войти</button>
+<div class="mt-3 flex items-center justify-between text-[12px] leading-4 text-white/60">
+<button id="bBack" type="button" class="hover:text-white">Изменить email</button>
+<button id="bResend" type="button" class="hover:text-white disabled:pointer-events-none disabled:opacity-50">Отправить ещё раз</button>
+</div>
+</div>
+<p id="err" role="alert" aria-live="assertive" class="mt-3 min-h-[16px] text-center text-[13px] leading-4 text-accent-400"></p>
+</section>
+<a href="index.html" class="mt-6 text-[13px] font-medium text-white/60 hover:text-white">← На главную</a>
+</div>
+</main>
+<script>
+(function(){
+if(self!==top){document.documentElement.innerHTML="";return}
+const $=s=>document.querySelector(s);
+const SB_URL='https://ycqczfrphjhsnelivact.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljcWN6ZnJwaGpoc25lbGl2YWN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3Njc5ODAsImV4cCI6MjEwODM0Mzk4MH0.9GCUHuAi_g0MZWtH4DaH2Rp5iLkdelowwl3TkaTTnB4';
+const q=new URLSearchParams(location.search),nx=q.get('next');
+const NEXT={app:'app.html',studio:'studio.html'}[nx]||'app.html';
+let sb=null,busy=false,email='',cd=null;
+const say=t=>{$('#err').textContent=t||''};
+const nice=m=>{m=String(m||'');
+  if(/rate|too many|seconds|after/i.test(m))return'Слишком часто. Попробуйте через минуту.';
+  if(/expired|invalid|token/i.test(m))return'Неверный или просроченный код.';
+  if(/provider|unsupported|not enabled/i.test(m))return'Этот способ входа пока не подключён.';
+  if(/valid email|invalid format/i.test(m))return'Введите корректный email.';
+  return m||'Не удалось выполнить вход.'};
+const lock=on=>{busy=on;document.querySelectorAll('button').forEach(b=>{if(b.id!=='bResend')b.disabled=on})};
+const go=()=>location.replace(NEXT);
+const back=location.origin+location.pathname+(nx?'?next='+encodeURIComponent(nx):'');
+async function oauth(provider,scopes){
+  if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
+  say('');lock(true);
+  try{const o={redirectTo:back};if(scopes)o.scopes=scopes;
+    const r=await sb.auth.signInWithOAuth({provider,options:o});
+    if(r&&r.error){say(nice(r.error.message));lock(false)}}
+  catch(e){say(nice(e&&e.message));lock(false)}}
+$('#bTw').onclick=()=>oauth('twitch','user:read:email user:read:moderated_channels');
+$('#bKick').onclick=()=>oauth('kick');
+$('#bYt').onclick=()=>oauth('google','https://www.googleapis.com/auth/youtube.readonly');
+$('#bTg').onclick=()=>say('Вход через Telegram пока не подключён. Используйте другой способ.');
+function cool(){const b=$('#bResend');let n=30;b.disabled=true;clearInterval(cd);
+  const t=()=>{b.textContent=n>0?'Отправить ещё раз ('+n+')':'Отправить ещё раз';if(n--<=0){clearInterval(cd);b.disabled=false}};t();cd=setInterval(t,1000)}
+async function send(again){
+  if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
+  const v=(again?email:$('#email').value).trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say('Введите корректный email.');return}
+  say('');lock(true);
+  try{const r=await sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}});
+    if(r.error){say(nice(r.error.message));return}
+    email=v;$('#sent').textContent='Код отправлен на '+v;
+    $('#stMail').hidden=true;$('#stCode').hidden=false;$('#code').value='';$('#code').focus();cool()}
+  catch(e){say(nice(e&&e.message))}finally{lock(false);if(!$('#stCode').hidden)$('#bResend').disabled=!!cd&&$('#bResend').textContent.indexOf('(')>0}}
+async function verify(){
+  if(busy)return;const t=$('#code').value.replace(/\s/g,'');
+  if(t.length<6){say('Введите код из письма.');return}
+  say('');lock(true);
+  try{const r=await sb.auth.verifyOtp({email,token:t,type:'email'});
+    if(r.error){say(nice(r.error.message));return}
+    go()}
+  catch(e){say(nice(e&&e.message))}finally{lock(false)}}
+$('#bSend').onclick=()=>send(false);
+$('#bResend').onclick=()=>send(true);
+$('#bVerify').onclick=verify;
+$('#bBack').onclick=()=>{say('');clearInterval(cd);$('#stCode').hidden=true;$('#stMail').hidden=false;$('#email').focus()};
+$('#email').addEventListener('keydown',e=>{if(e.key==='Enter')send(false)});
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')verify()});
+function initSb(){
+  try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}})}catch(e){}
+  const ed=q.get('error_description')||new URLSearchParams(location.hash.slice(1)).get('error_description');if(ed)say(nice(ed.replace(/\+/g,' ')));
+  if(!sb)return;
+  sb.auth.getSession().then(r=>{if(r.data&&r.data.session)go()}).catch(()=>{});
+  sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))go()})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSb);else initSb();
+})();
+</script>
 </body>
 </html>
