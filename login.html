@@ -58,7 +58,10 @@ if(self!==top){document.documentElement.innerHTML="";return}
 const $=s=>document.querySelector(s);
 const SB_URL='https://ycqczfrphjhsnelivact.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljcWN6ZnJwaGpoc25lbGl2YWN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3Njc5ODAsImV4cCI6MjEwODM0Mzk4MH0.9GCUHuAi_g0MZWtH4DaH2Rp5iLkdelowwl3TkaTTnB4';
-const q=new URLSearchParams(location.search),nx=q.get('next');
+const q=new URLSearchParams(location.search);
+try{if(q.get('next'))sessionStorage.setItem('hs-next',q.get('next'))}catch(e){}
+let nx=q.get('next');
+if(!nx){try{nx=sessionStorage.getItem('hs-next')}catch(e){}}
 const NEXT={app:'app.html',studio:'studio.html'}[nx]||'app.html';
 let sb=null,busy=false,email='',cd=null;
 const say=t=>{$('#err').textContent=t||''};
@@ -69,8 +72,9 @@ const nice=m=>{m=String(m||'');
   if(/valid email|invalid format/i.test(m))return'Введите корректный email.';
   return m||'Не удалось выполнить вход.'};
 const lock=on=>{busy=on;document.querySelectorAll('button').forEach(b=>{if(b.id!=='bResend')b.disabled=on})};
-const go=()=>location.replace(NEXT);
-const back=location.origin+location.pathname+(nx?'?next='+encodeURIComponent(nx):'');
+const go=()=>{try{sessionStorage.removeItem('hs-next')}catch(e){}location.replace(NEXT)};
+/* redirect_to без query: Supabase иногда не матчит allow-list с параметрами и уходит на Site URL */
+const back=location.origin+location.pathname;
 async function oauth(provider,scopes){
   if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
   say('');lock(true);
