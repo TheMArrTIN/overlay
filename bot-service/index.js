@@ -113,6 +113,10 @@ async function refreshToken() {
 
 // Проверка токена у Twitch: сразу видно, живой ли он, чей аккаунт и не истёк ли.
 // Заодно уточняем NICK — он обязан совпадать с аккаунтом токена.
+let tokenScopes = null;
+let scopeMissing = false;
+let scopeWarned = false;
+
 async function validateToken() {
   if (!access) return false;
   try {
@@ -125,14 +129,16 @@ async function validateToken() {
     }
     const j = await r.json();
     if (j.login) nick = String(j.login).toLowerCase();
+    tokenScopes = Array.isArray(j.scopes) ? j.scopes : null;
+    scopeMissing = !!tokenScopes && (!tokenScopes.includes("chat:read") || !tokenScopes.includes("chat:edit"));
     log(`токен OK: аккаунт ${j.login}, истекает через ${Math.round((j.expires_in || 0) / 3600)} ч`);
-    if (Array.isArray(j.scopes)) {
-      log("права токена: " + j.scopes.join(" "));
-      const miss = ["chat:read", "chat:edit"].filter((s) => !j.scopes.includes(s));
-      if (miss.length) {
-        log(`ВНИМАНИЕ: нет прав ${miss.join(", ")} — Twitch не пустит в IRC (Login unsuccessful).`);
-        log("Получите новую пару через ?bot=1 после передеплоя функции.");
-      }
+    if (tokenScopes && !scopeWarned) {
+      log("права токена: " + tokenScopes.join(" "));
+    }
+    if (scopeMissing && !scopeWarned) {
+      scopeWarned = true;
+      log("ВНИМАНИЕ: нет прав chat:read/chat:edit — Twitch не пустит в IRC.");
+      log("Обновление токена не поможет: нужна НОВАЯ ПАРА через ?bot=1 (после передеплоя функции) и её надо вписать в переменные Render.");
     }
     if (j.client_id && CID && j.client_id !== CID) {
       log(`ВНИМАНИЕ: токен выдан приложению ${j.client_id}, а TWITCH_CLIENT_ID=${CID}. Нужна пара от одного приложения.`);
@@ -315,6 +321,12 @@ function handleLine(line) {
     // Показываем всё, что говорит Twitch: именно тут видно причину отказа.
     log("Twitch: " + txt.slice(0, 200));
     if (/login authentication failed|improperly formatted auth|login unsuccessful/i.test(txt)) {
+      if (scopeMissing) {
+        // refresh вернёт токен с теми же правами — только зря ротирует его.
+        log("в токене нет chat:read/chat:edit: нужна новая пара через ?bot=1");
+        reconnectMs = Math.max(reconnectMs, 60000);
+        return;
+      }
       log("Twitch отклонил токен, обновляю");
       refreshToken()
         .then(async () => { await validateToken(); reconnectNow(); })
@@ -481,8 +493,13 @@ await loadSecrets();
 // Проверяем токен до подключения: если он мёртв или от другого аккаунта,
 // в логах сразу будет понятная причина, а не молчаливые переподключения.
 async function ensureToken() {
-  if (await validateToken()) return true;
-  // сначала пробуем обновить то, что есть
+  const ok = await validateToken();
+  if (ok) {
+    // Токен рабочий. Если прав хватает — сохраняем в базу; если нет, обновлять
+    // бессмысленно: refresh вернёт те же права, поэтому только ждём новую пару.
+    if (!scopeMissing) await saveSecrets();
+    return true;
+  }
   if (refresh) {
     try {
       await refreshToken();
@@ -491,12 +508,15 @@ async function ensureToken() {
       log("обновление не удалось:", e.message);
     }
   }
-  // затем — значения из переменных окружения (вдруг в базе старая пара)
+  // Затем — значения из переменных окружения (вдруг в базе старая пара).
   if (envAccess !== access || envRefresh !== refresh) {
     log("пробую токены из переменных окружения");
     access = envAccess;
     refresh = envRefresh || refresh;
-    if (await validateToken()) { await saveSecrets(); return true; }
+    if (await validateToken()) {
+      if (!scopeMissing) await saveSecrets();
+      return true;
+    }
     if (refresh) {
       try {
         await refreshToken();
@@ -532,7 +552,10 @@ heartbeat();
 
 // Twitch теперь выдаёт access-токен примерно на 4 часа, поэтому обновляем
 // заранее — раз в 3 часа (плюс при любом отказе IRC/Helix).
-setInterval(() => refreshToken().catch((e) => log("плановое обновление:", e.message)), 3 * 3600 * 1000);
+setInterval(() => {
+  if (scopeMissing) return; // обновление не добавит прав
+  refreshToken().catch((e) => log("плановое обновление:", e.message));
+}, 3 * 3600 * 1000);
 
 connect();
 log("сервис запущен, бот: " + nick);
