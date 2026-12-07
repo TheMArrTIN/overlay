@@ -776,7 +776,7 @@ let ttsQueue=[],ttsBusy=false;
 // Прямой приём TTS из чата Twitch (IRC) в оверлее. Это убирает задержку
 // Supabase-функции: сообщение приходит в OBS почти сразу. Если прямой канал
 // недоступен, остаётся старый путь через broadcast функции.
-let ttsDirect=false,ttsCfg=null,ttsSock=null,ttsLast=0,ttsRecentText='',ttsRecentAt=0;
+let ttsDirect=false,ttsCfg=null,ttsSock=null,ttsLast=0,ttsRecentText='',ttsRecentAt=0,ttsCfgWarned=false;
 // Заранее скачиваем mp3 в память: потоковый mp3 в OBS иногда стартует
 // несколько секунд, а готовый blob играет сразу.
 const ttsBlobs=new Map();
@@ -906,7 +906,10 @@ async function ttsLoadCfg(){
   if(!keyed)return;
   try{
     const r=await getSB().rpc('get_overlay_tts',{k:OKEY});
-    if(r.error||!r.data)return;
+    if(r.error||!r.data){
+      if(!ttsCfgWarned){ttsCfgWarned=true;console.warn('[tts] прямой чат недоступен: выполните supabase/tts-direct.sql')}
+      return;
+    }
     const prev=(ttsCfg&&ttsCfg.channel)||'';
     ttsCfg=r.data;
     if(ttsCfg.channel&&ttsCfg.channel!==prev){ttsIrcClose();ttsIrcStart()}
@@ -936,7 +939,7 @@ function ttsIrcStart(){
     String((ev&&ev.data)||'').split('\r\n').forEach(line=>{
       if(!line)return;
       if(line.indexOf('PING')===0){try{ws.send('PONG '+line.slice(5))}catch(_){}return}
-      if(line.indexOf(' 366 ')>=0&&ttsSock===ws){ttsDirect=true;return}
+      if(line.indexOf(' 366 ')>=0&&ttsSock===ws){ttsDirect=true;document.documentElement.dataset.tts='direct';console.info('[tts] прямой чат Twitch подключён: #'+chan);return}
       let rest=line,tags={};
       if(rest.charAt(0)==='@'){
         const sp=rest.indexOf(' '),raw=rest.slice(1,sp);
@@ -948,7 +951,7 @@ function ttsIrcStart(){
     });
   };
   ws.onclose=()=>{
-    if(ttsSock===ws){ttsSock=null;ttsDirect=false;setTimeout(ttsIrcStart,5000)}
+    if(ttsSock===ws){ttsSock=null;ttsDirect=false;document.documentElement.dataset.tts='fallback';console.warn('[tts] прямой чат отключён — TTS идёт через Supabase');setTimeout(ttsIrcStart,5000)}
   };
   ws.onerror=()=>{try{ws.close()}catch(_){}};
 }
