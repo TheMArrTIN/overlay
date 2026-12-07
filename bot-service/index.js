@@ -429,6 +429,7 @@ async function onPrivmsg(tags, channel, login, text) {
       const key = "tts:" + data.owner + ":" + channel;
       if (now - (lastUsed.get(key) || 0) >= cd) {
         lastUsed.set(key, now);
+        log("TTS #" + channel + " от " + login + ": " + args.slice(0, 60));
         await pushOverlay(data.overlayKey, "tts", {
           text: args.slice(0, 300),
           voice: String(tts.voice || ""),
@@ -455,6 +456,7 @@ async function onPrivmsg(tags, channel, login, text) {
     .replaceAll("{user}", user)
     .replaceAll("{text}", args)
     .slice(0, 500);
+  log("команда #" + channel + " !" + name + " от " + login);
   ircSay(channel, msg, cmd.reply ? tags.id : undefined);
   rest(`bot_commands?id=eq.${enc(cmd.id)}`, {
     method: "PATCH",
