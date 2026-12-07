@@ -29,8 +29,20 @@ const PORT = parseInt(process.env.PORT || "8080", 10);
 const IRC_URL = "wss://irc-ws.chat.twitch.tv:443";
 const CFG_MS = 15000;
 
-let access = String(process.env.BOT_ACCESS_TOKEN || "").trim();
-let refresh = String(process.env.BOT_REFRESH_TOKEN || "").trim();
+// Значения переменных часто копируют вместе с именем, кавычками или префиксом
+// «oauth:» — всё это ломает авторизацию. Чистим заранее.
+const cleanToken = (v, kind) => String(v || "")
+  .replace(/\s+/g, "")
+  .replace(/^["']|["']$/g, "")
+  .replace(/^oauth:/i, "")
+  .replace(new RegExp("^boa?_?" + kind + "_token=", "i"), "")
+  .replace(new RegExp("^" + kind + "_token=", "i"), "")
+  .replace(/^token=/i, "");
+let access = cleanToken(process.env.BOT_ACCESS_TOKEN, "access");
+let refresh = cleanToken(process.env.BOT_REFRESH_TOKEN, "refresh");
+// NICK для IRC должен совпадать с аккаунтом, которому принадлежит токен.
+// Стартовое значение — из переменной, но после проверки токена уточняем.
+let nick = BOT_LOGIN;
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), "[bot]", ...a);
 const enc = (v) => encodeURIComponent(String(v));
@@ -97,6 +109,32 @@ async function refreshToken() {
   await saveSecrets();
   log("токен бота обновлён");
   return access;
+}
+
+// Проверка токена у Twitch: сразу видно, живой ли он, чей аккаунт и не истёк ли.
+// Заодно уточняем NICK — он обязан совпадать с аккаунтом токена.
+async function validateToken() {
+  if (!access) return false;
+  try {
+    const r = await fetch("https://id.twitch.tv/oauth2/validate", {
+      headers: { Authorization: "OAuth " + access },
+    });
+    if (r.status !== 200) {
+      log("токен недействителен: " + (await r.text()).slice(0, 160));
+      return false;
+    }
+    const j = await r.json();
+    if (j.login) nick = String(j.login).toLowerCase();
+    log(`токен OK: аккаунт ${j.login}, истекает через ${Math.round((j.expires_in || 0) / 3600)} ч`);
+    if (j.client_id && CID && j.client_id !== CID) {
+      log(`ВНИМАНИЕ: токен выдан приложению ${j.client_id}, а TWITCH_CLIENT_ID=${CID}. Нужна пара от одного приложения.`);
+    }
+    if (nick !== BOT_LOGIN) log(`ВНИМАНИЕ: BOT_USERNAME=${BOT_LOGIN}, но токен принадлежит ${nick}. Вхожу как ${nick}.`);
+    return true;
+  } catch (e) {
+    log("проверка токена не удалась:", e.message);
+    return false;
+  }
 }
 
 // ---------- права ----------
@@ -240,11 +278,13 @@ function handleLine(line) {
     send("PONG " + line.slice(5));
     return;
   }
+  // До успешного входа показываем входящие строки Twitch — по ним видна причина.
+  if (!authed && line.indexOf("PRIVMSG") < 0) log("<- " + line.slice(0, 200));
   const m = parseLine(line);
   if (m.command === "001") {
     authed = true;
     reconnectMs = 1000;
-    log("вошёл в чат как " + BOT_LOGIN);
+    log("вошёл в чат как " + nick);
     syncChannels(true);
     return;
   }
@@ -264,7 +304,9 @@ function handleLine(line) {
   }
   if (m.command === "NOTICE") {
     const txt = String(m.params[m.params.length - 1] || "");
-    if (/login authentication failed/i.test(txt)) {
+    // Показываем всё, что говорит Twitch: именно тут видно причину отказа.
+    log("Twitch: " + txt.slice(0, 200));
+    if (/login authentication failed|improperly formatted auth|login unsuccessful/i.test(txt)) {
       log("Twitch отклонил токен, обновляю");
       refreshToken().then(() => reconnectNow()).catch((e) => log("refresh:", e.message));
     }
@@ -285,7 +327,7 @@ function connect() {
   ws.on("open", () => {
     authed = false;
     send(`PASS oauth:${access}`);
-    send(`NICK ${BOT_LOGIN}`);
+    send(`NICK ${nick}`);
     send("CAP REQ :twitch.tv/tags twitch.tv/commands");
     log("соединение открыто, жду подтверждения входа");
   });
@@ -339,7 +381,7 @@ async function syncChannels(force = false) {
 
 // ---------- обработка сообщений ----------
 async function onPrivmsg(tags, channel, login, text) {
-  if (!channel || login === BOT_LOGIN) return;
+  if (!channel || login === nick) return;
   const t = String(text || "").trim();
   if (!t.startsWith("!")) return;
   const name = t.slice(1).split(/\s+/)[0].toLowerCase();
@@ -422,6 +464,18 @@ async function heartbeat() {
 // ---------- запуск ----------
 await loadSecrets();
 
+// Проверяем токен до подключения: если он мёртв или от другого аккаунта,
+// в логах сразу будет понятная причина, а не молчаливые переподключения.
+if (!(await validateToken()) && refresh) {
+  try {
+    await refreshToken();
+    await validateToken();
+  } catch (e) {
+    log("обновить токен не удалось:", e.message);
+  }
+}
+if (!access) log("НЕТ ТОКЕНА БОТА: задайте BOT_ACCESS_TOKEN или BOT_REFRESH_TOKEN");
+
 http.createServer((req, res) => {
   if (req.url && req.url.startsWith("/status")) {
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -445,4 +499,4 @@ heartbeat();
 setInterval(() => refreshToken().catch((e) => log("плановое обновление:", e.message)), 12 * 3600 * 1000);
 
 connect();
-log("сервис запущен, бот: " + BOT_LOGIN);
+log("сервис запущен, бот: " + nick);
