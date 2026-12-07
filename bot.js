@@ -653,14 +653,7 @@ function page(f){
   else st.append(ic,tx,sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
   f.append(st);
 
-  // ---- вкладки: Команды / Модули ----
-  const tabs=el('div','bt-seg');
-  const tc1=el('button','',B.tab==='cmds'?'Команды':'Команды');tc1.type='button';tc1.dataset.bot='tab';tc1.dataset.t='cmds';tc1.setAttribute('aria-pressed',B.tab==='cmds'?'true':'false');
-  const tc2=el('button','',B.tab==='mods'?'Модули':'Модули');tc2.type='button';tc2.dataset.bot='tab';tc2.dataset.t='mods';tc2.setAttribute('aria-pressed',B.tab==='mods'?'true':'false');
-  tc1.onclick=()=>setTab('cmds');
-  tc2.onclick=()=>setTab('mods');
-  tabs.append(tc1,tc2);f.append(tabs);
-
+  // Переключение «Команды / Модули» — только в левой панели (ссылки #bot и #bot/mods).
   if(B.tab==='mods'){renderMods(f);return}
 
   const hd=el('div','bt-head');

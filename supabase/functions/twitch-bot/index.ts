@@ -249,24 +249,41 @@ async function onAlert(type: string, ev: any) {
 }
 
 // deno-lint-ignore no-explicit-any
+// Кэш настроек канала в памяти тёплого инстанса: убирает 2-3 запроса к базе
+// с каждого сообщения. 10 секунд — компромисс между скоростью и свежестью правок.
+type ChanCache = { owner: string; tts: any; cmds: Map<string, any>; at: number };
+const chanCache = new Map<string, ChanCache>();
+const CACHE_MS = 10000;
+
+async function chanData(channel: string, force = false): Promise<ChanCache | null> {
+  const hit = chanCache.get(channel);
+  if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit;
+  const stR = await db.from("bot_settings").select("owner").eq("channel", channel).eq("enabled", true).limit(1).maybeSingle();
+  const owner = stR.data?.owner as string | undefined;
+  if (!owner) return null;
+  const [cmdR, modR] = await Promise.all([
+    db.from("bot_commands").select("*").eq("channel", channel).eq("enabled", true).eq("owner", owner),
+    db.from("bot_modules").select("tts").eq("owner", owner).eq("channel", channel).maybeSingle(),
+  ]);
+  const cmds = new Map<string, any>();
+  for (const row of cmdR.data || []) cmds.set(String(row.name || "").toLowerCase(), row);
+  const out = { owner, tts: modR.data?.tts, cmds, at: Date.now() };
+  chanCache.set(channel, out);
+  return out;
+}
+
 async function onMessage(ev: any) {
-  if (ev.chatter_user_id === await botId()) return;
   const text = String(ev.message?.text || "").trim();
   if (!text.startsWith("!")) return;
+  if (ev.chatter_user_id === await botId()) return;
   const name = text.slice(1).split(/\s+/)[0].toLowerCase();
   const channel = String(ev.broadcaster_user_login || "").toLowerCase();
   if (!name || !channel) return;
 
-  // Сначала находим включённого бота канала: команды принадлежат владельцу бота.
-  // Раньше запрос команды ссылался на ещё не объявленный stR и падал при проверке типов.
-  const stR = await db.from("bot_settings").select("owner").eq("channel", channel).eq("enabled", true).limit(1).maybeSingle();
-  const st = stR.data;
-  if (!st) return;
-  const [cmdR, modR] = await Promise.all([
-    db.from("bot_commands").select("*").eq("channel", channel).eq("name", name).eq("enabled", true).eq("owner", st.owner),
-    db.from("bot_modules").select("tts").eq("owner", st.owner).eq("channel", channel).maybeSingle(),
-    appToken().catch(() => ""),
-  ]);
+  // Включённый бот и его настройки берём из кэша (или одним пакетом запросов).
+  const data = await chanData(channel);
+  if (!data) return;
+  const st = { owner: data.owner };
 
   // deno-lint-ignore no-explicit-any
   const rank = Math.max(0, ...(ev.badges || []).map((b: any) => BADGE[b.set_id] ?? 0));
@@ -276,7 +293,7 @@ async function onMessage(ev: any) {
 
   // ---- TTS-модуль: зритель пишет «!tts текст», оверлей произносит текст ----
   // deno-lint-ignore no-explicit-any
-  const tts: any = modR.data?.tts;
+  const tts: any = data.tts;
   if (tts && tts.enabled && String(tts.command || "tts").toLowerCase() === name) {
     if (rank >= (RANK[tts.permission] ?? 0) && args) {
       const cooldown = Math.max(0, Number(tts.cooldown) || 0);
@@ -298,7 +315,7 @@ async function onMessage(ev: any) {
   }
 
   // deno-lint-ignore no-explicit-any
-  const cmd = (cmdR.data || [])[0];
+  const cmd = data.cmds.get(name);
   if (!cmd) return;
   if (rank < (RANK[cmd.permission] ?? 0)) return;
 
@@ -791,6 +808,7 @@ async function manage(req: Request) {
     } else {
       await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: false, sub_id: null }, { onConflict: "owner,channel" });
     }
+    chanCache.delete(channel);
     return json({ ok: true });
   }
 
@@ -919,6 +937,7 @@ async function manage(req: Request) {
   // Удаляем старую подписку, только если это не та, которую только что оставили активной.
   if (cur?.sub_id && cur.sub_id !== subId) await dropSub(cur.sub_id);
   await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: true, twitch_id: tid, sub_id: subId }, { onConflict: "owner,channel" });
+  chanCache.delete(channel);
   return json({ ok: true });
 }
 
