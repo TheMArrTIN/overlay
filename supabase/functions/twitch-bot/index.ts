@@ -42,36 +42,68 @@ const BOT_TOKEN_ENV = Deno.env.get("BOT_ACCESS_TOKEN") || Deno.env.get("BOT_TOKE
 const BOT_REFRESH_ENV = Deno.env.get("BOT_REFRESH_TOKEN") || "";
 let botTok = { v: BOT_TOKEN_ENV, exp: 0 };
 let botTokPending: Promise<string> | null = null;
-async function botToken(): Promise<string> {
+let botRefreshErr = "";
+async function refreshBotToken() {
+  if (!BOT_REFRESH_ENV) throw new Error("BOT_REFRESH_TOKEN не задан");
+  const r = await fetch("https://id.twitch.tv/oauth2/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: CID, client_secret: CSEC,
+      grant_type: "refresh_token", refresh_token: BOT_REFRESH_ENV,
+    }),
+  });
+  const j = await r.json();
+  if (!j.access_token) {
+    botRefreshErr = String(j.message || ("HTTP " + r.status));
+    throw new Error("bot token refresh: " + botRefreshErr);
+  }
+  botTok = { v: j.access_token, exp: Date.now() + (j.expires_in - 300) * 1000 };
+  botRefreshErr = "";
+  console.error("bot token refreshed, scopes=" + (j.scope || "").join(" "));
+  return botTok.v;
+}
+// force=true — принудительно обновить (например, Twitch ответил 401).
+// Если refresh не удался, возвращаем сохранённый токен: он может быть ещё жив.
+async function botToken(force = false): Promise<string> {
   if (!BOT_TOKEN_ENV && !BOT_REFRESH_ENV) return "";
-  if (botTok.v && (!botTok.exp || Date.now() < botTok.exp)) return botTok.v;
+  if (!force && botTok.v && botTok.exp && Date.now() < botTok.exp) return botTok.v;
   if (botTokPending) return botTokPending;
   botTokPending = (async () => {
-    if (!BOT_REFRESH_ENV) return botTok.v;
-    const r = await fetch("https://id.twitch.tv/oauth2/token", {
-      method: "POST",
-      body: new URLSearchParams({
-        client_id: CID, client_secret: CSEC,
-        grant_type: "refresh_token", refresh_token: BOT_REFRESH_ENV,
-      }),
-    });
-    const j = await r.json();
-    if (!j.access_token) throw new Error("bot token refresh: " + (j.message || r.status));
-    botTok = { v: j.access_token, exp: Date.now() + (j.expires_in - 300) * 1000 };
-    console.error("bot token refreshed, scopes=" + (j.scope || "").join(" "));
-    return botTok.v;
+    try {
+      if (BOT_REFRESH_ENV) {
+        try { return await refreshBotToken(); }
+        catch (e) {
+          console.error("bot token refresh failed", e);
+          if (botTok.v) return botTok.v;
+          throw e;
+        }
+      }
+      return botTok.v;
+    } finally {
+      botTokPending = null;
+    }
   })();
-  try { return await botTokPending; } finally { botTokPending = null; }
+  return botTokPending;
 }
 // Запросы от имени бота. Если токен не задан, работаем как раньше (app token),
 // но чат при этом работать не будет — об этом пишем в лог.
-async function helixBot(path: string, init: RequestInit = {}) {
+async function helixBot(path: string, init: RequestInit = {}, retried = false): Promise<Response> {
   const t = await botToken();
   if (!t) return helix(path, init);
-  return fetch("https://api.twitch.tv/helix" + path, {
+  const r = await fetch("https://api.twitch.tv/helix" + path, {
     ...init,
     headers: { "Client-Id": CID, Authorization: "Bearer " + t, "Content-Type": "application/json", ...(init.headers || {}) },
   });
+  // Токен мог истечь/быть отозван — один раз обновляем и повторяем запрос.
+  if (r.status === 401 && BOT_REFRESH_ENV && !retried) {
+    try {
+      await botToken(true);
+      return helixBot(path, init, true);
+    } catch (e) {
+      console.error("helixBot 401 refresh failed", e);
+    }
+  }
+  return r;
 }
 const CALLBACK = `${SB_URL}/functions/v1/twitch-bot`;
 const db = createClient(SB_URL, SERVICE);
@@ -398,10 +430,15 @@ async function botStatus() {
       out.push("Итог: без токена аккаунта-бота чат работать не будет.");
       return new Response(out.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
+    if (botRefreshErr) {
+      out.push("!!! Не удалось обновить токен через BOT_REFRESH_TOKEN: " + botRefreshErr);
+      out.push("    Значит refresh-токен отозван или устарел — получи пару токенов заново через ?bot=1.");
+    }
     const vr = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: "OAuth " + tok } });
     const vj = await vr.json();
     if (vr.status !== 200) {
       out.push("!!! Токен недействителен: " + (vj?.message || vr.status));
+      out.push("    Обнови BOT_ACCESS_TOKEN и BOT_REFRESH_TOKEN через ?bot=1 и сразу перезадай оба секрета.");
     } else {
       login = String(vj.login || "");
       uid = String(vj.user_id || "");
