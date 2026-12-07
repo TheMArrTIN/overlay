@@ -465,7 +465,7 @@ async function botStatus() {
 
   try {
     // Twitch не разрешает одновременно type и user_id — берём по типу и фильтруем сами.
-    const sr = await helixBot("/eventsub/subscriptions?type=channel.chat.message");
+    const sr = await helix("/eventsub/subscriptions?type=channel.chat.message");
     if (sr.ok) {
       const sj = await sr.json();
       const all = sj?.data || [];
@@ -715,7 +715,7 @@ async function manage(req: Request) {
 
   if (body.action === "disable" || body.action === "remove") {
     if (!cur) return json({ ok: false, error: "Бот не подключён к этому каналу" }, 404);
-    await dropSub(cur.sub_id ?? null, true);
+    await dropSub(cur.sub_id ?? null);
     if (body.action === "remove") {
       const { error } = await db.from("bot_settings").delete().eq("owner", user.id).eq("channel", channel);
       if (error) return json({ ok: false, error: "Не удалось убрать канал" }, 500);
@@ -742,9 +742,10 @@ async function manage(req: Request) {
   if (!tid) return json({ ok: false, error: "Канал не найден на Twitch" }, 404);
 
   const bid = await botId();
-  // channel.chat.message требует user access token бота со scope user:read:chat.
-  // С app access token Twitch отвечает 401/403 и бот «не слышит» чат.
-  const sr = await helixBot("/eventsub/subscriptions", {
+  // Для webhook-подписок Twitch требует ИМЕННО app access token (user token даёт
+  // 400 "auth must use app access token"). Scope user:read:chat при этом должен быть
+  // выдан приложению аккаунтом бота — он уже выдан через ?bot=1.
+  const sr = await helix("/eventsub/subscriptions", {
     method: "POST",
     body: JSON.stringify({
       type: "channel.chat.message", version: "1",
@@ -757,7 +758,7 @@ async function manage(req: Request) {
     subId = (await sr.json())?.data?.[0]?.id ?? null;
   } else if (sr.status === 409) {
     // Twitch не разрешает одновременно type и user_id — берём по типу и фильтруем сами.
-    const lr = await helixBot("/eventsub/subscriptions?type=channel.chat.message");
+    const lr = await helix("/eventsub/subscriptions?type=channel.chat.message");
     const lj = await lr.json();
     subId = (lj?.data || []).find((s: { condition: { broadcaster_user_id: string; user_id?: string }; id: string }) =>
       s.condition?.broadcaster_user_id === tid && String(s.condition?.user_id || "") === bid
@@ -791,7 +792,7 @@ async function manage(req: Request) {
     }, 502);
   }
   // Новая подписка создана успешно — теперь удаляем старую
-  await dropSub(cur?.sub_id ?? null, true);
+  await dropSub(cur?.sub_id ?? null);
   await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: true, twitch_id: tid, sub_id: subId }, { onConflict: "owner,channel" });
   return json({ ok: true });
 }
