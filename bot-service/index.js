@@ -530,8 +530,9 @@ setInterval(() => syncChannels(false), 45000);
 setInterval(heartbeat, 30000);
 heartbeat();
 
-// Twitch access-токен живёт долго, но обновляем заранее: раз в 12 часов.
-setInterval(() => refreshToken().catch((e) => log("плановое обновление:", e.message)), 12 * 3600 * 1000);
+// Twitch теперь выдаёт access-токен примерно на 4 часа, поэтому обновляем
+// заранее — раз в 3 часа (плюс при любом отказе IRC/Helix).
+setInterval(() => refreshToken().catch((e) => log("плановое обновление:", e.message)), 3 * 3600 * 1000);
 
 connect();
 log("сервис запущен, бот: " + nick);
