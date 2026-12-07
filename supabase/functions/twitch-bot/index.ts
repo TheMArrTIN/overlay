@@ -952,6 +952,30 @@ async function manage(req: Request) {
   return json({ ok: true });
 }
 
+// Настройки TTS для оверлея по ключу. Оверлей слушает чат напрямую по IRC,
+// поэтому ему нужны только канал, голос, права и кулдаун. Секретных данных
+// здесь нет, а доступ закрыт секретным ключом оверлея.
+async function ttsConfig(key: string) {
+  const k = String(key || "").trim();
+  if (!/^[0-9a-f-]{20,40}$/i.test(k)) return json({ ok: false, error: "bad key" }, 400);
+  const { data: sc, error } = await db.from("scenes").select("name,user_id").eq("overlay_key", k).maybeSingle();
+  if (error) {
+    console.error("tts config scenes", error);
+    return json({ ok: false, error: "db" }, 500);
+  }
+  if (!sc?.name) return json({ ok: false, error: "not found" }, 404);
+  const [bs, bm] = await Promise.all([
+    db.from("bot_settings").select("enabled").eq("owner", sc.user_id).eq("channel", sc.name).maybeSingle(),
+    db.from("bot_modules").select("tts").eq("owner", sc.user_id).eq("channel", sc.name).maybeSingle(),
+  ]);
+  return json({
+    ok: true,
+    channel: sc.name,
+    enabled: !!(bs.data && bs.data.enabled),
+    tts: bm.data?.tts || {},
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
@@ -961,6 +985,7 @@ Deno.serve(async (req) => {
     if (u.searchParams.get("ping") === "1") {
       return json({ ok: true, ts: Date.now() });
     }
+    if (u.searchParams.get("tts")) return await ttsConfig(u.searchParams.get("tts") || "");
     if (u.searchParams.get("botstatus") === "1") return await botStatus();
     if (u.searchParams.get("bot") === "1") return Response.redirect(botAuthUrl(), 302);
     if (u.searchParams.get("state") === "botauth") return await botAuthReturn(req);

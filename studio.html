@@ -904,16 +904,25 @@ const TTS_IRC_RANK={subscriber:1,founder:1,vip:2,moderator:3,broadcaster:4};
 const TTS_PERM_RANK={all:0,sub:1,vip:2,mod:3,broadcaster:4};
 async function ttsLoadCfg(){
   if(!keyed)return;
+  let cfg=null;
+  // основной путь — Edge Function (не требует SQL и RPC)
   try{
-    const r=await getSB().rpc('get_overlay_tts',{k:OKEY});
-    if(r.error||!r.data){
-      if(!ttsCfgWarned){ttsCfgWarned=true;console.warn('[tts] прямой чат недоступен: выполните supabase/tts-direct.sql')}
-      return;
-    }
-    const prev=(ttsCfg&&ttsCfg.channel)||'';
-    ttsCfg=r.data;
-    if(ttsCfg.channel&&ttsCfg.channel!==prev){ttsIrcClose();ttsIrcStart()}
+    const r=await fetch(SB_URL+'/functions/v1/twitch-bot?tts='+encodeURIComponent(OKEY),{
+      headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'
+    });
+    if(r.ok){const j=await r.json();if(j&&j.ok&&j.channel)cfg=j}
   }catch(e){}
+  // запасной путь — старый RPC, если он есть
+  if(!cfg){
+    try{const r=await getSB().rpc('get_overlay_tts',{k:OKEY});if(!r.error&&r.data)cfg=r.data}catch(e){}
+  }
+  if(!cfg){
+    if(!ttsCfgWarned){ttsCfgWarned=true;console.warn('[tts] прямой чат недоступен: передеплойте функцию twitch-bot')}
+    return;
+  }
+  const prev=(ttsCfg&&ttsCfg.channel)||'';
+  ttsCfg=cfg;
+  if(ttsCfg.channel&&ttsCfg.channel!==prev){ttsIrcClose();ttsIrcStart()}
 }
 function ttsIrcClose(){
   const s=ttsSock;ttsSock=null;ttsDirect=false;
