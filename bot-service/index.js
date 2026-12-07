@@ -1,0 +1,448 @@
+// Постоянный чат-бот Twitch для Render.
+//
+// Держит WebSocket-соединение с IRC Twitch, читает сообщения и отвечает прямо
+// по IRC — без вебхуков, без Supabase Edge Function и без холодного старта.
+// Отсюда задержка ответа ~0,15–0,4 с, как у Fossabot.
+//
+// Настройки (каналы, команды, синонимы, модуль TTS, ключ оверлея) сервис читает
+// из Supabase с service-ключом и кэширует на 15 секунд.
+//
+// Запуск: node index.js (Node 20+).
+import http from "node:http";
+import { WebSocket } from "ws";
+
+// ---------- окружение ----------
+function req(name) {
+  const v = String(process.env[name] || "").trim();
+  if (!v) {
+    console.error(`[bot] не задана переменная ${name}`);
+    process.exit(1);
+  }
+  return v;
+}
+const SB_URL = req("SUPABASE_URL").replace(/\/+$/, "");
+const SB_KEY = req("SUPABASE_SERVICE_ROLE_KEY");
+const CID = req("TWITCH_CLIENT_ID");
+const CSEC = req("TWITCH_CLIENT_SECRET");
+const BOT_LOGIN = req("BOT_USERNAME").toLowerCase();
+const PORT = parseInt(process.env.PORT || "8080", 10);
+const IRC_URL = "wss://irc-ws.chat.twitch.tv:443";
+const CFG_MS = 15000;
+
+let access = String(process.env.BOT_ACCESS_TOKEN || "").trim();
+let refresh = String(process.env.BOT_REFRESH_TOKEN || "").trim();
+
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), "[bot]", ...a);
+const enc = (v) => encodeURIComponent(String(v));
+
+// ---------- Supabase REST ----------
+async function rest(path, init = {}) {
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: SB_KEY,
+      Authorization: "Bearer " + SB_KEY,
+      "Content-Type": "application/json",
+      ...(init.headers || {}),
+    },
+  });
+  if (!r.ok) throw new Error(`supabase ${r.status} ${(await r.text()).slice(0, 200)}`);
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// ---------- токен бота ----------
+// Twitch выдаёт новый refresh-токен при каждом обновлении, поэтому свежую пару
+// сохраняем в bot_secrets: иначе после перезапуска старый refresh уже мёртв.
+let secretsOk = true;
+async function loadSecrets() {
+  try {
+    const rows = await rest("bot_secrets?id=eq.twitch&select=access,refresh");
+    if (rows?.[0]?.access) access = rows[0].access;
+    if (rows?.[0]?.refresh) refresh = rows[0].refresh;
+    log("токены загружены из bot_secrets");
+  } catch (e) {
+    secretsOk = false;
+    log("таблица bot_secrets недоступна (выполните supabase/bot-runtime.sql):", e.message);
+  }
+}
+async function saveSecrets() {
+  if (!secretsOk) return;
+  try {
+    await rest("bot_secrets?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([{ id: "twitch", access, refresh, updated_at: new Date().toISOString() }]),
+    });
+  } catch (e) {
+    secretsOk = false;
+    log("не удалось сохранить токены:", e.message);
+  }
+}
+async function refreshToken() {
+  if (!refresh) throw new Error("нет refresh-токена: задайте BOT_REFRESH_TOKEN");
+  const r = await fetch("https://id.twitch.tv/oauth2/token", {
+    method: "POST",
+    body: new URLSearchParams({
+      client_id: CID,
+      client_secret: CSEC,
+      grant_type: "refresh_token",
+      refresh_token: refresh,
+    }),
+  });
+  const j = await r.json();
+  if (!j.access_token) throw new Error("refresh: " + (j.message || ("HTTP " + r.status)));
+  access = j.access_token;
+  if (j.refresh_token) refresh = j.refresh_token;
+  await saveSecrets();
+  log("токен бота обновлён");
+  return access;
+}
+
+// ---------- права ----------
+const RANK = { all: 0, sub: 1, vip: 2, mod: 3, broadcaster: 4 };
+const BADGE = { subscriber: 1, founder: 1, vip: 2, moderator: 3, broadcaster: 4 };
+const lastUsed = new Map();
+const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+
+// ---------- настройки канала ----------
+const cfgCache = new Map();
+async function channelCfg(channel, force = false) {
+  const hit = cfgCache.get(channel);
+  if (!force && hit && Date.now() - hit.at < CFG_MS) return hit;
+
+  const stR = await rest(
+    `bot_settings?channel=eq.${enc(channel)}&enabled=eq.true&select=owner&limit=1`,
+  );
+  const owner = stR?.[0]?.owner;
+  if (!owner) return null;
+
+  const [cmdR, modR, scR] = await Promise.all([
+    rest(
+      `bot_commands?channel=eq.${enc(channel)}&enabled=eq.true&owner=eq.${enc(owner)}&select=*`,
+    ),
+    rest(`bot_modules?owner=eq.${enc(owner)}&channel=eq.${enc(channel)}&select=tts`),
+    rest(`scenes?user_id=eq.${enc(owner)}&name=eq.${enc(channel)}&select=overlay_key`),
+  ]);
+
+  const cmds = new Map();
+  for (const row of cmdR || []) cmds.set(String(row.name || "").toLowerCase(), row);
+  // Синонимы добавляем только если такое имя ещё не занято основной командой.
+  const aliasKey = (v) => String(v ?? "").trim().replace(/^!+/, "").toLowerCase().slice(0, 25);
+  for (const row of cmdR || []) {
+    const list = Array.isArray(row.aliases) ? row.aliases : [];
+    for (const a of list) {
+      const key = aliasKey(a);
+      if (key && !cmds.has(key)) cmds.set(key, row);
+    }
+  }
+
+  const out = {
+    owner,
+    tts: modR?.[0]?.tts,
+    cmds,
+    overlayKey: String(scR?.[0]?.overlay_key || ""),
+    at: Date.now(),
+  };
+  cfgCache.set(channel, out);
+  return out;
+}
+
+// ---------- Realtime: TTS в оверлей ----------
+async function pushOverlay(key, event, payload) {
+  if (!key) return;
+  const r = await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
+    method: "POST",
+    headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: [{ topic: "ov:" + key, event, payload, private: true }] }),
+  });
+  if (!r.ok) log("broadcast", r.status, (await r.text()).slice(0, 120));
+}
+
+// ---------- IRC ----------
+let ws = null;
+let authed = false;
+let reconnectMs = 1000;
+let reconnectTimer = 0;
+const joined = new Set();
+
+function send(line) {
+  try {
+    if (ws && ws.readyState === 1) ws.send(line);
+  } catch (_) {}
+}
+
+// Ограничение Twitch: 20 сообщений за 30 секунд с аккаунта. Держим запас.
+const outQ = [];
+const sentAt = [];
+let pumpTimer = 0;
+function ircSay(channel, message, replyId) {
+  const text = String(message).replace(/[\r\n]+/g, " ").slice(0, 480);
+  if (!text) return;
+  outQ.push({ channel, text, replyId });
+  pump();
+}
+function pump() {
+  if (pumpTimer) return;
+  if (!outQ.length) return;
+  const now = Date.now();
+  while (sentAt.length && now - sentAt[0] > 30000) sentAt.shift();
+  if (!ws || ws.readyState !== 1 || !authed) {
+    pumpTimer = setTimeout(() => { pumpTimer = 0; pump(); }, 1000);
+    return;
+  }
+  if (sentAt.length >= 18) {
+    const wait = Math.max(500, 30000 - (now - sentAt[0]) + 50);
+    pumpTimer = setTimeout(() => { pumpTimer = 0; pump(); }, wait);
+    return;
+  }
+  const job = outQ.shift();
+  if (!job) return;
+  const tag = job.replyId ? `@reply-parent-msg-id=${job.replyId} ` : "";
+  send(`${tag}PRIVMSG #${job.channel} :${job.text}`);
+  sentAt.push(Date.now());
+  if (outQ.length) pumpTimer = setTimeout(() => { pumpTimer = 0; pump(); }, 120);
+}
+
+function parseLine(line) {
+  const out = { tags: {}, prefix: "", command: "", params: [] };
+  let rest = line;
+  if (rest[0] === "@") {
+    const i = rest.indexOf(" ");
+    const raw = rest.slice(1, i);
+    rest = rest.slice(i + 1);
+    for (const p of raw.split(";")) {
+      const j = p.indexOf("=");
+      if (j > 0) out.tags[p.slice(0, j)] = p.slice(j + 1);
+    }
+  }
+  if (rest[0] === ":") {
+    const i = rest.indexOf(" ");
+    out.prefix = rest.slice(1, i);
+    rest = rest.slice(i + 1);
+  }
+  let head = rest;
+  let tail = null;
+  const sp = rest.indexOf(" :");
+  if (sp >= 0) {
+    head = rest.slice(0, sp);
+    tail = rest.slice(sp + 2);
+  }
+  const parts = head.split(" ").filter(Boolean);
+  out.command = (parts.shift() || "").toUpperCase();
+  out.params = parts;
+  if (tail !== null) out.params.push(tail);
+  return out;
+}
+
+function handleLine(line) {
+  if (line.startsWith("PING")) {
+    send("PONG " + line.slice(5));
+    return;
+  }
+  const m = parseLine(line);
+  if (m.command === "001") {
+    authed = true;
+    reconnectMs = 1000;
+    log("вошёл в чат как " + BOT_LOGIN);
+    syncChannels(true);
+    return;
+  }
+  if (m.command === "RECONNECT") {
+    try { ws.close(); } catch (_) {}
+    return;
+  }
+  if (m.command === "JOIN") {
+    const ch = String(m.params[0] || "").replace(/^#/, "").toLowerCase();
+    if (ch) { joined.add(ch); log("канал подключён: #" + ch); }
+    return;
+  }
+  if (m.command === "PART") {
+    const ch = String(m.params[0] || "").replace(/^#/, "").toLowerCase();
+    if (ch) joined.delete(ch);
+    return;
+  }
+  if (m.command === "NOTICE") {
+    const txt = String(m.params[m.params.length - 1] || "");
+    if (/login authentication failed/i.test(txt)) {
+      log("Twitch отклонил токен, обновляю");
+      refreshToken().then(() => reconnectNow()).catch((e) => log("refresh:", e.message));
+    }
+    return;
+  }
+  if (m.command === "PRIVMSG") {
+    const channel = String(m.params[0] || "").replace(/^#/, "").toLowerCase();
+    const text = m.params[1] || "";
+    const login = (m.prefix.split("!")[0] || "").toLowerCase();
+    onPrivmsg(m.tags, channel, login, text).catch((e) => log("сообщение:", e.message));
+  }
+}
+
+function connect() {
+  reconnectTimer = 0;
+  log("подключаюсь к IRC Twitch");
+  try { ws = new WebSocket(IRC_URL); } catch (e) { log("ws:", e.message); scheduleReconnect(); return; }
+  ws.on("open", () => {
+    authed = false;
+    send(`PASS oauth:${access}`);
+    send(`NICK ${BOT_LOGIN}`);
+    send("CAP REQ :twitch.tv/tags twitch.tv/commands");
+    log("соединение открыто, жду подтверждения входа");
+  });
+  ws.on("message", (buf) => {
+    for (const line of String(buf).split("\r\n")) if (line) handleLine(line);
+  });
+  ws.on("close", () => {
+    authed = false;
+    joined.clear();
+    log("соединение закрыто");
+    scheduleReconnect();
+  });
+  ws.on("error", (e) => {
+    log("ошибка соединения:", e.message);
+    try { ws.close(); } catch (_) {}
+  });
+}
+
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  const wait = reconnectMs;
+  reconnectMs = Math.min(reconnectMs * 2, 30000);
+  log(`переподключение через ${Math.round(wait / 1000)} с`);
+  reconnectTimer = setTimeout(connect, wait);
+}
+function reconnectNow() {
+  if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = 0; }
+  try { ws.close(); } catch (_) {}
+}
+
+async function listChannels() {
+  const rows = await rest("bot_settings?enabled=eq.true&select=channel");
+  return [...new Set((rows || []).map((r) => String(r.channel || "").toLowerCase()).filter(Boolean))];
+}
+async function syncChannels(force = false) {
+  let want;
+  try { want = await listChannels(); } catch (e) { log("список каналов:", e.message); return; }
+  if (!ws || ws.readyState !== 1) return;
+  const set = new Set(want);
+  for (const ch of set) {
+    if (!joined.has(ch)) {
+      joined.add(ch); // отметим сразу, подтверждение придёт отдельно
+      send("JOIN #" + ch);
+    }
+  }
+  for (const ch of [...joined]) {
+    if (!set.has(ch)) { send("PART #" + ch); joined.delete(ch); }
+  }
+  if (force) log(`каналов в настройках: ${set.size}`);
+}
+
+// ---------- обработка сообщений ----------
+async function onPrivmsg(tags, channel, login, text) {
+  if (!channel || login === BOT_LOGIN) return;
+  const t = String(text || "").trim();
+  if (!t.startsWith("!")) return;
+  const name = t.slice(1).split(/\s+/)[0].toLowerCase();
+  if (!name) return;
+  const args = t.slice(1 + name.length).trim();
+
+  let data;
+  try { data = await channelCfg(channel); } catch (e) { log("настройки канала:", e.message); return; }
+  if (!data) return;
+
+  const rank = Math.max(
+    0,
+    ...String(tags.badges || "").split(",").filter(Boolean).map((b) => BADGE[b.split("/")[0]] || 0),
+  );
+  const user = tags["display-name"] || login;
+  const now = Date.now();
+
+  // ---- TTS ----
+  const tts = data.tts;
+  if (tts && tts.enabled && String(tts.command || "tts").toLowerCase() === name) {
+    if (rank >= (RANK[tts.permission] ?? 0) && args) {
+      const cd = Math.max(0, num(tts.cooldown, 0)) * 1000;
+      const key = "tts:" + data.owner + ":" + channel;
+      if (now - (lastUsed.get(key) || 0) >= cd) {
+        lastUsed.set(key, now);
+        await pushOverlay(data.overlayKey, "tts", {
+          text: args.slice(0, 300),
+          voice: String(tts.voice || ""),
+          vol: Math.max(0, Math.min(100, num(tts.volume, 80))),
+          d: now,
+        });
+      }
+    }
+    return;
+  }
+
+  // ---- обычные команды (включая синонимы и русские имена) ----
+  const cmd = data.cmds.get(name);
+  if (!cmd) return;
+  if (rank < (RANK[cmd.permission] ?? 0)) return;
+
+  const prev = lastUsed.get(cmd.id) || (cmd.last_used ? Date.parse(cmd.last_used) : 0);
+  const cd = Math.max(0, num(cmd.cooldown, 0)) * 1000;
+  if (now - prev < cd) return;
+  lastUsed.set(cmd.id, now);
+
+  const msg = String(cmd.response || "")
+    .replaceAll("{user}", user)
+    .replaceAll("{text}", args)
+    .slice(0, 500);
+  ircSay(channel, msg, cmd.reply ? tags.id : undefined);
+  rest(`bot_commands?id=eq.${enc(cmd.id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ last_used: new Date(now).toISOString() }),
+  }).catch(() => {});
+}
+
+// ---------- статус и прогрев для панели ----------
+// Пока сервис жив, он отмечается в bot_runtime. Edge Function читает эту
+// отметку и не дублирует ответы в чат.
+let runtimeOk = true;
+async function heartbeat() {
+  try {
+    await rest("bot_runtime?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify([{
+        id: "chat",
+        hb: new Date().toISOString(),
+        info: { channels: joined.size, connected: authed, uptime: Math.round(process.uptime()) },
+      }]),
+    });
+    runtimeOk = true;
+  } catch (e) {
+    if (runtimeOk !== false) log("bot_runtime недоступен (выполните supabase/bot-runtime.sql):", e.message);
+    runtimeOk = false;
+  }
+}
+
+// ---------- запуск ----------
+await loadSecrets();
+
+http.createServer((req, res) => {
+  if (req.url && req.url.startsWith("/status")) {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({
+      ok: true,
+      connected: authed,
+      channels: [...joined],
+      uptime: Math.round(process.uptime()),
+    }));
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("ok");
+}).listen(PORT, () => log("health-сервер на порту " + PORT));
+
+setInterval(() => syncChannels(false), 45000);
+setInterval(heartbeat, 30000);
+heartbeat();
+
+// Twitch access-токен живёт долго, но обновляем заранее: раз в 12 часов.
+setInterval(() => refreshToken().catch((e) => log("плановое обновление:", e.message)), 12 * 3600 * 1000);
+
+connect();
+log("сервис запущен, бот: " + BOT_LOGIN);

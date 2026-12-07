@@ -257,9 +257,12 @@ async function onAlert(type: string, ev: any) {
 // deno-lint-ignore no-explicit-any
 // Кэш настроек канала в памяти тёплого инстанса: убирает 2-3 запроса к базе
 // с каждого сообщения. 10 секунд — компромисс между скоростью и свежестью правок.
-type ChanCache = { owner: string; tts: any; cmds: Map<string, any>; overlayKey: string; at: number };
+type ChanCache = { owner: string; tts: any; cmds: Map<string, any>; overlayKey: string; live: boolean; at: number };
 const chanCache = new Map<string, ChanCache>();
 const CACHE_MS = 10000;
+// Если постоянный бот на Render жив, он отмечается в bot_runtime. Пока отметка
+// свежая, Edge Function чат не обрабатывает — иначе бот отвечал бы дважды.
+const LIVE_MS = 120000;
 
 async function chanData(channel: string, force = false): Promise<ChanCache | null> {
   const hit = chanCache.get(channel);
@@ -267,10 +270,11 @@ async function chanData(channel: string, force = false): Promise<ChanCache | nul
   const stR = await db.from("bot_settings").select("owner").eq("channel", channel).eq("enabled", true).limit(1).maybeSingle();
   const owner = stR.data?.owner as string | undefined;
   if (!owner) return null;
-  const [cmdR, modR, scR] = await Promise.all([
+  const [cmdR, modR, scR, rtR] = await Promise.all([
     db.from("bot_commands").select("*").eq("channel", channel).eq("enabled", true).eq("owner", owner),
     db.from("bot_modules").select("tts").eq("owner", owner).eq("channel", channel).maybeSingle(),
     db.from("scenes").select("overlay_key").eq("user_id", owner).eq("name", channel).maybeSingle(),
+    db.from("bot_runtime").select("hb").eq("id", "chat").maybeSingle(),
   ]);
   const cmds = new Map<string, any>();
   // Основные имена важнее синонимов: сначала заполняем их, потом добавляем
@@ -284,7 +288,12 @@ async function chanData(channel: string, force = false): Promise<ChanCache | nul
       if (key && !cmds.has(key)) cmds.set(key, row);
     }
   }
-  const out = { owner, tts: modR.data?.tts, cmds, overlayKey: String(scR.data?.overlay_key || ""), at: Date.now() };
+  const out = {
+    owner, tts: modR.data?.tts, cmds,
+    overlayKey: String(scR.data?.overlay_key || ""),
+    live: !!rtR.data?.hb && Date.now() - Date.parse(rtR.data.hb) < LIVE_MS,
+    at: Date.now(),
+  };
   chanCache.set(channel, out);
   return out;
 }
@@ -300,6 +309,8 @@ async function onMessage(ev: any) {
   // Включённый бот и его настройки берём из кэша (или одним пакетом запросов).
   const data = await chanData(channel);
   if (!data) return;
+  // Постоянный бот на Render в сети — чат обрабатывает он, здесь не дублируем.
+  if (data.live) return;
   const st = { owner: data.owner };
 
   // deno-lint-ignore no-explicit-any
