@@ -12,7 +12,7 @@ create table if not exists public.bot_commands(
   id uuid primary key default gen_random_uuid(),
   owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
   channel text not null check (channel ~ '^[a-z0-9_]{1,25}$'),
-  name text not null check (name ~ '^[a-z0-9_]{1,25}$'),
+  name text not null check (name ~ '^[a-zа-яё0-9_]{1,25}$'),
   response text not null check (char_length(response) between 1 and 400),
   cooldown int not null default 5 check (cooldown between 0 and 3600),
   permission text not null default 'all' check (permission in ('all','sub','vip','mod','broadcaster')),

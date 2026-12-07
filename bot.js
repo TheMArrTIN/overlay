@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=11"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=12"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -21,7 +21,8 @@ try{
 }catch(e){}
 const P=()=>window.PANEL;
 const PERM={all:'Все',sub:'Подписчики',vip:'VIP',mod:'Модераторы',broadcaster:'Стример'};
-const NAME=/^[a-z0-9_]{1,25}$/,MAXC=50;
+// имя команды: латиница, кириллица, цифры и «_» (Twitch принимает !тг)
+const NAME=/^[a-zа-яё0-9_]{1,25}$/,MAXC=50;
 const TPL=[
   {name:'discord',response:'Наш Discord: https://discord.gg/...'},
   {name:'tg',response:'Telegram канала: https://t.me/...'},
@@ -37,7 +38,7 @@ const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,r
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 // синонимы команды: буквы (включая кириллицу), цифры и «_», без «!»
 const normAlias=s=>String(s==null?'':s).trim().replace(/^!+/,'').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'').slice(0,25);
-const ALIAS=/^[\p{L}\p{N}_]{1,25}$/u;
+const ALIAS=/^[a-zа-яё0-9_]{1,25}$/;
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
 function twSaved(){try{return JSON.parse(localStorage.getItem('hs-tw')||'null')}catch(e){return null}}
 function twRemember(s){try{if(s&&s.provider_token)localStorage.setItem('hs-tw',JSON.stringify({at:s.provider_token,rt:s.provider_refresh_token||'',exp:Date.now()+50*24*3600*1000}))}catch(e){}}
@@ -768,7 +769,7 @@ function renderTts(w){
   const cf=el('label','bt-f');cf.append(el('span',0,'Команда'));
   const pre=el('div','bt-pre');pre.append(el('i',0,'!'));
   const ci=el('input','bt-in');ci.maxLength=25;ci.placeholder='tts';ci.value=t.command||'tts';ci.autocomplete='off';ci.spellcheck=false;
-  ci.addEventListener('input',()=>{t.command=ci.value.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,25);saveModules()});
+  ci.addEventListener('input',()=>{t.command=ci.value.toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'').slice(0,25);saveModules()});
   pre.append(ci);cf.append(pre);
 
   const pf=el('label','bt-f');pf.append(el('span',0,'Кто может озвучивать'));
