@@ -766,11 +766,11 @@ if(bc)bc.onmessage=m=>{try{onMsg(m.data.e,m.data.p)}catch(_){}};
 // speechSynthesis в OBS (CEF) часто молчит, поэтому звук берём готовым mp3:
 // так TTS слышно и в OBS, и в обычном браузере. speechSynthesis — только запасной вариант.
 const TTS_VOICE_MAP={
-  'Гоблин Б':{tl:'ru-RU',pitch:0.3,rate:0.9},
-  'Алиса':{tl:'ru-RU',pitch:0.7,rate:0.95},
-  'Махмут':{tl:'ru-RU',pitch:0.2,rate:0.85},
-  'Jane':{tl:'en-US',pitch:0.6,rate:0.95},
-  'Олег':{tl:'ru-RU',pitch:0.45,rate:0.9}
+  'Гоблин Б':{tl:'ru-RU',pitch:0.3,rate:0.62},
+  'Алиса':{tl:'ru-RU',pitch:0.7,rate:0.66},
+  'Махмут':{tl:'ru-RU',pitch:0.2,rate:0.58},
+  'Jane':{tl:'en-US',pitch:0.6,rate:0.66},
+  'Олег':{tl:'ru-RU',pitch:0.45,rate:0.62}
 };
 let ttsQueue=[],ttsBusy=false;
 // Прямой приём TTS из чата Twitch (IRC) в оверлее. Это убирает задержку
