@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=14"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=15"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -747,19 +747,45 @@ function renderNotif(w){
   w.append(el('p','bt-hint','Подстановки: {user} — ник зрителя, {v} — количество (для рейдов, подарков и битсов). Текст показывается в алертах оверлея.'));
 }
 
+// Тот же mp3-движок, что и в оверлее: проверка в панели звучит ровно так же,
+// как в OBS. Темп задаётся playbackRate (высота голоса сохраняется).
+const TTS_VOICE_CFG={
+  'Гоблин Б':{tl:'ru-RU',pitch:0.3},
+  'Алиса':{tl:'ru-RU',pitch:0.7},
+  'Махмут':{tl:'ru-RU',pitch:0.2},
+  'Jane':{tl:'en-US',pitch:0.6},
+  'Олег':{tl:'ru-RU',pitch:0.45}
+};
 function speakTts(text,voice,vol,rate){
-  if(!('speechSynthesis' in window)){P().toast('Браузер не поддерживает озвучку');return}
+  const cfg=TTS_VOICE_CFG[voice]||TTS_VOICE_CFG['Гоблин Б'];
+  const n=Number(vol);
+  const v=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));
+  const rr=Number(rate);
+  const sp=Number.isFinite(rr)&&rr>=0.3&&rr<=1.5?rr:0.62;
+  const speakFallback=()=>{
+    if(!('speechSynthesis' in window)){P().toast('Не удалось воспроизвести голос');return}
+    try{
+      const synth=window.speechSynthesis;synth.cancel();
+      const u=new SpeechSynthesisUtterance(String(text||''));
+      u.volume=v;u.rate=sp;
+      const vs=synth.getVoices()||[];
+      let vv=vs.find(x=>x.name===voice);
+      if(!vv&&vs.length){let h=0;const src=String(voice||'');for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;vv=vs[h%vs.length]}
+      if(vv)u.voice=vv;
+      u.onerror=()=>P().toast('Не удалось воспроизвести голос');
+      synth.speak(u);
+    }catch(e){P().toast('Не удалось воспроизвести голос')}
+  };
   try{
-    const synth=window.speechSynthesis;synth.cancel();
-    const u=new SpeechSynthesisUtterance(String(text||''));
-    const n=Number(vol);u.volume=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));const rr=Number(rate);u.rate=Number.isFinite(rr)&&rr>=0.3&&rr<=2?rr:0.62;
-    const vs=synth.getVoices()||[];
-    let v=vs.find(x=>x.name===voice);
-    if(!v&&vs.length){let h=0;const src=String(voice||'');for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;v=vs[h%vs.length]}
-    if(v)u.voice=v;
-    u.onerror=()=>P().toast('Не удалось воспроизвести голос');
-    setTimeout(()=>{try{synth.speak(u)}catch(e){P().toast('Не удалось воспроизвести голос')}},50);
-  }catch(e){P().toast('Не удалось воспроизвести голос')}
+    const url='https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(String(text||''))+
+      '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate=1&vol=1';
+    const a=new Audio(url);
+    a.volume=v;
+    try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=sp}catch(_){}
+    a.onerror=speakFallback;
+    const p=a.play();
+    if(p&&p.catch)p.catch(speakFallback);
+  }catch(e){speakFallback()}
 }
 
 function renderTts(w){
