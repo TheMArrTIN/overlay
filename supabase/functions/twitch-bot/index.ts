@@ -387,6 +387,8 @@ async function botStatus() {
   out.push("BOT_ACCESS_TOKEN: " + (BOT_TOKEN_ENV ? "задан" : "НЕ ЗАДАН"));
   out.push("BOT_REFRESH_TOKEN: " + (BOT_REFRESH_ENV ? "задан" : "НЕ ЗАДАН"));
   out.push("BOT_USER_ID (секрет): " + (BOT_ENV || "НЕ ЗАДАН"));
+  out.push("EVENTSUB_SECRET: " + (HOOK_SECRET ? (HOOK_SECRET.length >= 10 ? "задан (" + HOOK_SECRET.length + " симв.)" : "!!! короче 10 символов — Twitch отклонит подписку") : "НЕ ЗАДАН"));
+  out.push("Callback URL: " + CALLBACK);
   out.push("");
 
   let login = "", uid = "";
@@ -723,6 +725,14 @@ async function manage(req: Request) {
     subId = (lj?.data || []).find((s: { condition: { broadcaster_user_id: string; user_id?: string }; id: string }) =>
       s.condition?.broadcaster_user_id === tid && String(s.condition?.user_id || "") === bid
     )?.id ?? null;
+    if (!subId) {
+      console.error("eventsub 409 without matching sub", { tid, bid, detail: JSON.stringify(lj).slice(0, 500) });
+      return json({
+        ok: false, code: "eventsub_409", status: 409,
+        detail: "Twitch сообщил, что подписка уже есть, но найти её не удалось.",
+        error: "Twitch сообщил, что подписка уже есть, но найти её не удалось. Отключи бота и включи заново.",
+      }, 502);
+    }
   } else if (sr.status === 401 || sr.status === 403) {
     // у бота нет прав на канале: нужна авторизация стримера (channel:bot) или модерка
     const detail = await sr.text();
@@ -736,7 +746,12 @@ async function manage(req: Request) {
         : "Не задан токен аккаунта-бота (BOT_ACCESS_TOKEN с правами user:read:chat и user:write:chat), поэтому бот не может читать чат.",
     });
   } else {
-    return json({ ok: false, error: "Twitch не дал подключить бота. Повторите позже." }, 502);
+    const detail = await sr.text();
+    console.error("eventsub create", sr.status, detail, "bot_id=" + bid, "broadcaster=" + tid);
+    return json({
+      ok: false, code: "eventsub_error", status: sr.status, detail,
+      error: "Twitch ответил " + sr.status + ": " + detail.slice(0, 400),
+    }, 502);
   }
   // Новая подписка создана успешно — теперь удаляем старую
   await dropSub(cur?.sub_id ?? null, true);

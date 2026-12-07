@@ -244,6 +244,14 @@ async function failModal(d,ch){
     if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
     return true;
   }
+  if(code==='eventsub_error'||code==='eventsub_409'){
+    await P().modal.alert({
+      title:'Twitch не дал подключить бота',
+      text:(d.error||'Неизвестная ошибка Twitch.')+
+        (d.status?'\n\nHTTP-код: '+d.status:'')+
+        '\n\nЕсли код 429 — подожди пару минут. Если 400 — пришли этот текст разработчику.'});
+    return true;
+  }
   return false;
 }
 
