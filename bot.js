@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=12"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=13"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -30,7 +30,7 @@ const TPL=[
   {name:'donate',response:'Поддержать стрим: https://...'}];
 const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
 const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
-const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,reply:true,response:'{user}, озвучиваю: {text}'};
+const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80};
 const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
 const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
 const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
@@ -793,18 +793,10 @@ function renderTts(w){
   vs.value=t.voice||'Гоблин Б';vs.onchange=()=>{t.voice=vs.value;saveModules()};
   vof.append(vs);
 
-  const rf=el('label','bt-f');rf.append(el('span',0,'Ответ в чат'));
-  const ri=el('input','bt-in');ri.maxLength=200;ri.placeholder='{user}, озвучиваю: {text}';ri.value=t.response||'';
-  ri.addEventListener('input',()=>{t.response=ri.value;saveModules()});
-  rf.append(ri);
-
-  const rf2=el('div','bt-fr');rf2.append(el('span',0,'Отвечать реплаем на сообщение зрителя'));
-  rf2.append(mswitch(t.reply!==false,v=>{t.reply=v;saveModules()}));
-
   const test=el('button','bt-tb','Проверить голос');test.type='button';
   test.onclick=()=>speakTts('Привет! Так звучит выбранный голос.',t.voice,t.volume);
 
-  w.append(cf,pf,rr,vof,rf,rf2,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Права и кулдаун проверяет бот.'));
+  w.append(cf,pf,rr,vof,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Ответ в чат не отправляется, права и кулдаун проверяет бот.'));
   w.append(test);
 }
 

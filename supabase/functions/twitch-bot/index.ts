@@ -316,9 +316,8 @@ async function onMessage(ev: any) {
           voice: String(tts.voice || ""),
           vol: Math.max(0, Math.min(100, Number(tts.volume ?? 80))),
         });
-        const ack = String(tts.response || "{user}, озвучиваю: {text}")
-          .replaceAll("{user}", user).replaceAll("{text}", args).slice(0, 500);
-        if (ack) await sendChat(ev.broadcaster_user_id, ack, tts.reply !== false ? ev.message_id : undefined);
+        // Подтверждение в чат больше не отправляем: оно только задерживало
+        // обработку и засоряло чат. TTS просто звучит в оверлее.
       }
     }
     return;

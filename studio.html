@@ -766,13 +766,53 @@ if(bc)bc.onmessage=m=>{try{onMsg(m.data.e,m.data.p)}catch(_){}};
 // speechSynthesis в OBS (CEF) часто молчит, поэтому звук берём готовым mp3:
 // так TTS слышно и в OBS, и в обычном браузере. speechSynthesis — только запасной вариант.
 const TTS_VOICE_MAP={
-  'Гоблин Б':{tl:'ru-RU',pitch:0.3,rate:0.5},
-  'Алиса':{tl:'ru-RU',pitch:0.7,rate:0.55},
-  'Махмут':{tl:'ru-RU',pitch:0.2,rate:0.45},
-  'Jane':{tl:'en-US',pitch:0.6,rate:0.5},
-  'Олег':{tl:'ru-RU',pitch:0.45,rate:0.5}
+  'Гоблин Б':{tl:'ru-RU',pitch:0.3,rate:0.9},
+  'Алиса':{tl:'ru-RU',pitch:0.7,rate:0.95},
+  'Махмут':{tl:'ru-RU',pitch:0.2,rate:0.85},
+  'Jane':{tl:'en-US',pitch:0.6,rate:0.95},
+  'Олег':{tl:'ru-RU',pitch:0.45,rate:0.9}
 };
 let ttsQueue=[],ttsBusy=false,ttsAudio=null;
+// Заранее скачиваем mp3 в память: потоковый mp3 в OBS иногда стартует
+// несколько секунд, а готовый blob играет сразу.
+const ttsBlobs=new Map();
+function ttsPrefetch(url){
+  if(!url||ttsBlobs.has(url))return;
+  ttsBlobs.set(url,'');
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>{try{ctl.abort()}catch(_){}},5000);
+  fetch(url,{signal:ctl.signal,cache:'force-cache'})
+    .then(r=>r.ok?r.blob():Promise.reject(new Error('http')))
+    .then(b=>{if(b&&b.size)ttsBlobs.set(url,URL.createObjectURL(b))})
+    .catch(()=>{})
+    .finally(()=>clearTimeout(timer));
+}
+function ttsBlob(url){const b=ttsBlobs.get(url);return typeof b==='string'&&b?b:''}
+function ttsDropBlob(url){const b=ttsBlob(url);if(b){try{URL.revokeObjectURL(b)}catch(_){}}ttsBlobs.delete(url)}
+function ttsWaitBlob(url,ms){
+  return new Promise(res=>{
+    const end=Date.now()+ms;
+    const tick=()=>{const b=ttsBlob(url);if(b)return res(b);if(Date.now()>=end)return res('');setTimeout(tick,60)};
+    tick();
+  });
+}
+// Один источник: true — звук начался/доиграл, false — не завёлся.
+function ttsPlayOnce(url,vol,stall){
+  return new Promise(resolve=>{
+    let a;
+    try{a=new Audio();}catch(e){resolve(false);return}
+    ttsAudio=a;a.volume=vol;a.preload='auto';
+    let started=false,finished=false,guard=0;
+    const end=ok=>{if(finished)return;finished=true;clearTimeout(guard);resolve(ok)};
+    a.onplaying=()=>{started=true;clearTimeout(guard)};
+    a.onended=()=>end(true);
+    a.onerror=()=>end(started);
+    if(stall)guard=setTimeout(()=>{if(!started){try{a.pause()}catch(_){}end(false)}},stall);
+    try{a.src=url}catch(e){end(false);return}
+    const r=a.play();
+    if(r&&r.catch)r.catch(()=>end(false));
+  });
+}
 function ttsAudioUrl(text,voice){
   const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
   return 'https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(text)+
@@ -797,25 +837,23 @@ function ttsFallback(text,voice,vol){
     return true;
   }catch(e){return false}
 }
-function ttsPump(){
+async function ttsPump(){
   if(ttsBusy||!ttsQueue.length)return;
   const job=ttsQueue.shift();ttsBusy=true;
-  const done=()=>{ttsBusy=false;ttsAudio=null;ttsPump()};
-  const urls=[ttsAudioUrl(job.text,job.voice),ttsGoogleUrl(job.text,job.voice)];
-  let i=0;
-  const next=()=>{
-    if(i>=urls.length){ttsFallback(job.text,job.voice,job.vol);done();return}
-    let failed=false;
-    const fail=()=>{if(failed)return;failed=true;try{ttsAudio&&ttsAudio.pause()}catch(_){}next()};
-    try{
-      const a=new Audio(urls[i++]);
-      ttsAudio=a;a.volume=job.vol;a.preload='auto';
-      a.onended=done;a.onerror=fail;
-      const r=a.play();
-      if(r&&r.catch)r.catch(fail);
-    }catch(e){fail()}
-  };
-  next();
+  const rv=ttsAudioUrl(job.text,job.voice),g=ttsGoogleUrl(job.text,job.voice);
+  ttsPrefetch(rv);
+  try{
+    // если файл уже скачан — играем мгновенно; иначе ждём не дольше 1,2 с
+    const blob=await ttsWaitBlob(rv,1200);
+    let ok=false;
+    if(blob)ok=await ttsPlayOnce(blob,job.vol,5000);
+    if(!ok)ok=await ttsPlayOnce(rv,job.vol,2500);
+    if(!ok)ok=await ttsPlayOnce(g,job.vol,4000);
+    if(!ok)ttsFallback(job.text,job.voice,job.vol);
+  }finally{
+    ttsDropBlob(rv);
+    ttsAudio=null;ttsBusy=false;ttsPump();
+  }
 }
 function playOverlayTTS(p){
   if(!p)return;
@@ -831,7 +869,7 @@ function playOverlayTTS(p){
     parts.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim();
   }
   if(rest)parts.push(rest);
-  parts.forEach(t=>ttsQueue.push({text:t,voice,vol}));
+  parts.forEach(t=>{ttsQueue.push({text:t,voice,vol});ttsPrefetch(ttsAudioUrl(t,voice))});
   ttsPump();
 }
 let SB=null;
@@ -1517,13 +1555,7 @@ if(ov){
   $('#aTts').onclick=()=>{ttsInit();TTS.hidden=false;TTS_MSG.focus()};
   $('#ttsX').onclick=()=>{TTS.hidden=true;if(ttsSynth)ttsSynth.cancel()};
   $('#ttsPrev').onclick=()=>{
-    const text='Привет! Так звучит выбранный голос.';
-    try{
-      const a=new Audio(ttsAudioUrl(text,TTS_VOICE.value));
-      a.volume=Math.min(1,Math.max(0,num(TTS_VOL.value,75,0,100)/100));
-      const r=a.play();
-      if(r&&r.catch)r.catch(()=>{if(!ttsSpeak(text,TTS_VOICE.value,TTS_VOL.value))toast('Не удалось воспроизвести голос')});
-    }catch(e){if(!ttsSpeak(text,TTS_VOICE.value,TTS_VOL.value))toast('Не удалось воспроизвести голос')}
+    playOverlayTTS({text:'Привет! Так звучит выбранный голос.',voice:TTS_VOICE.value,vol:num(TTS_VOL.value,75,0,100)});
   };
   $('#ttsSend').onclick=()=>{
     const msg=TTS_MSG.value.trim();if(!msg){toast('Введите текст');return}
