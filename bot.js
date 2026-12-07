@@ -33,7 +33,7 @@ const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {u
 const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,reply:true,response:'{user}, озвучиваю: {text}'};
 const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
 const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
-const B={state:'idle',own:'',uid:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',syncCode:'',mods:blankMods()};
+const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
 const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,tts:false,ttsVoice:'',ttsVol:80});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
@@ -183,40 +183,42 @@ function saveModules(note){
   if(note)go();else modsT=setTimeout(go,700);
 }
 
+/* Каналы бота = свой канал + каналы, где стример выдал галочку «Чат-бот»
+   в настройках команды. Список берётся из S.modOf (app.html), не из Twitch. */
+function siteChannels(){
+  const list=[B.own];
+  const S=P()&&P().S;
+  if(S&&S.modsState==='ok'&&S.modOf){
+    Object.keys(S.modOf).forEach(ch=>{const p=S.modOf[ch];if(p&&p.bot===true)list.push(normCh(ch))});
+  }
+  return [...new Set(list.filter(Boolean))];
+}
+function buildChannels(){
+  const S=P()&&P().S;
+  // пока команда не загружена — не решаем за модератора, дождёмся renderAll
+  if(S&&S.modsState!=='ok'&&S.modsState!=='err')return false;
+  B.channels=siteChannels().map(ch=>({channel:ch,enabled:!!B.rows[ch]}));
+  if(!B.channels.some(c=>c.channel===B.channel))B.channel=B.own;
+  sortChs();
+  return true;
+}
+
 async function load(){
-  const {sb,tmo}=P();B.state='loading';B.syncCode='';
+  const {sb,tmo}=P();B.state='loading';
   try{
     const token=await twToken();
     try{B.uid=((await sb.auth.getUser()).data.user||{}).id||''}catch(e){B.uid=''}
     const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami',twitch_token:token}}),15000);
     if(w.error||!w.data||!w.data.channel)throw w.error||new Error('whoami');
     B.own=String(w.data.channel).toLowerCase();
-
-    // Каналы берём не из базы, а из Twitch: свой канал + каналы, где у вас есть
-    // модераторские права. Ручное добавление произвольного ника убрано.
-    let moderated=[];
-    try{
-      const m=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'moderated',twitch_token:token}}),20000);
-      let md=m.data;
-      if(m.error){const j=await errData(m.error);if(j)md=j;else throw m.error}
-      if(md&&md.ok&&Array.isArray(md.moderated))moderated=md.moderated.map(normCh).filter(Boolean);
-      else if(md&&md.code)B.syncCode=md.code;
-    }catch(e){B.syncCode=B.syncCode||'twitch_api'}
-
-    let rows=[];
+    B.rows={};
     if(B.uid){
       try{
         const r=await tmo(sb.from('bot_settings').select('channel,enabled').eq('owner',B.uid),12000);
-        if(!r.error)rows=r.data||[];
+        if(!r.error)(r.data||[]).forEach(x=>{if(x&&x.channel)B.rows[x.channel]=!!x.enabled});
       }catch(e){}
     }
-    const allowed=new Set([B.own,...moderated].filter(Boolean));
-    const map=new Map();
-    allowed.forEach(ch=>map.set(ch,{channel:ch,enabled:false}));
-    rows.forEach(x=>{if(x&&x.channel&&allowed.has(x.channel))map.set(x.channel,{channel:x.channel,enabled:!!x.enabled})});
-    B.channels=[...map.values()];
-    if(!B.channels.some(c=>c.channel===B.channel))B.channel=B.own;
-    sortChs();
+    buildChannels();
     await loadChannelData();
     await loadModules();
     B.state='ok';
@@ -253,6 +255,9 @@ async function failModal(d,ch){
   if(code==='need_twitch'||code==='need_scope'){await reconnect(d,ch);return true}
   if(code==='taken'){
     await P().modal.alert({title:'Канал уже занят',text:d.error||'Бот уже подключён к этому каналу с другого аккаунта.'});return true;
+  }
+  if(code==='bot_forbidden'){
+    await P().modal.alert({title:'Нет доступа к боту',text:d.error||'Стример не выдал вам доступ к чат-боту на этом канале.'});return true;
   }
   if(code==='no_rights'){
     await P().modal.alert({title:'Недостаточно прав',text:d.error||'Добавить бота может только бродкастер канала или его модератор.'});return true;
@@ -304,7 +309,7 @@ async function toggle(){
     }
     if(d&&!d.ok&&d.code){B.busy=false;refresh();if(await failModal(d,B.channel))return}
     if(!d||!d.ok)throw new Error(d&&d.error||'Не удалось переключить бота');
-    B.enabled=want;
+    B.enabled=want;B.rows[B.channel]=want;
     const c=B.channels.find(x=>x.channel===B.channel);if(c)c.enabled=want;
     toast(want?'Бот включён':'Бот выключен');
   }catch(e){toast((await errMsg(e))||(e&&e.message&&e.message!=='timeout'?e.message:null)||'Не удалось переключить бота. Попробуйте ещё раз.')}
@@ -320,6 +325,7 @@ async function enableChannel(ch){
     let d=r.data;
     if(r.error){const j=await errData(r.error);if(j)d=j;else throw r.error}
     if(d&&d.ok){
+      B.rows[ch]=true;
       const c=B.channels.find(x=>x.channel===ch);
       if(c)c.enabled=true;else B.channels.push({channel:ch,enabled:true});
       sortChs();
@@ -359,8 +365,9 @@ async function removeChannel(){
     const r=await P().tmo(P().sb.functions.invoke('twitch-bot',{body:{action:'remove',channel:ch}}),20000);
     if(r.error)throw r.error;
     if(!r.data||!r.data.ok)throw new Error(r.data&&r.data.error||'remove');
-    B.channels=B.channels.filter(x=>x.channel!==ch);
+    delete B.rows[ch];
     B.channel=B.own;
+    buildChannels();
     await loadChannelData();
     P().toast('Канал убран');
   }catch(e){P().toast((await errMsg(e))||'Не удалось убрать канал')}
@@ -616,6 +623,9 @@ function page(f){
     bx.append(ic,el('h2',0,'Не удалось загрузить бота'),el('p',0,'Проверьте интернет и что выполнен supabase/bot.sql, а функция twitch-bot задеплоена.'));
     const r=el('div','rw');r.append(btn('bp','Повторить','retry'));bx.append(r);f.append(bx);return}
 
+  // команда модераторов ещё грузится — не показываем неполный список каналов
+  if(B.state==='ok'&&!buildChannels()){const a=el('div','sk');a.style.height='88px';a.style.borderRadius='20px';f.append(a);return}
+
   const chb=el('div','bt-ch');
   const chh=el('div','bt-chh');chh.append(el('span',0,'Каналы'),el('span','sp'),btn('bt-tb','Обновить','sync',0,'refresh'));
   const chips=el('div','bt-chips');
@@ -631,14 +641,8 @@ function page(f){
   chb.append(chh,chips);
   const hint=el('p','bt-hint');
   hint.style.margin='8px 0 0';
-  hint.textContent='Здесь только ваш канал и каналы, где вам выдали модератора. Список берётся из Twitch.';
+  hint.textContent='Здесь ваш канал и каналы, где стример включил вам галочку «Чат-бот» в настройках команды.';
   chb.append(hint);
-  if(B.syncCode==='need_scope'||B.syncCode==='need_twitch'){
-    const rr=el('div','bt-row');rr.style.marginTop='8px';
-    rr.append(el('small','bt-hint',B.syncCode==='need_scope'?'Не хватает разрешения Twitch на список каналов.':'Twitch-токен просрочен — обновите доступ.'));
-    const rb=btn('bt-tb','Разрешить Twitch','relink',0,'refresh');rb.style.marginLeft='auto';rr.append(rb);
-    chb.append(rr);
-  }
   f.append(chb);
 
   const st=el('section','bt-st'+(B.enabled?' on':'')),ic=el('span','bt-ic'),tx=el('div','tx');ic.innerHTML=ico('bot',22);
@@ -783,7 +787,6 @@ document.addEventListener('click',e=>{
     case'edit':openForm(id);break;
     case'switch':switchChannel(t.dataset.ch);break;
     case'sync':load();break;
-    case'relink':reconnect({code:B.syncCode==='need_scope'?'need_scope':'need_twitch'});break;
     case'rmch':removeChannel();break;
     case'tab':setTab(t.dataset.t);break;
   }

@@ -651,6 +651,23 @@ async function canManage(userId: string, own: string, logins: string[], channel:
   return { ok: true };
 }
 
+// Доступ к чат-боту выдаётся не модерацией Twitch, а галочкой «Чат-бот»
+// в настройках команды на сайте (таблица moderators, permissions.bot).
+async function botGranted(own: string, logins: string[], channel: string) {
+  if (!channel || channel === own) return true;
+  const cands = [...new Set([own, ...logins].map(cleanLogin).filter(Boolean))];
+  if (cands.includes(channel)) return true; // сам бродкастер канала
+  const md = await db.from("moderators").select("login,permissions").eq("channel", channel);
+  if (md.error) {
+    console.error("moderators bot perm", md.error);
+    return false;
+  }
+  const row = (md.data || []).find((r: { login?: string; permissions?: Record<string, unknown> }) =>
+    cands.includes(cleanLogin(r.login))
+  );
+  return !!(row && row.permissions && row.permissions.bot === true);
+}
+
 async function manageAlerts(action: string, owner: string, own: string, logins: string[], channel: string, token: string, known: TwitchTok | null) {
   const { data: cur } = await db.from("alert_settings").select("sub_ids").eq("owner", owner).eq("channel", channel).maybeSingle();
   const old = (cur?.sub_ids || {}) as Record<string, string>;
@@ -780,6 +797,12 @@ async function manage(req: Request) {
   // enable
   const rights = await canManage(user.id, own, logins, channel, token, tokenUserInfo);
   if (!rights.ok) return json(rights, 403);
+  if (!(await botGranted(own, logins, channel))) {
+    return json({
+      ok: false, code: "bot_forbidden",
+      error: "Стример не выдал вам доступ к чат-боту на этом канале. Попросите включить галочку «Чат-бот» в настройках команды.",
+    }, 403);
+  }
 
   // один активный бот на канал: не перетираем настройки другого аккаунта
   const { data: other } = await db.from("bot_settings")

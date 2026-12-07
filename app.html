@@ -402,8 +402,8 @@ function copyText(t){
   return Promise.resolve(legacy());
 }
 const S={plan:'start',user:null,name:'',own:'',list:[],sel:'',rows:{},rowsState:'idle',ready:false,fresh:'',mods:[],modOf:{},modsState:'idle'};
-const DEFAULT_PERMS={overlay:true,obs:false};
-const PERMS=[{k:'overlay',l:'Управление оверлеем',d:'Открывать студию и менять сцены канала'},{k:'obs',l:'Ссылка для OBS',d:'Копировать ссылку для OBS'}];
+const DEFAULT_PERMS={overlay:true,obs:false,bot:false};
+const PERMS=[{k:'overlay',l:'Управление оверлеем',d:'Открывать студию и менять сцены канала'},{k:'obs',l:'Ссылка для OBS',d:'Копировать ссылку для OBS'},{k:'bot',l:'Чат-бот',d:'Включать бота, менять команды, модули и уведомления на этом канале'}];
 const permOf=m=>Object.assign({},DEFAULT_PERMS,(m&&m.permissions)||{});
 const isMod=n=>!!n&&n!==S.own&&!!S.modOf[n];
 const canMod=(n,k)=>!isMod(n)||!!(S.modOf[n]&&S.modOf[n][k]);
@@ -612,7 +612,7 @@ function teamSection(f){
   if(!ch){f.append(mk('p','sub','Не удалось определить ваш канал. Добавьте стримера в список и выберите его — после этого здесь можно будет назначить модераторов.'));return}
   const mods=S.mods.filter(m=>m.channel===ch);
   const hh=mk('h3','sh','Модераторы канала #'+ch);hh.append(mk('span','cnt',S.modsState==='loading'?'загрузка…':mods.length?String(mods.length):'пока никого'));f.append(hh);
-  f.append(mk('p','sub','Добавьте модератора по нику Twitch. Он войдёт под своим аккаунтом и сразу увидит ваш канал; доступ к студии, сценам и ссылке для OBS выдаётся галочками.'));
+  f.append(mk('p','sub','Добавьте модератора по нику Twitch. Он войдёт под своим аккаунтом и сразу увидит ваш канал; доступ к студии, сценам, ссылке для OBS и чат-боту выдаётся галочками.'));
   if(S.modsState==='err'){
     const n=mk('div','nt');n.setAttribute('role','status');n.innerHTML=ico('alert',18);
     n.append(mk('span',0,'Не удалось загрузить команду. Если база ещё не обновлена, выполните supabase/moderators.sql.'),actBtn('bs','Повторить','retry-mods',0,'refresh'));
