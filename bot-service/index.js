@@ -493,34 +493,32 @@ await loadSecrets();
 // Проверяем токен до подключения: если он мёртв или от другого аккаунта,
 // в логах сразу будет понятная причина, а не молчаливые переподключения.
 async function ensureToken() {
-  const ok = await validateToken();
-  if (ok) {
-    // Токен рабочий. Если прав хватает — сохраняем в базу; если нет, обновлять
-    // бессмысленно: refresh вернёт те же права, поэтому только ждём новую пару.
-    if (!scopeMissing) await saveSecrets();
-    return true;
-  }
-  if (refresh) {
+  // 1) Токен из базы (bot_secrets).
+  if (await validateToken()) {
+    if (!scopeMissing) { await saveSecrets(); return true; }
+    log("в базе токен без IRC-прав, проверяю переменные окружения");
+  } else if (refresh) {
     try {
       await refreshToken();
-      if (await validateToken()) return true;
+      if (await validateToken() && !scopeMissing) return true;
     } catch (e) {
       log("обновление не удалось:", e.message);
     }
   }
-  // Затем — значения из переменных окружения (вдруг в базе старая пара).
-  if (envAccess !== access || envRefresh !== refresh) {
+
+  // 2) Токен из переменных окружения Render. Важно проверять его даже если
+  // токен из базы валиден: он может быть старым и без chat:read/chat:edit.
+  if (envAccess && envAccess !== access) {
     log("пробую токены из переменных окружения");
     access = envAccess;
     refresh = envRefresh || refresh;
     if (await validateToken()) {
-      if (!scopeMissing) await saveSecrets();
-      return true;
-    }
-    if (refresh) {
+      if (!scopeMissing) { await saveSecrets(); return true; }
+      log("в переменных окружения токен тоже без chat:read/chat:edit");
+    } else if (refresh) {
       try {
         await refreshToken();
-        if (await validateToken()) return true;
+        if (await validateToken() && !scopeMissing) return true;
       } catch (e) {
         log("обновление env-токена не удалось:", e.message);
       }
