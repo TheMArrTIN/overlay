@@ -339,14 +339,6 @@ async function onMessage(ev: any) {
   if (chatResult.ok) {
     await db.from("bot_commands").update({ last_used: new Date(now).toISOString() }).eq("id", cmd.id);
   }
-  // Команда может быть помечена как TTS: оверлей произносит её ответ.
-  if (cmd.tts) {
-    await pushOverlay(st.owner, channel, "tts", {
-      text: msg,
-      voice: String(cmd.tts_voice || ""),
-      vol: Math.max(0, Math.min(100, Number(cmd.tts_vol ?? 80))),
-    });
-  }
 }
 
 async function webhook(req: Request) {
