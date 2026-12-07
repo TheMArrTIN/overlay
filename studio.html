@@ -823,7 +823,8 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
         if(done||winner)return;
         winner=a;
         clearTimeout(guard);
-        try{a.volume=vol}catch(_){}
+        try{a.volume=vol;a.playbackRate=speed;a.defaultPlaybackRate=speed}catch(_){}
+        try{console.debug('[tts] играет '+url.slice(0,30)+' темп='+speed+' длина='+a.duration.toFixed(2)+' с')}catch(_){}
         audios.forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});
         // страховка, если onended почему-то не придёт
         guard=setTimeout(()=>finish(true),45000);
@@ -831,6 +832,8 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
       a.onended=()=>{if(a===winner)finish(true)};
       a.onerror=()=>{if(a===winner)finish(true);else fail()};
       try{a.src=url}catch(e){fail();return}
+      // playbackRate иногда сбрасывается при загрузке нового src — ставим ещё раз
+      try{a.playbackRate=speed;a.defaultPlaybackRate=speed}catch(_){}
       let r;
       try{r=a.play()}catch(e){fail();return}
       if(r&&r.catch)r.catch(fail);
