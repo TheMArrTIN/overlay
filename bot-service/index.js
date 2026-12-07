@@ -126,6 +126,14 @@ async function validateToken() {
     const j = await r.json();
     if (j.login) nick = String(j.login).toLowerCase();
     log(`токен OK: аккаунт ${j.login}, истекает через ${Math.round((j.expires_in || 0) / 3600)} ч`);
+    if (Array.isArray(j.scopes)) {
+      log("права токена: " + j.scopes.join(" "));
+      const miss = ["chat:read", "chat:edit"].filter((s) => !j.scopes.includes(s));
+      if (miss.length) {
+        log(`ВНИМАНИЕ: нет прав ${miss.join(", ")} — Twitch не пустит в IRC (Login unsuccessful).`);
+        log("Получите новую пару через ?bot=1 после передеплоя функции.");
+      }
+    }
     if (j.client_id && CID && j.client_id !== CID) {
       log(`ВНИМАНИЕ: токен выдан приложению ${j.client_id}, а TWITCH_CLIENT_ID=${CID}. Нужна пара от одного приложения.`);
     }
@@ -308,7 +316,9 @@ function handleLine(line) {
     log("Twitch: " + txt.slice(0, 200));
     if (/login authentication failed|improperly formatted auth|login unsuccessful/i.test(txt)) {
       log("Twitch отклонил токен, обновляю");
-      refreshToken().then(() => reconnectNow()).catch((e) => log("refresh:", e.message));
+      refreshToken()
+        .then(async () => { await validateToken(); reconnectNow(); })
+        .catch((e) => log("refresh:", e.message));
     }
     return;
   }
@@ -462,18 +472,43 @@ async function heartbeat() {
 }
 
 // ---------- запуск ----------
+// Запоминаем значения из переменных окружения: если в bot_secrets лежит
+// устаревшая пара (например, ты обновил токены в Render), вернёмся к env.
+const envAccess = access;
+const envRefresh = refresh;
 await loadSecrets();
 
 // Проверяем токен до подключения: если он мёртв или от другого аккаунта,
 // в логах сразу будет понятная причина, а не молчаливые переподключения.
-if (!(await validateToken()) && refresh) {
-  try {
-    await refreshToken();
-    await validateToken();
-  } catch (e) {
-    log("обновить токен не удалось:", e.message);
+async function ensureToken() {
+  if (await validateToken()) return true;
+  // сначала пробуем обновить то, что есть
+  if (refresh) {
+    try {
+      await refreshToken();
+      if (await validateToken()) return true;
+    } catch (e) {
+      log("обновление не удалось:", e.message);
+    }
   }
+  // затем — значения из переменных окружения (вдруг в базе старая пара)
+  if (envAccess !== access || envRefresh !== refresh) {
+    log("пробую токены из переменных окружения");
+    access = envAccess;
+    refresh = envRefresh || refresh;
+    if (await validateToken()) { await saveSecrets(); return true; }
+    if (refresh) {
+      try {
+        await refreshToken();
+        if (await validateToken()) return true;
+      } catch (e) {
+        log("обновление env-токена не удалось:", e.message);
+      }
+    }
+  }
+  return false;
 }
+if (!(await ensureToken())) log("ТОКЕН НЕ ПРИНЯТ: получите новую пару через ?bot=1");
 if (!access) log("НЕТ ТОКЕНА БОТА: задайте BOT_ACCESS_TOKEN или BOT_REFRESH_TOKEN");
 
 http.createServer((req, res) => {

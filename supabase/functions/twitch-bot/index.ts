@@ -409,7 +409,7 @@ function botAuthUrl() {
     "&response_type=code&force_verify=true&state=botauth&scope=" +
     // user:bot обязателен для app access token: без него EventSub отвечает 403,
     // даже если бот уже модератор канала.
-    encodeURIComponent("user:read:chat user:write:chat user:bot");
+    encodeURIComponent("user:read:chat user:write:chat user:bot chat:read chat:edit");
 }
 
 async function botAuthReturn(req: Request) {
