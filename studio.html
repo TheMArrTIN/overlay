@@ -772,7 +772,7 @@ const TTS_VOICE_MAP={
   'Jane':{tl:'en-US',pitch:0.6,rate:0.95},
   'Олег':{tl:'ru-RU',pitch:0.45,rate:0.9}
 };
-let ttsQueue=[],ttsBusy=false,ttsAudio=null;
+let ttsQueue=[],ttsBusy=false;
 // Заранее скачиваем mp3 в память: потоковый mp3 в OBS иногда стартует
 // несколько секунд, а готовый blob играет сразу.
 const ttsBlobs=new Map();
@@ -783,34 +783,52 @@ function ttsPrefetch(url){
   const timer=setTimeout(()=>{try{ctl.abort()}catch(_){}},5000);
   fetch(url,{signal:ctl.signal,cache:'force-cache'})
     .then(r=>r.ok?r.blob():Promise.reject(new Error('http')))
-    .then(b=>{if(b&&b.size)ttsBlobs.set(url,URL.createObjectURL(b))})
+    .then(b=>{if(b&&b.size&&ttsBlobs.has(url))ttsBlobs.set(url,URL.createObjectURL(b))})
     .catch(()=>{})
     .finally(()=>clearTimeout(timer));
 }
 function ttsBlob(url){const b=ttsBlobs.get(url);return typeof b==='string'&&b?b:''}
 function ttsDropBlob(url){const b=ttsBlob(url);if(b){try{URL.revokeObjectURL(b)}catch(_){}}ttsBlobs.delete(url)}
-function ttsWaitBlob(url,ms){
-  return new Promise(res=>{
-    const end=Date.now()+ms;
-    const tick=()=>{const b=ttsBlob(url);if(b)return res(b);if(Date.now()>=end)return res('');setTimeout(tick,60)};
-    tick();
-  });
-}
-// Один источник: true — звук начался/доиграл, false — не завёлся.
-function ttsPlayOnce(url,vol,stall){
+// Гонка источников: оба mp3 запускаются одновременно без звука. Как только
+// первый реально заиграл — включаем его, остальные ставим на паузу. Так старт
+// равен самому быстрому источнику, а не сумме таймаутов.
+function ttsPlayRace(srcs,vol,timeoutMs){
   return new Promise(resolve=>{
-    let a;
-    try{a=new Audio();}catch(e){resolve(false);return}
-    ttsAudio=a;a.volume=vol;a.preload='auto';
-    let started=false,finished=false,guard=0;
-    const end=ok=>{if(finished)return;finished=true;clearTimeout(guard);resolve(ok)};
-    a.onplaying=()=>{started=true;clearTimeout(guard)};
-    a.onended=()=>end(true);
-    a.onerror=()=>end(started);
-    if(stall)guard=setTimeout(()=>{if(!started){try{a.pause()}catch(_){}end(false)}},stall);
-    try{a.src=url}catch(e){end(false);return}
-    const r=a.play();
-    if(r&&r.catch)r.catch(()=>end(false));
+    let done=false,winner=null,fails=0,guard=0;
+    const audios=[];
+    const finish=ok=>{
+      if(done)return;done=true;clearTimeout(guard);
+      audios.forEach(a=>{if(a!==winner){try{a.pause()}catch(_){}}});
+      resolve(ok);
+    };
+    guard=setTimeout(()=>finish(false),timeoutMs);
+    srcs.forEach(url=>{
+      let a;
+      try{a=new Audio();}catch(e){fails++;return}
+      audios.push(a);a.preload='auto';a.volume=0;
+      let marked=false;
+      const fail=()=>{
+        if(done||winner||marked)return;
+        marked=true;fails++;
+        if(fails>=srcs.length)finish(false);
+      };
+      a.onplaying=()=>{
+        if(done||winner)return;
+        winner=a;
+        clearTimeout(guard);
+        try{a.volume=vol}catch(_){}
+        audios.forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});
+        // страховка, если onended почему-то не придёт
+        guard=setTimeout(()=>finish(true),45000);
+      };
+      a.onended=()=>{if(a===winner)finish(true)};
+      a.onerror=()=>{if(a===winner)finish(true);else fail()};
+      try{a.src=url}catch(e){fail();return}
+      let r;
+      try{r=a.play()}catch(e){fail();return}
+      if(r&&r.catch)r.catch(fail);
+    });
+    if(!audios.length)finish(false);
   });
 }
 function ttsAudioUrl(text,voice){
@@ -837,26 +855,21 @@ function ttsFallback(text,voice,vol){
     return true;
   }catch(e){return false}
 }
-async function ttsPump(){
+function ttsPump(){
   if(ttsBusy||!ttsQueue.length)return;
   const job=ttsQueue.shift();ttsBusy=true;
   const rv=ttsAudioUrl(job.text,job.voice),g=ttsGoogleUrl(job.text,job.voice);
   ttsPrefetch(rv);
-  try{
-    // если файл уже скачан — играем мгновенно; иначе ждём не дольше 1,2 с
-    const blob=await ttsWaitBlob(rv,1200);
-    let ok=false;
-    if(blob)ok=await ttsPlayOnce(blob,job.vol,5000);
-    if(!ok)ok=await ttsPlayOnce(rv,job.vol,2500);
-    if(!ok)ok=await ttsPlayOnce(g,job.vol,4000);
+  // готовый blob — самый быстрый вариант; иначе сразу гоняем оба источника
+  const blob=ttsBlob(rv);
+  ttsPlayRace(blob?[blob,g]:[rv,g],job.vol,4500).then(ok=>{
     if(!ok)ttsFallback(job.text,job.voice,job.vol);
-  }finally{
-    ttsDropBlob(rv);
-    ttsAudio=null;ttsBusy=false;ttsPump();
-  }
+    ttsDropBlob(rv);ttsBusy=false;ttsPump();
+  });
 }
 function playOverlayTTS(p){
   if(!p)return;
+  if(p.d)try{console.debug('[tts] путь Twitch → оверлей: '+(Date.now()-Number(p.d))+' мс')}catch(_){}
   const text=String(p.text||'').replace(/\s+/g,' ').trim().slice(0,300);
   if(!text)return;
   const voice=String(p.voice||'Гоблин Б');
@@ -927,6 +940,16 @@ function ovSubscribe(){
     });
   }catch(e){ovRetry()}
 }
+// Пока оверлей открыт в OBS, раз в минуту прогреваем Edge Function: тогда
+// первое сообщение в чат не ждёт холодного старта Supabase.
+function warmBot(){
+  try{
+    fetch(SB_URL+'/functions/v1/twitch-bot?ping=1',{
+      headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'
+    }).catch(()=>{});
+  }catch(_){}
+}
+if(!DEMO){warmBot();setInterval(warmBot,60000);addEventListener('online',warmBot)}
 function connectOverlay(){
   fetchOverlay();ovSubscribe();
   if(!ovPoll)ovPoll=setInterval(fetchOverlay,20000);

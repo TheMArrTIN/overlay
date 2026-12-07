@@ -214,13 +214,19 @@ function alertPayload(type: string, ev: any) {
   return null;
 }
 
-async function pushOverlay(owner: string, channel: string, event: string, payload: unknown) {
-  const { data: sc } = await db.from("scenes").select("overlay_key").eq("user_id", owner).eq("name", channel).maybeSingle();
-  if (!sc?.overlay_key) return;
+async function pushOverlay(owner: string, channel: string, event: string, payload: unknown, key = "") {
+  // Ключ оверлея обычно уже лежит в кэше канала — не делаем лишний запрос
+  // к scenes на каждом сообщении.
+  let overlayKey = key;
+  if (!overlayKey) {
+    const { data: sc } = await db.from("scenes").select("overlay_key").eq("user_id", owner).eq("name", channel).maybeSingle();
+    overlayKey = sc?.overlay_key || "";
+  }
+  if (!overlayKey) return;
   const r = await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
     method: "POST",
     headers: { apikey: SERVICE, Authorization: "Bearer " + SERVICE, "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: [{ topic: "ov:" + sc.overlay_key, event, payload, private: true }] }),
+    body: JSON.stringify({ messages: [{ topic: "ov:" + overlayKey, event, payload, private: true }] }),
   });
   if (!r.ok) console.error("push " + event, r.status, await r.text());
 }
@@ -251,7 +257,7 @@ async function onAlert(type: string, ev: any) {
 // deno-lint-ignore no-explicit-any
 // Кэш настроек канала в памяти тёплого инстанса: убирает 2-3 запроса к базе
 // с каждого сообщения. 10 секунд — компромисс между скоростью и свежестью правок.
-type ChanCache = { owner: string; tts: any; cmds: Map<string, any>; at: number };
+type ChanCache = { owner: string; tts: any; cmds: Map<string, any>; overlayKey: string; at: number };
 const chanCache = new Map<string, ChanCache>();
 const CACHE_MS = 10000;
 
@@ -261,9 +267,10 @@ async function chanData(channel: string, force = false): Promise<ChanCache | nul
   const stR = await db.from("bot_settings").select("owner").eq("channel", channel).eq("enabled", true).limit(1).maybeSingle();
   const owner = stR.data?.owner as string | undefined;
   if (!owner) return null;
-  const [cmdR, modR] = await Promise.all([
+  const [cmdR, modR, scR] = await Promise.all([
     db.from("bot_commands").select("*").eq("channel", channel).eq("enabled", true).eq("owner", owner),
     db.from("bot_modules").select("tts").eq("owner", owner).eq("channel", channel).maybeSingle(),
+    db.from("scenes").select("overlay_key").eq("user_id", owner).eq("name", channel).maybeSingle(),
   ]);
   const cmds = new Map<string, any>();
   // Основные имена важнее синонимов: сначала заполняем их, потом добавляем
@@ -277,7 +284,7 @@ async function chanData(channel: string, force = false): Promise<ChanCache | nul
       if (key && !cmds.has(key)) cmds.set(key, row);
     }
   }
-  const out = { owner, tts: modR.data?.tts, cmds, at: Date.now() };
+  const out = { owner, tts: modR.data?.tts, cmds, overlayKey: String(scR.data?.overlay_key || ""), at: Date.now() };
   chanCache.set(channel, out);
   return out;
 }
@@ -315,7 +322,10 @@ async function onMessage(ev: any) {
           text: args.slice(0, 300),
           voice: String(tts.voice || ""),
           vol: Math.max(0, Math.min(100, Number(tts.volume ?? 80))),
-        });
+          // время получения вебхука: оверлей пишет в консоль, сколько шло
+          // сообщение от Twitch до момента воспроизведения
+          d: now,
+        }, data.overlayKey);
         // Подтверждение в чат больше не отправляем: оно только задерживало
         // обработку и засоряло чат. TTS просто звучит в оверлее.
       }
