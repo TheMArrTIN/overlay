@@ -796,7 +796,7 @@ function ttsDropBlob(url){const b=ttsBlob(url);if(b){try{URL.revokeObjectURL(b)}
 // Гонка источников: оба mp3 запускаются одновременно без звука. Как только
 // первый реально заиграл — включаем его, остальные ставим на паузу. Так старт
 // равен самому быстрому источнику, а не сумме таймаутов.
-function ttsPlayRace(srcs,vol,timeoutMs,rate){
+function ttsPlayRace(srcs,vol,timeoutMs){
   return new Promise(resolve=>{
     let done=false,winner=null,fails=0,guard=0;
     const audios=[];
@@ -806,13 +806,16 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
       resolve(ok);
     };
     guard=setTimeout(()=>finish(false),timeoutMs);
-    srcs.forEach(url=>{
+    srcs.forEach(item=>{
+      const url=typeof item==='string'?item:item.url;
+      const pbr=Number(typeof item==='string'?1:item.pbr)||1;
       let a;
       try{a=new Audio();}catch(e){fails++;return}
       audios.push(a);a.preload='auto';a.volume=0;
-      // playbackRate одинаково замедляет и ResponsiveVoice, и Google; Chromium
-      // сохраняет высоту голоса, поэтому звучит естественно.
-      try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=speed}catch(_){}
+      // Для ResponsiveVoice pbr=1: он сам синтезирует с нужной скоростью и звучит
+      // чисто. Для Google pbr<1: у него нет параметра скорости, иначе он всегда
+      // говорит в обычном темпе.
+      try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=pbr}catch(_){}
       let marked=false;
       const fail=()=>{
         if(done||winner||marked)return;
@@ -823,8 +826,8 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
         if(done||winner)return;
         winner=a;
         clearTimeout(guard);
-        try{a.volume=vol;a.playbackRate=speed;a.defaultPlaybackRate=speed}catch(_){}
-        try{console.info('[tts] играет '+url.slice(0,30)+' темп='+speed+' длина='+a.duration.toFixed(2)+' с')}catch(_){}
+        try{a.volume=vol;a.playbackRate=pbr;a.defaultPlaybackRate=pbr}catch(_){}
+        try{console.info('[tts] играет '+url.slice(0,30)+' темп='+pbr+' длина='+a.duration.toFixed(2)+' с')}catch(_){}
         audios.forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});
         // страховка, если onended почему-то не придёт
         guard=setTimeout(()=>finish(true),45000);
@@ -833,7 +836,7 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
       a.onerror=()=>{if(a===winner)finish(true);else fail()};
       try{a.src=url}catch(e){fail();return}
       // playbackRate иногда сбрасывается при загрузке нового src — ставим ещё раз
-      try{a.playbackRate=speed;a.defaultPlaybackRate=speed}catch(_){}
+      try{a.playbackRate=pbr;a.defaultPlaybackRate=pbr}catch(_){}
       let r;
       try{r=a.play()}catch(e){fail();return}
       if(r&&r.catch)r.catch(fail);
@@ -841,11 +844,12 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
     if(!audios.length)finish(false);
   });
 }
-function ttsAudioUrl(text,voice){
+function ttsAudioUrl(text,voice,rate){
   const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
-  // rate=1: темп задаётся playbackRate, иначе источники звучали бы по-разному
+  const r=Number(rate);
+  const speed=Number.isFinite(r)&&r>=0.3&&r<=1.5?r:cfg.rate;
   return 'https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(text)+
-    '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate=1&vol=1';
+    '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+speed+'&vol=1';
 }
 // запасной источник mp3: у него нет выбора тембра, но он стабильно отдаёт звук
 function ttsGoogleUrl(text,voice){
@@ -870,11 +874,15 @@ function ttsFallback(text,voice,vol,rate){
 function ttsPump(){
   if(ttsBusy||!ttsQueue.length)return;
   const job=ttsQueue.shift();ttsBusy=true;
-  const rv=ttsAudioUrl(job.text,job.voice),g=ttsGoogleUrl(job.text,job.voice);
+  const want=num(job.rate,0,0.3,1.5)||0;
+  const rv=ttsAudioUrl(job.text,job.voice,want),g=ttsGoogleUrl(job.text,job.voice);
+  // Google не умеет менять скорость в адресе, поэтому ему задаём playbackRate.
+  const gRate=want||0.62;
   ttsPrefetch(rv);
   // готовый blob — самый быстрый вариант; иначе сразу гоняем оба источника
   const blob=ttsBlob(rv);
-  ttsPlayRace(blob?[blob,g]:[rv,g],job.vol,4500,job.rate).then(ok=>{
+  const srcs=blob?[{url:blob,pbr:1},{url:g,pbr:gRate}]:[{url:rv,pbr:1},{url:g,pbr:gRate}];
+  ttsPlayRace(srcs,job.vol,4500).then(ok=>{
     if(!ok)ttsFallback(job.text,job.voice,job.vol,job.rate);
     ttsDropBlob(rv);ttsBusy=false;ttsPump();
   });
@@ -897,7 +905,7 @@ function playOverlayTTS(p){
     parts.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim();
   }
   if(rest)parts.push(rest);
-  parts.forEach(t=>{ttsQueue.push({text:t,voice,vol,rate});ttsPrefetch(ttsAudioUrl(t,voice))});
+  parts.forEach(t=>{ttsQueue.push({text:t,voice,vol,rate});ttsPrefetch(ttsAudioUrl(t,voice,rate))});
   ttsPump();
 }
 // Один и тот же текст приходит двумя путями (IRC и функция). Играем только

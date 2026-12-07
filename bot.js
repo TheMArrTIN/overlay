@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=15"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=16"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -778,10 +778,10 @@ function speakTts(text,voice,vol,rate){
   };
   try{
     const url='https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(String(text||''))+
-      '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate=1&vol=1';
+      '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+sp+'&vol=1';
     const a=new Audio(url);
     a.volume=v;
-    try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=sp}catch(_){}
+    try{a.preservesPitch=true}catch(_){}
     a.onerror=speakFallback;
     const p=a.play();
     if(p&&p.catch)p.catch(speakFallback);
