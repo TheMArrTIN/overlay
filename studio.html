@@ -13,7 +13,7 @@
     document.documentElement.classList.add('perf-lite');
 }catch(e){}})();
 </script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src https: data: blob:; media-src 'self' https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co wss://ycqczfrphjhsnelivact.supabase.co https://7tv.io https://api.twitch.tv https://player.twitch.tv https://unavatar.io https://id.twitch.tv; frame-src https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src https: data: blob:; media-src 'self' https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co wss://ycqczfrphjhsnelivact.supabase.co https://7tv.io https://api.twitch.tv https://player.twitch.tv https://unavatar.io https://id.twitch.tv https://code.responsivevoice.org https://translate.google.com wss://irc-ws.chat.twitch.tv; frame-src https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="mosaic.css?v=2">
@@ -758,7 +758,7 @@ function onMsg(e,p){
     const el=$('#ovz').querySelector('[data-id="'+it.id+'"]');if(el)fill(el,it)}}
   else if(e==='cur'){lastLive=Date.now();curShow(p)}
   else if(e==='alert'){fireAlert(p)}
-  else if(e==='tts'){playOverlayTTS(p)}
+  else if(e==='tts'){ttsSay(p)}
 }
 if(bc)bc.onmessage=m=>{try{onMsg(m.data.e,m.data.p)}catch(_){}};
 
@@ -773,6 +773,10 @@ const TTS_VOICE_MAP={
   'Олег':{tl:'ru-RU',pitch:0.45,rate:0.9}
 };
 let ttsQueue=[],ttsBusy=false;
+// Прямой приём TTS из чата Twitch (IRC) в оверлее. Это убирает задержку
+// Supabase-функции: сообщение приходит в OBS почти сразу. Если прямой канал
+// недоступен, остаётся старый путь через broadcast функции.
+let ttsDirect=false,ttsCfg=null,ttsSock=null,ttsLast=0,ttsRecentText='',ttsRecentAt=0;
 // Заранее скачиваем mp3 в память: потоковый mp3 в OBS иногда стартует
 // несколько секунд, а готовый blob играет сразу.
 const ttsBlobs=new Map();
@@ -885,6 +889,85 @@ function playOverlayTTS(p){
   parts.forEach(t=>{ttsQueue.push({text:t,voice,vol});ttsPrefetch(ttsAudioUrl(t,voice))});
   ttsPump();
 }
+// Один и тот же текст приходит двумя путями (IRC и функция). Играем только
+// первый, второй в течение 5 секунд считаем дублем.
+function ttsSay(p){
+  if(!p)return;
+  const tx=String(p.text||'');
+  const now=Date.now();
+  if(tx===ttsRecentText&&now-ttsRecentAt<5000)return;
+  ttsRecentText=tx;ttsRecentAt=now;
+  playOverlayTTS(p);
+}
+// ---- TTS напрямую из IRC Twitch ----
+const TTS_IRC_RANK={subscriber:1,founder:1,vip:2,moderator:3,broadcaster:4};
+const TTS_PERM_RANK={all:0,sub:1,vip:2,mod:3,broadcaster:4};
+async function ttsLoadCfg(){
+  if(!keyed)return;
+  try{
+    const r=await getSB().rpc('get_overlay_tts',{k:OKEY});
+    if(r.error||!r.data)return;
+    const prev=(ttsCfg&&ttsCfg.channel)||'';
+    ttsCfg=r.data;
+    if(ttsCfg.channel&&ttsCfg.channel!==prev){ttsIrcClose();ttsIrcStart()}
+  }catch(e){}
+}
+function ttsIrcClose(){
+  const s=ttsSock;ttsSock=null;ttsDirect=false;
+  if(s){try{s.onclose=null;s.close()}catch(_){}}
+}
+function ttsIrcStart(){
+  if(!ttsCfg||!ttsCfg.channel)return;
+  if(ttsSock&&(ttsSock.readyState===0||ttsSock.readyState===1))return;
+  let ws;
+  try{ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443')}catch(e){return}
+  ttsSock=ws;
+  const chan=String(ttsCfg.channel).toLowerCase();
+  const nick='justinfan'+(10000+Math.floor(Math.random()*80000));
+  ws.onopen=()=>{
+    try{
+      ws.send('PASS SCHMOOPIIE');
+      ws.send('NICK '+nick);
+      ws.send('CAP REQ :twitch.tv/tags');
+      ws.send('JOIN #'+chan);
+    }catch(e){}
+  };
+  ws.onmessage=ev=>{
+    String((ev&&ev.data)||'').split('\r\n').forEach(line=>{
+      if(!line)return;
+      if(line.indexOf('PING')===0){try{ws.send('PONG '+line.slice(5))}catch(_){}return}
+      if(line.indexOf(' 366 ')>=0&&ttsSock===ws){ttsDirect=true;return}
+      let rest=line,tags={};
+      if(rest.charAt(0)==='@'){
+        const sp=rest.indexOf(' '),raw=rest.slice(1,sp);
+        rest=rest.slice(sp+1);
+        raw.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)tags[p.slice(0,i)]=p.slice(i+1)});
+      }
+      const m=/^:([^!\s]+)![^ ]+ PRIVMSG #[^ ]+ :([\s\S]*)$/.exec(rest);
+      if(m)ttsIrcMsg(tags,String(m[1]||'').toLowerCase(),m[2]);
+    });
+  };
+  ws.onclose=()=>{
+    if(ttsSock===ws){ttsSock=null;ttsDirect=false;setTimeout(ttsIrcStart,5000)}
+  };
+  ws.onerror=()=>{try{ws.close()}catch(_){}};
+}
+function ttsIrcMsg(tags,login,text){
+  const c=ttsCfg;
+  if(!c||!c.enabled||!c.tts||c.tts.enabled!==true)return;
+  if(!text||text.charAt(0)!=='!')return;
+  const name=text.slice(1).split(/\s+/)[0].toLowerCase();
+  if(!name||name!==String(c.tts.command||'tts').toLowerCase())return;
+  const args=text.slice(1+name.length).trim();
+  if(!args)return;
+  let rank=0;
+  String(tags.badges||'').split(',').forEach(b=>{const id=b.split('/')[0];rank=Math.max(rank,TTS_IRC_RANK[id]||0)});
+  if(rank<(TTS_PERM_RANK[c.tts.permission||'all']||0))return;
+  const cd=Math.max(0,Number(c.tts.cooldown)||0)*1000,now=Date.now();
+  if(now-ttsLast<cd)return;
+  ttsLast=now;
+  ttsSay({text:args.slice(0,300),voice:String(c.tts.voice||''),vol:Math.max(0,Math.min(100,Number(c.tts.volume??80))),d:now});
+}
 let SB=null;
 // ---- запоминание входа: копия refresh-токена и восстановление, если штатная сессия пропала ----
 let authM='pw';try{authM=localStorage.getItem('hs-am')||'pw'}catch(e){}
@@ -952,7 +1035,9 @@ function warmBot(){
 if(!DEMO){warmBot();setInterval(warmBot,60000);addEventListener('online',warmBot)}
 function connectOverlay(){
   fetchOverlay();ovSubscribe();
+  ttsLoadCfg();
   if(!ovPoll)ovPoll=setInterval(fetchOverlay,20000);
+  setInterval(ttsLoadCfg,30000);
   addEventListener('online',()=>{ovTry=0;ovSubscribe();fetchOverlay()});
   addEventListener('offline',()=>{ovTry=0});
 }
