@@ -217,7 +217,7 @@ async function reconnect(d,ch){
     // вернувшись с Twitch, продолжим добавление этого канала автоматически
     if(ch)sessionStorage.setItem('bot-pending',ch);
     await P().sb.auth.signInWithOAuth({provider:'twitch',options:{
-      scopes:'user:read:email user:read:moderated_channels channel:bot',
+      scopes:'user:read:email user:read:moderated_channels',
       redirectTo:location.origin+location.pathname+location.hash}});
   }catch(e){try{sessionStorage.removeItem('bot-pending')}catch(x){}P().toast('Не удалось открыть Twitch')}
 }
