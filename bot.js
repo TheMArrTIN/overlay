@@ -33,7 +33,7 @@ const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {u
 const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,reply:true,response:'{user}, озвучиваю: {text}'};
 const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
 const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
-const B={state:'idle',own:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
+const B={state:'idle',own:'',uid:'',channel:'',channels:[],enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',syncCode:'',mods:blankMods()};
 const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,tts:false,ttsVoice:'',ttsVol:80});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
@@ -51,6 +51,7 @@ const $id=id=>document.getElementById(id);
 const SV={
   bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/>',
   edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -144,8 +145,10 @@ function css(){
 
 async function loadChannelData(){
   const {sb,tmo}=P();
+  let q=sb.from('bot_settings').select('enabled').eq('channel',B.channel);
+  if(B.uid)q=q.eq('owner',B.uid);
   const [a,b]=await tmo(Promise.all([
-    sb.from('bot_settings').select('enabled').eq('channel',B.channel).maybeSingle(),
+    q.maybeSingle(),
     sb.from('bot_commands').select('*').eq('channel',B.channel).order('name')]),12000);
   if(a.error)throw a.error;if(b.error)throw b.error;
   B.enabled=!!(a.data&&a.data.enabled);B.cmds=b.data||[];
@@ -155,7 +158,9 @@ async function loadModules(){
   const {sb}=P();
   B.mods=blankMods();
   try{
-    const r=await sb.from('bot_modules').select('notifications,tts').eq('channel',B.channel).maybeSingle();
+    let q=sb.from('bot_modules').select('notifications,tts').eq('channel',B.channel);
+    if(B.uid)q=q.eq('owner',B.uid);
+    const r=await q.maybeSingle();
     if(r.error||!r.data)return;
     const n=r.data.notifications,t=r.data.tts;
     if(n&&typeof n==='object')B.mods.notif={enabled:n.enabled!==false,texts:Object.assign({},NOTIF_DEFAULT,n.texts||{})};
@@ -179,16 +184,36 @@ function saveModules(note){
 }
 
 async function load(){
-  const {sb,tmo}=P();B.state='loading';
+  const {sb,tmo}=P();B.state='loading';B.syncCode='';
   try{
-    const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami',twitch_token:await twToken()}}),15000);
+    const token=await twToken();
+    try{B.uid=((await sb.auth.getUser()).data.user||{}).id||''}catch(e){B.uid=''}
+    const w=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'whoami',twitch_token:token}}),15000);
     if(w.error||!w.data||!w.data.channel)throw w.error||new Error('whoami');
     B.own=String(w.data.channel).toLowerCase();
-    const r=await tmo(sb.from('bot_settings').select('channel,enabled').order('channel'),12000);
-    if(r.error)throw r.error;
+
+    // Каналы берём не из базы, а из Twitch: свой канал + каналы, где у вас есть
+    // модераторские права. Ручное добавление произвольного ника убрано.
+    let moderated=[];
+    try{
+      const m=await tmo(sb.functions.invoke('twitch-bot',{body:{action:'moderated',twitch_token:token}}),20000);
+      let md=m.data;
+      if(m.error){const j=await errData(m.error);if(j)md=j;else throw m.error}
+      if(md&&md.ok&&Array.isArray(md.moderated))moderated=md.moderated.map(normCh).filter(Boolean);
+      else if(md&&md.code)B.syncCode=md.code;
+    }catch(e){B.syncCode=B.syncCode||'twitch_api'}
+
+    let rows=[];
+    if(B.uid){
+      try{
+        const r=await tmo(sb.from('bot_settings').select('channel,enabled').eq('owner',B.uid),12000);
+        if(!r.error)rows=r.data||[];
+      }catch(e){}
+    }
+    const allowed=new Set([B.own,...moderated].filter(Boolean));
     const map=new Map();
-    (r.data||[]).forEach(x=>{if(x&&x.channel)map.set(x.channel,{channel:x.channel,enabled:!!x.enabled})});
-    if(!map.has(B.own))map.set(B.own,{channel:B.own,enabled:false});
+    allowed.forEach(ch=>map.set(ch,{channel:ch,enabled:false}));
+    rows.forEach(x=>{if(x&&x.channel&&allowed.has(x.channel))map.set(x.channel,{channel:x.channel,enabled:!!x.enabled})});
     B.channels=[...map.values()];
     if(!B.channels.some(c=>c.channel===B.channel))B.channel=B.own;
     sortChs();
@@ -210,7 +235,7 @@ async function reconnect(d,ch){
   const go=await P().modal.confirm({
     title:'Нужен доступ к Twitch',
     text:(d&&d.code==='need_scope'?'Twitch не выдал нужное разрешение. ':'')+
-      'Чтобы проверить ваши права, нужно заново войти через Twitch и разрешить чтение списка каналов. После входа панель сама продолжит добавление канала.',
+      'Чтобы видеть каналы, где вы модератор, нужно заново войти через Twitch и разрешить чтение списка модерируемых каналов. После входа список обновится автоматически.',
     confirm:'Переподключить Twitch',cancel:'Позже'});
   if(!go)return;
   try{
@@ -302,7 +327,7 @@ async function enableChannel(ch){
       await loadChannelData();
       await loadModules();
       B.state='ok';
-      toast('Бот добавлен на канал '+ch);
+      toast('Бот включён на канале '+ch);
       return true;
     }
     if(d&&d.code==='need_perm'){
@@ -311,31 +336,10 @@ async function enableChannel(ch){
       return false;
     }
     if(d&&!d.ok&&d.code){if(await failModal(d,ch))return false}
-    toast((d&&d.error)||'Не удалось добавить канал');
+    toast((d&&d.error)||'Не удалось включить бота на канале');
     return false;
-  }catch(e){toast((await errMsg(e))||'Не удалось добавить канал');return false}
+  }catch(e){toast((await errMsg(e))||'Не удалось включить бота на канале');return false}
   finally{B.busy=false;refresh()}
-}
-
-async function addChannel(){
-  if(B.adding||B.busy)return;B.adding=true;
-  try{
-    const v=await P().modal.prompt({
-      title:'Добавить канал',
-      text:'Ник Twitch-канала, где вы бродкастер или модератор. Мы проверим ваши права в Twitch, после чего бот сможет отвечать на команды и на этом канале.',
-      placeholder:'например, shroud',confirm:'Добавить',
-      validate:v=>{
-        const ch=normCh(v);
-        if(!ch)return 'Введите ник канала';
-        if(!/^[a-z0-9_]{1,25}$/.test(ch))return 'Ник: до 25 символов, буквы, цифры и «_»';
-        if(B.channels.some(c=>c.channel===ch))return 'Этот канал уже добавлен';
-        return '';
-      }});
-    if(v==null)return;
-    const ch=normCh(v);
-    if(B.channels.some(c=>c.channel===ch)){B.channel=ch;refresh();return}
-    await enableChannel(ch);
-  }finally{B.adding=false}
 }
 
 async function switchChannel(ch){
@@ -348,7 +352,7 @@ async function switchChannel(ch){
 async function removeChannel(){
   if(B.busy||B.channel===B.own)return;
   const ch=B.channel;
-  const ok=await P().modal.confirm({title:'Убрать канал #'+ch+'?',text:'Бот перестанет отвечать в чате этого канала. Команды сохранятся и вернутся, если добавить канал снова.',confirm:'Убрать',danger:true});
+  const ok=await P().modal.confirm({title:'Убрать канал #'+ch+'?',text:'Бот перестанет отвечать в чате этого канала. Команды сохранятся и вернутся, если включить бота снова.',confirm:'Убрать',danger:true});
   if(!ok)return;
   B.busy=true;refresh();
   try{
@@ -613,7 +617,7 @@ function page(f){
     const r=el('div','rw');r.append(btn('bp','Повторить','retry'));bx.append(r);f.append(bx);return}
 
   const chb=el('div','bt-ch');
-  const chh=el('div','bt-chh');chh.append(el('span',0,'Каналы'),el('span','sp'),btn('bt-tb','Добавить канал','addch',0,'plus'));
+  const chh=el('div','bt-chh');chh.append(el('span',0,'Каналы'),el('span','sp'),btn('bt-tb','Обновить','sync',0,'refresh'));
   const chips=el('div','bt-chips');
   B.channels.forEach(c=>{
     const b=el('button','bt-chtab'+(c.channel===B.channel?' on':''));
@@ -624,12 +628,23 @@ function page(f){
     if(c.channel===B.channel)b.setAttribute('aria-current','page');
     chips.append(b);
   });
-  chb.append(chh,chips);f.append(chb);
+  chb.append(chh,chips);
+  const hint=el('p','bt-hint');
+  hint.style.margin='8px 0 0';
+  hint.textContent='Здесь только ваш канал и каналы, где вам выдали модератора. Список берётся из Twitch.';
+  chb.append(hint);
+  if(B.syncCode==='need_scope'||B.syncCode==='need_twitch'){
+    const rr=el('div','bt-row');rr.style.marginTop='8px';
+    rr.append(el('small','bt-hint',B.syncCode==='need_scope'?'Не хватает разрешения Twitch на список каналов.':'Twitch-токен просрочен — обновите доступ.'));
+    const rb=btn('bt-tb','Разрешить Twitch','relink',0,'refresh');rb.style.marginLeft='auto';rr.append(rb);
+    chb.append(rr);
+  }
+  f.append(chb);
 
   const st=el('section','bt-st'+(B.enabled?' on':'')),ic=el('span','bt-ic'),tx=el('div','tx');ic.innerHTML=ico('bot',22);
   const s=el('div','bt-s');s.append(el('span','bt-dot'),el('span',0,B.busy?'Подождите…':B.enabled?'Включён · отвечает на команды в чате':'Выключен'));
   tx.append(el('b',0,'Бот на канале '+B.channel),s);
-  if(!B.enabled&&!B.busy)tx.append(el('small',0,B.channel===B.own?'При включении проверим права бота на канале':'Канал добавлен с вашего аккаунта · права проверены в Twitch'));
+  if(!B.enabled&&!B.busy)tx.append(el('small',0,B.channel===B.own?'При включении проверим права бота на канале':'Вы модератор этого канала · включите бота, чтобы он отвечал в чате'));
   if(B.channel!==B.own)st.append(ic,tx,rowBtn('Убрать','rmch',0,'trash',true),sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
   else st.append(ic,tx,sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
   f.append(st);
@@ -767,7 +782,8 @@ document.addEventListener('click',e=>{
     case'new':openForm();break;
     case'edit':openForm(id);break;
     case'switch':switchChannel(t.dataset.ch);break;
-    case'addch':addChannel();break;
+    case'sync':load();break;
+    case'relink':reconnect({code:B.syncCode==='need_scope'?'need_scope':'need_twitch'});break;
     case'rmch':removeChannel();break;
     case'tab':setTab(t.dataset.t);break;
   }

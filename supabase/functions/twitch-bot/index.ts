@@ -565,6 +565,31 @@ async function isModerator(u: TwitchTok, token: string, channel: string): Promis
   return false;
 }
 
+// Все каналы, где пользователь модератор (для синхронизации списка в панели).
+// Возвращает список логинов, либо "scope"/"api" при проблемах с токеном или Twitch.
+async function moderatedLogins(u: TwitchTok, token: string): Promise<string[] | "scope" | "api"> {
+  if (!u.scopes.includes("user:read:moderated_channels")) return "scope";
+  const out: string[] = [];
+  let after = "";
+  for (let i = 0; i < 10; i++) {
+    const r = await fetch(
+      "https://api.twitch.tv/helix/moderation/channels?user_id=" + encodeURIComponent(u.id) +
+        (after ? "&after=" + encodeURIComponent(after) : ""),
+      { headers: { "Client-Id": u.clientId, Authorization: "Bearer " + token } },
+    );
+    if (r.status === 401 || r.status === 403) return "scope";
+    if (r.status !== 200) return "api";
+    const j = await r.json();
+    for (const c of j?.data || []) {
+      const l = String(c.broadcaster_login || "").toLowerCase();
+      if (l) out.push(l);
+    }
+    after = j?.pagination?.cursor || "";
+    if (!after) break;
+  }
+  return out;
+}
+
 // Права, которые уже записаны в нашей базе: владелец сцены канала или
 // назначенный модератор. Тогда повторный вход в Twitch не нужен.
 const cleanLogin = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 25);
@@ -698,6 +723,29 @@ async function manage(req: Request) {
       .select("channel,enabled,twitch_id").eq("owner", user.id).order("channel");
     if (error) return json({ ok: false, error: "Не удалось загрузить каналы" }, 500);
     return json({ ok: true, own, channels: data || [] });
+  }
+
+  if (body.action === "moderated") {
+    if (!token) {
+      return json({
+        ok: false, code: "need_twitch",
+        error: "Нужно заново войти через Twitch, чтобы прочитать список каналов с модераторскими правами.",
+      });
+    }
+    if (!tokenUserInfo) {
+      return json({ ok: false, code: "need_twitch", error: "Twitch-токен просрочен. Переподключите Twitch." });
+    }
+    const mods = await moderatedLogins(tokenUserInfo, token);
+    if (mods === "scope") {
+      return json({
+        ok: false, code: "need_scope",
+        error: "Нужно разрешение Twitch «user:read:moderated_channels», чтобы получить каналы, где вы модератор.",
+      });
+    }
+    if (mods === "api") {
+      return json({ ok: false, code: "twitch_api", error: "Twitch не отдал список каналов. Попробуйте обновить позже." });
+    }
+    return json({ ok: true, own, moderated: mods });
   }
 
   if (body.action === "alerts_list") {
