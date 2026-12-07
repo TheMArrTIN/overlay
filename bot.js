@@ -235,6 +235,15 @@ async function failModal(d,ch){
   if(code==='no_identity'){
     await P().modal.alert({title:'Не удалось подтвердить аккаунт',text:d.error||'Войдите через Twitch заново и повторите попытку.'});return true;
   }
+  if(code==='need_bot_scope'){
+    const miss=(d.missing||[]).join(', ')||'user:bot';
+    const go=await P().modal.confirm({
+      title:'Токену бота не хватает прав',
+      text:'Это не про модерацию канала. Для EventSub через webhook аккаунт бота должен выдать приложению scope user:bot. Не хватает: '+miss+'. Нажмите «Авторизовать бота», войдите аккаунтом OverllayPlus, подтвердите доступ и замените BOT_ACCESS_TOKEN и BOT_REFRESH_TOKEN в секретах Supabase. Потом включите бота заново.',
+      confirm:'Авторизовать бота',cancel:'Позже'});
+    if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
+    return true;
+  }
   if(code==='need_bot_token'){
     const go=await P().modal.confirm({
       title:'Чат-бот не авторизован',
@@ -264,7 +273,7 @@ async function toggle(){
     if(r.error){const j=await errData(r.error);if(j)d=j;else throw r.error}
     if(d&&d.code==='need_perm'){
       B.busy=false;refresh();
-      const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Нажмите «Выдать права» и подтвердите доступ в Twitch (войдите под аккаунтом своего канала). Вернувшись в панель, включите бота ещё раз. Либо просто добавьте бота в модераторы: /mod ник_бота',confirm:'Выдать права',cancel:'Позже'});
+      const go=await P().modal.confirm({title:'Twitch отклонил подписку',text:(d.error||'Twitch не дал создать подписку на чат.')+' Если бот уже модератор — дело не в модерации. Нажмите «Выдать права» и подтвердите доступ под аккаунтом своего канала, затем включите бота ещё раз.',confirm:'Выдать права',cancel:'Позже'});
       if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
       return;
     }
@@ -297,7 +306,7 @@ async function enableChannel(ch){
       return true;
     }
     if(d&&d.code==='need_perm'){
-      const go=await P().modal.confirm({title:'Боту нужны права на канале',text:'Бот пока не может писать в чат канала «'+ch+'». Попросите бродкастера выдать боту права: добавьте бота в модераторы (/mod ник_бота) или нажмите «Выдать права» и подтвердите доступ под аккаунтом канала.',confirm:'Выдать права',cancel:'Позже'});
+      const go=await P().modal.confirm({title:'Twitch отклонил подписку',text:(d.error||'Бот пока не может читать чат канала «'+ch+'».')+' Если бот уже модератор — дело не в модерации. Нажмите «Выдать права» и подтвердите доступ под аккаунтом канала.',confirm:'Выдать права',cancel:'Позже'});
       if(go&&d.auth_url)window.open(d.auth_url,'_blank','noopener');
       return false;
     }

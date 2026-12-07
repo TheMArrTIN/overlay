@@ -368,7 +368,9 @@ function botAuthUrl() {
   return "https://id.twitch.tv/oauth2/authorize?client_id=" + encodeURIComponent(CID) +
     "&redirect_uri=" + encodeURIComponent(CALLBACK) +
     "&response_type=code&force_verify=true&state=botauth&scope=" +
-    encodeURIComponent("user:read:chat user:write:chat");
+    // user:bot обязателен для app access token: без него EventSub отвечает 403,
+    // даже если бот уже модератор канала.
+    encodeURIComponent("user:read:chat user:write:chat user:bot");
 }
 
 async function botAuthReturn(req: Request) {
@@ -445,8 +447,10 @@ async function botStatus() {
       const scopes = Array.isArray(vj.scopes) ? vj.scopes.join(" ") : "нет";
       out.push("Токен принадлежит аккаунту: " + login + " (id " + uid + ")");
       out.push("Права токена: " + scopes);
-      if (!/user:read:chat/.test(scopes) || !/user:write:chat/.test(scopes)) {
-        out.push("!!! В токене нет user:read:chat и/или user:write:chat — получи токен заново через ?bot=1.");
+      if (!/user:read:chat/.test(scopes) || !/user:write:chat/.test(scopes) || !/user:bot/.test(scopes)) {
+        const miss = ["user:read:chat", "user:write:chat", "user:bot"].filter((s) => !scopes.split(" ").includes(s));
+        out.push("!!! В токене нет: " + miss.join(", ") + " — получи токен заново через ?bot=1.");
+        out.push("    Для webhook-подписок EventSub нужны ВСЕ три scope, особенно user:bot.");
       }
     }
   } catch (e) {
@@ -772,16 +776,35 @@ async function manage(req: Request) {
       }, 502);
     }
   } else if (sr.status === 401 || sr.status === 403) {
-    // у бота нет прав на канале: нужна авторизация стримера (channel:bot) или модерка
     const detail = await sr.text();
     console.error("eventsub create", sr.status, detail, "bot_id=" + bid, "broadcaster=" + tid);
-    const hasBotToken = !!(await botToken());
+    const bt = await botToken();
+    if (!bt) {
+      return json({
+        ok: false, code: "need_bot_token",
+        auth_url: CALLBACK + "?bot=1", detail,
+        error: "Не задан токен аккаунта-бота (BOT_ACCESS_TOKEN). Получи его через ?bot=1.",
+      });
+    }
+    // Для app access token Twitch требует у аккаунта бота scope user:bot.
+    // Без него будет 403 даже если бот уже модератор канала.
+    let scopes: string[] = [];
+    try {
+      const vr = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: "OAuth " + bt } });
+      if (vr.ok) scopes = (await vr.json()).scopes || [];
+    } catch (_) { /* проверим по общей ошибке ниже */ }
+    const missing = ["user:read:chat", "user:write:chat", "user:bot"].filter((s) => !scopes.includes(s));
+    if (missing.length) {
+      return json({
+        ok: false, code: "need_bot_scope", missing,
+        auth_url: CALLBACK + "?bot=1", detail,
+        error: "Токену бота не хватает scope: " + missing.join(", ") + ". Это не про модерацию — для webhook EventSub обязателен user:bot. Переавторизуй бота через ?bot=1 и замени BOT_ACCESS_TOKEN и BOT_REFRESH_TOKEN.",
+      });
+    }
     return json({
-      ok: false, code: hasBotToken ? "need_perm" : "need_bot_token",
-      auth_url: hasBotToken ? authUrl("channel:bot") : CALLBACK + "?bot=1", detail,
-      error: hasBotToken
-        ? "Боту нужны права на вашем канале: выдайте их кнопкой или добавьте бота в модераторы (/mod ник_бота)."
-        : "Не задан токен аккаунта-бота (BOT_ACCESS_TOKEN с правами user:read:chat и user:write:chat), поэтому бот не может читать чат.",
+      ok: false, code: "need_perm",
+      auth_url: authUrl("channel:bot"), detail,
+      error: "Twitch отклонил подписку: " + detail.slice(0, 300),
     });
   } else {
     const detail = await sr.text();
