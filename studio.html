@@ -1224,7 +1224,7 @@ if(ov){
       else if(d.code==='need_perm'&&d.auth_url){window.open(d.auth_url,'_blank','noopener');toast('Разрешите доступ на Twitch и нажмите кнопку ещё раз')}
       else if(d.code==='need_twitch'||d.code==='need_scope'){
         const go=await modal.confirm({title:'Нужен доступ к Twitch',text:'Чтобы подключить события, переподключите Twitch и разрешите чтение каналов, где вы модератор. После входа вернитесь в студию и нажмите кнопку ещё раз.',confirm:'Переподключить Twitch',cancel:'Позже'});
-        if(go){try{await getSB().auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels',redirectTo:location.origin+location.pathname+location.search}})}catch(e){toast('Не удалось открыть Twitch')}}
+        if(go){try{await getSB().auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels channel:bot',redirectTo:location.origin+location.pathname+location.search}})}catch(e){toast('Не удалось открыть Twitch')}}
       }
       else toast(d.error||'Не удалось подключить события')
     }catch(e){toast('Не удалось: '+(e&&e.message||'ошибка'))}
@@ -2236,7 +2236,7 @@ if(ov){
     const sb=getSB();if(!sb){setAuErr('Не загрузился модуль входа. Проверьте интернет.');return}
     setAuErr('');setBusy(true);setAM('pw');
     try{
-      const r=await sb.auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels',redirectTo:location.origin+location.pathname+location.hash}});
+      const r=await sb.auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels channel:bot',redirectTo:location.origin+location.pathname+location.hash}});
       if(r&&r.error){setAuErr('Ошибка входа: '+r.error.message);setBusy(false)}
     }catch(e){setAuErr('Ошибка входа: '+((e&&e.message)||e));setBusy(false)}
   };
