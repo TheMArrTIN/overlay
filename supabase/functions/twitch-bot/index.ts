@@ -747,35 +747,66 @@ async function manage(req: Request) {
 
   const bid = await botId();
   // Для webhook-подписок Twitch требует ИМЕННО app access token (user token даёт
-  // 400 "auth must use app access token"). Scope user:read:chat при этом должен быть
-  // выдан приложению аккаунтом бота — он уже выдан через ?bot=1.
-  const sr = await helix("/eventsub/subscriptions", {
-    method: "POST",
-    body: JSON.stringify({
-      type: "channel.chat.message", version: "1",
-      condition: { broadcaster_user_id: tid, user_id: bid },
-      transport: { method: "webhook", callback: CALLBACK, secret: HOOK_SECRET },
-    }),
-  });
-  let subId: string | null = null;
-  if (sr.status === 202) {
-    subId = (await sr.json())?.data?.[0]?.id ?? null;
-  } else if (sr.status === 409) {
-    // Twitch не разрешает одновременно type и user_id — берём по типу и фильтруем сами.
+  // 400 "auth must use app access token"). Scope user:read:chat/user:bot выдаёт
+  // приложению аккаунт бота через ?bot=1.
+  const chatPayload = {
+    type: "channel.chat.message", version: "1",
+    condition: { broadcaster_user_id: tid, user_id: bid },
+    transport: { method: "webhook", callback: CALLBACK, secret: HOOK_SECRET },
+  };
+  const createChat = () => helix("/eventsub/subscriptions", { method: "POST", body: JSON.stringify(chatPayload) });
+  const findChat = async () => {
     const lr = await helix("/eventsub/subscriptions?type=channel.chat.message");
+    if (!lr.ok) return null;
     const lj = await lr.json();
-    subId = (lj?.data || []).find((s: { condition: { broadcaster_user_id: string; user_id?: string }; id: string }) =>
+    return (lj?.data || []).filter((s: { condition?: { broadcaster_user_id?: string; user_id?: string } }) =>
       s.condition?.broadcaster_user_id === tid && String(s.condition?.user_id || "") === bid
-    )?.id ?? null;
+    ) as { id: string; status?: string }[];
+  };
+
+  let subId: string | null = null;
+  let sr: Response | null = null;
+  // Сначала переиспользуем активную подписку, а отозванные/битые удаляем:
+  // иначе Twitch отвечает 409 и бот остаётся без событий.
+  try {
+    const same = await findChat();
+    if (same) {
+      const en = same.find((s) => s.status === "enabled");
+      if (en) subId = en.id;
+      else for (const s of same) await dropSub(s.id);
+    }
+  } catch (e) {
+    console.error("eventsub prelist", e);
+  }
+
+  if (!subId) {
+    sr = await createChat();
+    if (sr.status === 409) {
+      try {
+        const same = await findChat();
+        if (same) for (const s of same) await dropSub(s.id);
+      } catch (_) { /* ниже покажем понятную ошибку */ }
+      sr = await createChat();
+    }
+  }
+
+  if (subId) {
+    // Активная подписка уже есть — создавать новую не нужно.
+  } else if (sr && sr.status === 202) {
+    subId = (await sr.json())?.data?.[0]?.id ?? null;
     if (!subId) {
-      console.error("eventsub 409 without matching sub", { tid, bid, detail: JSON.stringify(lj).slice(0, 500) });
       return json({
-        ok: false, code: "eventsub_409", status: 409,
-        detail: "Twitch сообщил, что подписка уже есть, но найти её не удалось.",
-        error: "Twitch сообщил, что подписка уже есть, но найти её не удалось. Отключи бота и включи заново.",
+        ok: false, code: "eventsub_error", status: 202, detail: "Twitch не вернул id подписки.",
+        error: "Twitch создал подписку, но не вернул её ID. Включи бота ещё раз.",
       }, 502);
     }
-  } else if (sr.status === 401 || sr.status === 403) {
+  } else if (sr && sr.status === 409) {
+    return json({
+      ok: false, code: "eventsub_409", status: 409,
+      detail: "Twitch сообщил, что подписка уже есть, но активной среди них нет.",
+      error: "Twitch не даёт создать подписку: остались старые отозванные подписки. Попробуй ещё раз через минуту.",
+    }, 502);
+  } else if (sr && (sr.status === 401 || sr.status === 403)) {
     const detail = await sr.text();
     console.error("eventsub create", sr.status, detail, "bot_id=" + bid, "broadcaster=" + tid);
     const bt = await botToken();
@@ -806,7 +837,7 @@ async function manage(req: Request) {
       auth_url: authUrl("channel:bot"), detail,
       error: "Twitch отклонил подписку: " + detail.slice(0, 300),
     });
-  } else {
+  } else if (sr) {
     const detail = await sr.text();
     console.error("eventsub create", sr.status, detail, "bot_id=" + bid, "broadcaster=" + tid);
     return json({
@@ -814,8 +845,8 @@ async function manage(req: Request) {
       error: "Twitch ответил " + sr.status + ": " + detail.slice(0, 400),
     }, 502);
   }
-  // Новая подписка создана успешно — теперь удаляем старую
-  await dropSub(cur?.sub_id ?? null);
+  // Удаляем старую подписку, только если это не та, которую только что оставили активной.
+  if (cur?.sub_id && cur.sub_id !== subId) await dropSub(cur.sub_id);
   await db.from("bot_settings").upsert({ owner: user.id, channel, enabled: true, twitch_id: tid, sub_id: subId }, { onConflict: "owner,channel" });
   return json({ ok: true });
 }
