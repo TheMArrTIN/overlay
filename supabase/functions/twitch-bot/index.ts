@@ -976,6 +976,21 @@ async function ttsConfig(key: string) {
   });
 }
 
+// Прогрев: пинг должен не просто поднять инстанс, а сразу подготовить всё,
+// что нужно первому сообщению в чат, — токены Twitch и настройки каналов.
+// Иначе после простоя первое сообщение ждёт токен и базу и отвечает медленно.
+async function warm() {
+  try {
+    await Promise.allSettled([appToken(), botToken()]);
+    const { data: rows } = await db.from("bot_settings").select("channel").eq("enabled", true).limit(50);
+    await Promise.allSettled(
+      (rows || []).map((r) => chanData(String(r.channel || "").toLowerCase(), true)),
+    );
+  } catch (e) {
+    console.error("warm", e);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   // Бесплатный UptimeRobot умеет только HEAD и без своих заголовков, поэтому
@@ -986,6 +1001,11 @@ Deno.serve(async (req) => {
     // Лёгкий пинг для внешнего монитора/UptimeRobot и pg_cron: держит тёплый
     // инстанс функции, чтобы первый ответ в чат не ждал холодного старта.
     if (u.searchParams.get("ping") === "1") {
+      // Прогрев идёт в фоне: монитор получает 200 сразу и не считает функцию медленной.
+      // deno-lint-ignore no-explicit-any
+      const rt = (globalThis as any).EdgeRuntime;
+      const job = warm();
+      if (rt && rt.waitUntil) rt.waitUntil(job); else await job;
       return json({ ok: true, ts: Date.now() });
     }
     if (u.searchParams.get("tts")) return await ttsConfig(u.searchParams.get("tts") || "");
