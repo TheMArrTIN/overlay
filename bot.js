@@ -1,10 +1,10 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=8"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=11"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
 /* тема панели и структура меню (выполняется до инициализации app.html) */
 try{
-  const lk=document.createElement('link');lk.rel='stylesheet';lk.href='theme.css?v=2';document.head.append(lk);
+  const lk=document.createElement('link');lk.rel='stylesheet';lk.href='theme.css?v=3';document.head.append(lk);
   const sb=document.getElementById('sb');
   if(sb&&!sb.dataset.v2){
     sb.dataset.v2='1';
@@ -26,16 +26,18 @@ const TPL=[
   {name:'discord',response:'Наш Discord: https://discord.gg/...'},
   {name:'tg',response:'Telegram канала: https://t.me/...'},
   {name:'lurk',response:'{user} уходит в лёрк, приятного просмотра!'},
-  {name:'donate',response:'Поддержать стрим: https://...'},
-  {name:'tts',response:'{user}, ваше сообщение отправлено на озвучку.',permission:'all',cooldown:10,tts:true,ttsVoice:'Гоблин Б',ttsVol:80}];
+  {name:'donate',response:'Поддержать стрим: https://...'}];
 const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
 const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
 const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,reply:true,response:'{user}, озвучиваю: {text}'};
 const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
 const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
 const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
-const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,tts:false,ttsVoice:'',ttsVol:80});
+const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,aliases:[]});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
+// синонимы команды: буквы (включая кириллицу), цифры и «_», без «!»
+const normAlias=s=>String(s==null?'':s).trim().replace(/^!+/,'').toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'').slice(0,25);
+const ALIAS=/^[\p{L}\p{N}_]{1,25}$/u;
 const sortChs=()=>B.channels.sort((a,b)=>a.channel===B.own?-1:b.channel===B.own?1:a.channel.localeCompare(b.channel));
 function twSaved(){try{return JSON.parse(localStorage.getItem('hs-tw')||'null')}catch(e){return null}}
 function twRemember(s){try{if(s&&s.provider_token)localStorage.setItem('hs-tw',JSON.stringify({at:s.provider_token,rt:s.provider_refresh_token||'',exp:Date.now()+50*24*3600*1000}))}catch(e){}}
@@ -71,7 +73,7 @@ function css(){
   if($id('bt-css'))return;
   const s=el('style');s.id='bt-css';
   s.textContent=`
-.bt-st{display:flex;align-items:center;gap:16px;padding:20px 24px;border:1px solid var(--ln);border-radius:20px;background:rgba(255,255,255,.04);animation:up var(--d-base) var(--e) backwards}
+.bt-st{display:flex;align-items:center;gap:16px;padding:20px 24px;border:1px solid #242428;border-radius:20px;background:#131315;animation:up var(--d-base) var(--e) backwards}
 .bt-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:rgba(223,57,57,.16);color:var(--act)}
 .bt-st .tx{flex:1;min-width:0}.bt-st b{display:block;font-size:16px;line-height:22px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bt-s{display:flex;align-items:center;gap:8px;margin-top:2px;color:var(--t2)}
@@ -82,62 +84,66 @@ function css(){
 .bt-chh .sp{flex:1}
 .bt-ch .bt-tb{height:32px}
 .bt-chips{display:flex;flex-wrap:wrap;gap:8px}
-.bt-chtab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:rgba(255,255,255,.03);color:var(--t2);font-size:13px;font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),border-color var(--d-fast) var(--e)}
-.bt-chtab:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.bt-chtab{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid #242428;border-radius:12px;background:#151517;color:var(--t2);font-size:13px;font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),border-color var(--d-fast) var(--e)}
+.bt-chtab:hover{background:#202024;color:var(--t1)}
 .bt-chtab.on{border-color:rgba(223,57,57,.5);background:rgba(223,57,57,.13);color:var(--t1)}
 .bt-chtab .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--t3)}
 .bt-chtab .dot.on{background:#3ecf6e;box-shadow:0 0 0 3px rgba(62,207,110,.16)}
-.bt-sw{position:relative;flex:none;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#3a3a3e;transition:background-color var(--d-base) var(--e)}
+.bt-sw{position:relative;flex:none;width:48px;height:28px;padding:0;border:0;border-radius:14px;background:#2f2f34;transition:background-color var(--d-base) var(--e)}
 .bt-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform var(--d-base) var(--e)}
 .bt-sw[aria-checked=true]{background:var(--ac)}.bt-sw[aria-checked=true]::after{transform:translateX(20px)}
 .bt-sw.sm{width:40px;height:24px;border-radius:12px}.bt-sw.sm::after{width:18px;height:18px}.bt-sw.sm[aria-checked=true]::after{transform:translateX(16px)}
 .bt-sw[disabled]{opacity:.5;cursor:default}
 .bt-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:32px 0 12px}.bt-hd h3{margin:0}.bt-hd .sp{flex:1}
 .bt-qw{position:relative;color:var(--t3)}.bt-qw svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none}.bt-qw .bt-in{padding-left:36px;width:220px}
-.bt-fm{display:flex;flex-direction:column;gap:16px;margin-bottom:16px;padding:20px;border:1px solid var(--ln2);border-radius:20px;background:rgba(255,255,255,.05);animation:up var(--d-base) var(--e) backwards}
+.bt-fm{display:flex;flex-direction:column;gap:16px;margin-bottom:16px;padding:20px;border:1px solid #242428;border-radius:20px;background:#131315;animation:up var(--d-base) var(--e) backwards}
 .bt-fm h4{margin:0;font:600 16px/24px Manrope,sans-serif}
 .bt-f>span{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;font-weight:500;color:var(--t3)}
-.bt-in{display:block;width:100%;padding:10px 14px;border:1px solid var(--ln2);border-radius:12px;background:var(--s2);color:var(--t1);font:inherit;outline:0;resize:vertical;transition:border-color var(--d-fast) var(--e)}.bt-in:focus{border-color:var(--act)}
-.bt-pre{display:flex;align-items:center;border:1px solid var(--ln2);border-radius:12px;background:var(--s2);transition:border-color var(--d-fast) var(--e)}.bt-pre:focus-within{border-color:var(--act)}
+.bt-in{display:block;width:100%;padding:10px 14px;border:1px solid #2a2a2f;border-radius:12px;background:#1a1a1d;color:var(--t1);font:inherit;outline:0;resize:vertical;transition:border-color var(--d-fast) var(--e)}.bt-in:focus{border-color:var(--act)}
+.bt-pre{display:flex;align-items:center;border:1px solid #2a2a2f;border-radius:12px;background:#1a1a1d;transition:border-color var(--d-fast) var(--e)}.bt-pre:focus-within{border-color:var(--act)}
 .bt-pre i{padding-left:14px;font:500 14px 'JetBrains Mono',ui-monospace,monospace;font-style:normal;color:var(--t3)}.bt-pre .bt-in{border:0;background:none;padding-left:4px}
 .bt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.bt-chip{padding:5px 12px;border:1px solid var(--ln);border-radius:999px;background:rgba(255,255,255,.04);color:var(--t2);font-size:13px;line-height:18px;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),transform var(--d-fast) var(--e)}.bt-chip:hover{background:rgba(255,255,255,.09);color:var(--t1)}.bt-chip:active{transform:scale(.96)}
-.bt-seg{display:flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:12px;background:var(--s2)}
-.bt-seg button{padding:6px 12px;border:0;border-radius:9px;background:none;color:var(--t2);font-weight:500;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}.bt-seg button[aria-pressed=true]{background:rgba(255,255,255,.12);color:var(--t1)}
+.bt-chip{padding:5px 12px;border:1px solid #242428;border-radius:999px;background:#1a1a1d;color:var(--t2);font-size:13px;line-height:18px;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),transform var(--d-fast) var(--e)}.bt-chip:hover{background:#242428;color:var(--t1)}.bt-chip:active{transform:scale(.96)}
+.bt-seg{display:flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:12px;background:#151517;border:1px solid #242428}
+.bt-seg button{padding:6px 12px;border:0;border-radius:9px;background:none;color:var(--t2);font-weight:500;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}.bt-seg button[aria-pressed=true]{background:#2a2a2f;color:var(--t1)}
 .bt-cd{width:96px}
 .bt-sub{margin:8px 0 0;color:var(--t2)}
 .bt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 14px}.bt-head h3{margin:0;font:600 20px/28px Manrope,sans-serif}.bt-head .cnt{color:var(--t3);font-size:13px}.bt-head .sp{flex:1}
 .bt-search{position:relative;margin:0 0 14px}.bt-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--t3);pointer-events:none}.bt-search .bt-in{height:44px;padding-left:40px;border-radius:14px}
-.bt-table{border:1px solid var(--ln);border-radius:20px;background:rgba(255,255,255,.035);overflow:hidden}
+.bt-table{border:1px solid #242428;border-radius:20px;background:#111113;overflow:hidden}
 .bt-thead,.bt-tr{display:grid;grid-template-columns:180px minmax(0,1fr) 156px 250px;gap:14px;align-items:center;padding:0 18px}
-.bt-thead{height:44px;border-bottom:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--t3);font-size:12px;font-weight:600}
-.bt-tr{min-height:62px;border-bottom:1px solid rgba(255,255,255,.055);transition:background-color var(--d-fast) var(--e)}.bt-tr:last-child{border-bottom:0}.bt-tr:hover{background:rgba(255,255,255,.035)}
+.bt-thead{height:44px;border-bottom:1px solid #242428;background:#18181b;color:var(--t3);font-size:12px;font-weight:600}
+.bt-tr{min-height:62px;border-bottom:1px solid #1f1f23;transition:background-color var(--d-fast) var(--e)}.bt-tr:last-child{border-bottom:0}.bt-tr:hover{background:#17171a}
 .bt-tr.off .bt-name,.bt-tr.off .bt-resp{opacity:.55}
 .bt-name{font:600 14px/20px 'JetBrains Mono',ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-alias{display:block;margin-top:2px;font:500 11px/15px 'JetBrains Mono',ui-monospace,monospace;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt-alias b{color:var(--t2);font-weight:500}
+.bt-alias .x{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:2px;padding:0;border:0;border-radius:5px;background:none;color:var(--t3);vertical-align:middle}
+.bt-alias .x:hover{background:rgba(223,57,57,.16);color:var(--act)}
 .bt-resp{color:var(--t2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt-type{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13px}
 .bt-acts{display:flex;justify-content:flex-end;gap:8px}
-.bt-tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:10px;background:rgba(255,255,255,.03);color:var(--t2);font-size:13px;font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),border-color var(--d-fast) var(--e)}
-.bt-tb:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.bt-tb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid #2a2a2f;border-radius:10px;background:#1a1a1d;color:var(--t2);font-size:13px;font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),border-color var(--d-fast) var(--e)}
+.bt-tb:hover{background:#242428;color:var(--t1)}
 .bt-tb.del{color:#ff9a9a;border-color:rgba(255,120,120,.25)}.bt-tb.del:hover{background:rgba(223,57,57,.14);color:#fff;border-color:rgba(255,120,120,.45)}
 .bt-em{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 24px;color:var(--t2);text-align:center}.bt-em .bt-ic{margin-bottom:4px}
 /* модальное окно создания и редактирования команды */
 .bt-mo{z-index:120}
-.bt-md{width:min(880px,100%);max-height:min(92vh,900px);padding:0;display:flex;flex-direction:column;overflow:hidden;background:#19191b}
-.bt-mh{display:flex;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--ln)}.bt-mh h2{flex:1;margin:0;font:700 22px/30px Manrope,sans-serif}
-.bt-mx{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--ln2);border-radius:11px;background:rgba(255,255,255,.04);color:var(--t2)}.bt-mx:hover{background:rgba(255,255,255,.09);color:var(--t1)}
+.bt-md{width:min(880px,100%);max-height:min(92vh,900px);padding:0;display:flex;flex-direction:column;overflow:hidden;background:#101012;border:1px solid #2a2a2f}
+.bt-mh{display:flex;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid #242428}.bt-mh h2{flex:1;margin:0;font:700 22px/30px Manrope,sans-serif}
+.bt-mx{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #2a2a2f;border-radius:11px;background:#1a1a1d;color:var(--t2)}.bt-mx:hover{background:#26262a;color:var(--t1)}
 .bt-mb{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:0;flex:1}
-.bt-mn{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--ln);background:rgba(255,255,255,.02)}
+.bt-mn{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid #242428;background:#131315}
 .bt-mn button{text-align:left;padding:10px 12px;border:0;border-radius:9px;background:none;color:var(--t2);font-weight:600;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}
-.bt-mn button:hover{background:rgba(255,255,255,.05);color:var(--t1)}.bt-mn button[aria-selected=true]{background:rgba(255,255,255,.09);color:var(--t1)}
+.bt-mn button:hover{background:#1d1d20;color:var(--t1)}.bt-mn button[aria-selected=true]{background:#26262a;color:var(--t1)}
 .bt-mc{overflow:auto;padding:20px 22px;display:flex;flex-direction:column;gap:18px}
 .bt-pane{display:flex;flex-direction:column;gap:18px}.bt-pane[hidden]{display:none!important}
-.bt-fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}
+.bt-fr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #242428;border-radius:12px;background:#19191c}
 .bt-fr span{font-size:13px;font-weight:600}
 .bt-cnt{font-style:normal;color:var(--t3)}
 .bt-hint{margin:0;color:var(--t3);font-size:12px;line-height:18px}
 .bt-sel{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--t3) 50%),linear-gradient(135deg,var(--t3) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:38px}
-.bt-mf{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--ln);background:rgba(255,255,255,.02)}
+.bt-mf{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid #242428;background:#131315}
 @media(max-width:900px){.bt-thead,.bt-tr{grid-template-columns:150px minmax(0,1fr) 130px 210px;gap:10px;padding:0 14px}.bt-tb{width:34px;padding:0}.bt-tb span{display:none}}
 @media(max-width:700px){.bt-st{flex-wrap:wrap}.bt-mb{grid-template-columns:1fr}.bt-mn{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px 10px}.bt-mn button{white-space:nowrap}.bt-mc{padding:16px}.bt-mh{padding:16px}.bt-mf{padding:14px 16px}.bt-thead{display:none}.bt-tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name type" "resp resp" "acts acts";gap:8px 10px;padding:14px}.bt-name{grid-area:name;white-space:normal}.bt-resp{grid-area:resp;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bt-type{grid-area:type}.bt-acts{grid-area:acts;justify-content:flex-start}.bt-tb{width:auto;padding:0 12px}.bt-tb span{display:inline}}`;
   document.head.append(s);
@@ -379,18 +385,34 @@ async function save(){
   const {sb,toast}=P(),d=B.draft,e=B.editId?B.cmds.find(c=>c.id===B.editId):null;
   const name=String(d.name).trim().toLowerCase().replace(/^!/,'');
   const response=String(d.response).trim(),perm=d.permission,cd=Math.round(Number(d.cooldown));
-  const tts=d.tts===true,ttsVoice=String(d.ttsVoice||''),ttsVol=Math.round(Number(d.ttsVol||80));
+  const aliases=[...new Set((d.aliases||[]).map(normAlias).filter(Boolean))];
   if(!NAME.test(name)){toast('Имя команды: до 25 символов, буквы, цифры и «_»');return false}
   if(!response||response.length>400){toast('Ответ: от 1 до 400 символов');return false}
   if(!PERM[perm]){toast('Выберите, кому доступна команда');return false}
   if(!(cd>=0&&cd<=3600)){toast('Кулдаун: от 0 до 3600 секунд');return false}
   if(!e&&B.cmds.length>=MAXC){toast('Максимум '+MAXC+' команд');return false}
+  if(aliases.length>10){toast('Не больше 10 синонимов на команду');return false}
+  const taken=new Set();
+  B.cmds.forEach(c=>{
+    if(e&&c.id===e.id)return;
+    taken.add(c.name);
+    (Array.isArray(c.aliases)?c.aliases:[]).forEach(a=>taken.add(normAlias(a)));
+  });
+  for(const a of aliases){
+    if(!ALIAS.test(a)){toast('Синоним «'+a+'»: до 25 символов, буквы, цифры и «_»');return false}
+    if(a===name){toast('Синоним не должен совпадать с именем команды');return false}
+    if(taken.has(a)){toast('Синоним !'+a+' уже занят другой командой');return false}
+  }
   B.busy=true;
   try{
-    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true,tts,tts_voice:ttsVoice,tts_vol:ttsVol};
+    const row={name,response,permission:perm,cooldown:cd,enabled:d.enabled!==false,reply:d.reply===true,aliases};
     const r=e?await sb.from('bot_commands').update(row).eq('id',e.id).select().single()
              :await sb.from('bot_commands').insert({...row,channel:B.channel}).select().single();
-    if(r.error){toast(r.error.code==='23505'?'Такая команда уже есть':'Не удалось сохранить команду');return false}
+    if(r.error){
+      const code=String(r.error.code||''),msg=String(r.error.message||'');
+      toast(code==='23505'?'Такая команда уже есть':/aliases/i.test(msg)?'База не обновлена: выполните supabase/bot-aliases.sql':'Не удалось сохранить команду');
+      return false;
+    }
     if(e)B.cmds=B.cmds.map(c=>c.id===e.id?r.data:c);
     else{B.cmds.push(r.data);B.cmds.sort((a,b)=>a.name.localeCompare(b.name))}
     closeForm();toast('Команда сохранена');refresh();return true;
@@ -428,7 +450,7 @@ const rowBtn=(label,act,id,ic,del)=>{
 
 function fill(w){
   const q=B.q.trim().toLowerCase();
-  const items=B.cmds.filter(c=>!q||c.name.includes(q)||c.response.toLowerCase().includes(q));
+  const items=B.cmds.filter(c=>!q||c.name.includes(q)||c.response.toLowerCase().includes(q)||(Array.isArray(c.aliases)&&c.aliases.some(a=>normAlias(a).includes(q))));
   w.replaceChildren();
   if(!B.cmds.length){
     const e=el('div','bt-em'),ic=el('span','bt-ic');ic.innerHTML=ico('chat',22);
@@ -442,12 +464,17 @@ function fill(w){
   items.forEach(c=>{
     const row=el('div','bt-tr'+(c.enabled?'':' off'));
     const nm=el('div','bt-name','!'+c.name);nm.title='!'+c.name;
+    const als=(Array.isArray(c.aliases)?c.aliases:[]).map(normAlias).filter(Boolean);
+    if(als.length){
+      const al=el('span','bt-alias');
+      al.textContent=als.map(a=>'!'+a).join(' ');
+      al.title='Синонимы: '+als.map(a=>'!'+a).join(', ');
+      nm.append(al);
+    }
     const rp=el('div','bt-resp',c.response);rp.title=c.response;
     const tp=el('div','bt-type');
     tp.append(sw(c.enabled,'cmd',c.id,(c.enabled?'Выключить':'Включить')+' !'+c.name,true));
-    const ttxt=el('span',0,(c.tts?'🔊 ':'')+(c.reply?'Ответ':'Сказать'));
-    tp.append(ttxt);
-    if(c.tts){const ti=el('span','bt-chip');ti.style.fontSize='11px';ti.style.padding='2px 8px';ti.style.background='rgba(223,57,57,.15)';ti.style.color='#f26b6b';ti.textContent='TTS';tp.append(ti)}
+    tp.append(el('span',0,c.reply?'Ответ':'Сказать'));
     const acts=el('div','bt-acts');
     const eb=rowBtn('Редактировать','edit',c.id,'edit'),db=rowBtn('Удалить','del',c.id,'trash',true);
     eb.title=eb.ariaLabel='Изменить !'+c.name;db.title=db.ariaLabel='Удалить !'+c.name;
@@ -479,7 +506,7 @@ function openForm(id){
   if($id('botMo'))return;
   const c=id?B.cmds.find(x=>x.id===id):null;
   B.open=true;B.editId=c?c.id:null;
-  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true,tts:c.tts===true,ttsVoice:c.tts_voice||'',ttsVol:c.tts_vol||80}:blank();
+  B.draft=c?{name:c.name,response:c.response,permission:c.permission,cooldown:c.cooldown,enabled:c.enabled!==false,reply:c.reply===true,aliases:(Array.isArray(c.aliases)?c.aliases:[]).map(normAlias).filter(Boolean)}:blank();
   const d=B.draft;
 
   const mo=el('div','mo bt-mo');mo.id='botMo';
@@ -488,7 +515,7 @@ function openForm(id){
   const x=el('button','bt-mx');x.type='button';x.innerHTML=ico('x',18);x.title=x.ariaLabel='Закрыть';x.onclick=closeForm;
   mh.append(h,x);
 
-  const tabs=[['general','Общие'],['cond','Условия']];
+  const tabs=[['general','Общие'],['alias','Синонимы'],['cond','Условия']];
   const nav=el('nav','bt-mn');nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Разделы команды');
   const mc=el('div','bt-mc');
   const panes={};
@@ -528,26 +555,43 @@ function openForm(id){
   tf.append(sel);
   tf.append(el('p','bt-hint','Ответ появится в чате как реплай на сообщение, которое вызвало команду.'));
 
-  // ---- TTS ----
-  const ttf=el('label','bt-f');ttf.append(el('span',0,'Озвучка (TTS)'));
-  const ttsSel=el('select','bt-in bt-sel');ttsSel.style.maxWidth='220px';
-  VOICES.forEach(vn=>{const o=el('option',0,vn);ttsSel.append(o);});
-  ttsSel.value=d.ttsVoice||'Гоблин Б';ttsSel.onchange=()=>{d.ttsVoice=ttsSel.value;};
-  const ttsVol=el('input','bt-in bt-cd');ttsVol.type='number';ttsVol.min=0;ttsVol.max=100;ttsVol.value=d.ttsVol||80;
-  ttsVol.addEventListener('input',()=>{d.ttsVol=ttsVol.value;});
-  const ttsw=mswitch(d.tts===true,(on)=>{ttsSel.disabled=!on;ttsVol.disabled=!on;});
-  ttsSel.disabled=!d.tts;ttsVol.disabled=!d.tts;
-  const ttsRow=el('div','bt-row');ttsRow.style.marginTop='8px';ttsRow.style.gap='10px';ttsRow.style.alignItems='center';
-  ttsRow.append(el('span','bt-ic'));ttsRow.firstChild.innerHTML=ico('volume-2',18);
-  ttsRow.append(ttsw);
-  ttsRow.append(el('p','bt-hint','Когда команда срабатывает, оверлей проголосует текст ответа.'));
-  ttf.append(ttsw,ttsRow);
-  const tvf=el('div','bt-row');tvf.style.marginTop='8px';tvf.style.gap='10px';tvf.style.alignItems='center';
-  tvf.append(el('span',0,'Голос:'),ttsSel);
-  const tvf2=el('div','bt-row');tvf2.style.marginTop='8px';tvf2.style.gap='10px';tvf2.style.alignItems='center';
-  tvf2.append(el('span',0,'Громкость:'),ttsVol,el('span',0,'%'));
-  ttf.append(tvf,tvf2);
-  gp.append(nf,fr,rf,tf,ttf);
+  gp.append(nf,fr,rf,tf);
+
+  // ---- Синонимы ----
+  const ap=el('div','bt-pane');ap.setAttribute('role','tabpanel');ap.hidden=true;
+  const af=el('div','bt-f');af.append(el('span',0,'Синонимы команды'));
+  const ar=el('div','bt-row');ar.style.gap='8px';ar.style.alignItems='center';
+  const apre=el('div','bt-pre');apre.style.flex='1';apre.append(el('i',0,'!'));
+  const ai=el('input','bt-in');ai.id='botAlias';ai.maxLength=25;ai.placeholder='tg';ai.autocomplete='off';ai.spellcheck=false;
+  apre.append(ai);ar.append(apre);
+  const addA=el('button','bt-tb','Добавить');addA.type='button';
+  ar.append(addA);
+  const achips=el('div','bt-chips');achips.style.marginTop='10px';
+  const drawAliases=()=>{
+    achips.replaceChildren();
+    if(!d.aliases.length){achips.append(el('p','bt-hint','Пока нет синонимов. Синоним вызывает ту же команду с тем же ответом и кулдауном.'));return}
+    d.aliases.forEach(a=>{
+      const c=el('span','bt-chip');c.style.display='inline-flex';c.style.alignItems='center';c.style.gap='6px';c.append(el('span',0,'!'+a));
+      const x=el('button','');x.type='button';x.innerHTML=ico('x',12);x.title=x.ariaLabel='Удалить синоним !'+a;
+      x.style.cssText='display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:4px;background:none;color:inherit';
+      x.onclick=()=>{d.aliases=d.aliases.filter(y=>y!==a);drawAliases()};
+      c.append(x);achips.append(c);
+    });
+  };
+  const addAlias=()=>{
+    const a=normAlias(ai.value);
+    if(!a){ai.focus();return}
+    if(!ALIAS.test(a)){P().toast('Синоним: до 25 символов, буквы, цифры и «_»');return}
+    if(a===String(d.name).trim().toLowerCase().replace(/^!/,'')){P().toast('Синоним не должен совпадать с именем команды');return}
+    if(d.aliases.includes(a)){P().toast('Такой синоним уже добавлен');return}
+    if(d.aliases.length>=10){P().toast('Не больше 10 синонимов');return}
+    d.aliases.push(a);ai.value='';drawAliases();ai.focus();
+  };
+  addA.onclick=addAlias;
+  ai.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addAlias()}});
+  af.append(ar,achips,el('p','bt-hint','Например, у команды !tg можно добавить синонимы !telegram и !тг — зрителям не придётся помнить точное название.'));
+  drawAliases();
+  ap.append(af);
 
   // ---- Условия ----
   const cp=el('div','bt-pane');cp.setAttribute('role','tabpanel');cp.hidden=true;
@@ -572,7 +616,7 @@ function openForm(id){
   cf.append(cr,el('p','bt-hint','Кулдаун общий для всех зрителей: пока он идёт, команда не срабатывает повторно.'));
   cp.append(pf,cf);
 
-  panes.general=gp;panes.cond=cp;mc.append(gp,cp);
+  panes.general=gp;panes.alias=ap;panes.cond=cp;mc.append(gp,ap,cp);
   tabs.forEach(([k,label],i)=>{
     const b=el('button','',label);b.type='button';b.setAttribute('role','tab');b.dataset.tab=k;b.setAttribute('aria-selected',i===0?'true':'false');
     b.onclick=()=>{tabs.forEach(([kk])=>{panes[kk].hidden=kk!==k});nav.querySelectorAll('button').forEach(y=>y.setAttribute('aria-selected',y===b?'true':'false'))};

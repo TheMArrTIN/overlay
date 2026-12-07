@@ -112,7 +112,7 @@ const enc = new TextEncoder();
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -266,7 +266,17 @@ async function chanData(channel: string, force = false): Promise<ChanCache | nul
     db.from("bot_modules").select("tts").eq("owner", owner).eq("channel", channel).maybeSingle(),
   ]);
   const cmds = new Map<string, any>();
+  // Основные имена важнее синонимов: сначала заполняем их, потом добавляем
+  // синонимы, не перетирая уже существующий ключ.
   for (const row of cmdR.data || []) cmds.set(String(row.name || "").toLowerCase(), row);
+  const aliasKey = (v: unknown) => String(v ?? "").trim().replace(/^!+/, "").toLowerCase().slice(0, 25);
+  for (const row of cmdR.data || []) {
+    const list = Array.isArray(row.aliases) ? row.aliases : [];
+    for (const a of list) {
+      const key = aliasKey(a);
+      if (key && !cmds.has(key)) cmds.set(key, row);
+    }
+  }
   const out = { owner, tts: modR.data?.tts, cmds, at: Date.now() };
   chanCache.set(channel, out);
   return out;
@@ -945,6 +955,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method === "GET") {
     const u = new URL(req.url);
+    // Лёгкий пинг для внешнего монитора/UptimeRobot и pg_cron: держит тёплый
+    // инстанс функции, чтобы первый ответ в чат не ждал холодного старта.
+    if (u.searchParams.get("ping") === "1") {
+      return json({ ok: true, ts: Date.now() });
+    }
     if (u.searchParams.get("botstatus") === "1") return await botStatus();
     if (u.searchParams.get("bot") === "1") return Response.redirect(botAuthUrl(), 302);
     if (u.searchParams.get("state") === "botauth") return await botAuthReturn(req);

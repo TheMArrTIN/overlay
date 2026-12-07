@@ -1,12 +1,15 @@
-/* Тема панели теперь живёт в app.html (skin StreamControl).
-   Этот файл подключает bot.js, поэтому оставляем здесь только то,
-   что относится к странице «Бот», и ничего, что ломает каркас. */
-.bt-st{border:0!important;border-radius:24px!important;background:rgba(255,255,255,.06)!important}
-.bt-fm{border:0!important;border-radius:24px!important;background:rgba(255,255,255,.06)!important}
-.bt-c{border:0!important;border-radius:24px!important;background:rgba(255,255,255,.06)!important}
-.bt-c:hover{background:rgba(255,255,255,.085)!important}
-.bt-chip{border:0!important;background:rgba(255,255,255,.06)!important}
-.bt-chip:hover{background:rgba(255,255,255,.11)!important}
-.bt-seg{background:rgba(255,255,255,.06)!important}
-.bt-in,.bt-pre{border-color:rgba(255,255,255,.09)!important;background-color:rgba(255,255,255,.05)!important}
+/* Единая тёмная тема страницы «Бот».
+   Раньше здесь были полупрозрачные серые заливки, из-за которых карточки
+   отличались по оттенку. Теперь все поверхности заданы явными цветами. */
+.bt-st,
+.bt-fm,
+.bt-card{border:1px solid #242428!important;border-radius:24px!important;background:#131315!important}
+.bt-fm{border-radius:20px!important}
+.bt-chip{border:1px solid #242428!important;background:#1a1a1d!important}
+.bt-chip:hover{background:#242428!important}
+.bt-seg{background:#151517!important;border:1px solid #242428!important}
+.bt-in,
+.bt-pre{border-color:#2a2a2f!important;background-color:#1a1a1d!important}
+.bt-in:focus,
+.bt-pre:focus-within{border-color:var(--act)!important}
 .bt-hd h3{font:600 20px/28px Manrope,sans-serif!important}

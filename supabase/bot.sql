@@ -30,6 +30,8 @@ alter table public.bot_commands add column if not exists reply boolean not null 
 alter table public.bot_commands add column if not exists tts boolean not null default false;
 alter table public.bot_commands add column if not exists tts_voice text not null default '';
 alter table public.bot_commands add column if not exists tts_vol int not null default 80;
+-- Синонимы команды: например, у !tg могут быть !telegram и !тг.
+alter table public.bot_commands add column if not exists aliases text[] not null default '{}';
 
 -- Настройки модулей: уведомления и TTS (одна строка на канал).
 create table if not exists public.bot_modules(
