@@ -824,7 +824,7 @@ function ttsPlayRace(srcs,vol,timeoutMs,rate){
         winner=a;
         clearTimeout(guard);
         try{a.volume=vol;a.playbackRate=speed;a.defaultPlaybackRate=speed}catch(_){}
-        try{console.debug('[tts] играет '+url.slice(0,30)+' темп='+speed+' длина='+a.duration.toFixed(2)+' с')}catch(_){}
+        try{console.info('[tts] играет '+url.slice(0,30)+' темп='+speed+' длина='+a.duration.toFixed(2)+' с')}catch(_){}
         audios.forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});
         // страховка, если onended почему-то не придёт
         guard=setTimeout(()=>finish(true),45000);
