@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=13"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=14"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -30,7 +30,7 @@ const TPL=[
   {name:'donate',response:'Поддержать стрим: https://...'}];
 const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
 const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
-const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80};
+const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,rate:0.62};
 const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
 const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
 const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
@@ -747,12 +747,12 @@ function renderNotif(w){
   w.append(el('p','bt-hint','Подстановки: {user} — ник зрителя, {v} — количество (для рейдов, подарков и битсов). Текст показывается в алертах оверлея.'));
 }
 
-function speakTts(text,voice,vol){
+function speakTts(text,voice,vol,rate){
   if(!('speechSynthesis' in window)){P().toast('Браузер не поддерживает озвучку');return}
   try{
     const synth=window.speechSynthesis;synth.cancel();
     const u=new SpeechSynthesisUtterance(String(text||''));
-    const n=Number(vol);u.volume=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));u.rate=1;
+    const n=Number(vol);u.volume=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));const rr=Number(rate);u.rate=Number.isFinite(rr)&&rr>=0.3&&rr<=2?rr:0.62;
     const vs=synth.getVoices()||[];
     let v=vs.find(x=>x.name===voice);
     if(!v&&vs.length){let h=0;const src=String(voice||'');for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;v=vs[h%vs.length]}
@@ -786,7 +786,11 @@ function renderTts(w){
   const vi=el('input','bt-in bt-cd');vi.type='number';vi.min=0;vi.max=100;vi.value=t.volume??80;
   vi.addEventListener('input',()=>{t.volume=Math.max(0,Math.min(100,Math.round(Number(vi.value)||0)));saveModules()});
   vf.append(vi);
-  rr.append(cdf,vf);
+  const sf=el('label','bt-f');sf.append(el('span',0,'Скорость речи'));
+  const si=el('input','bt-in bt-cd');si.type='number';si.min=0.4;si.max=1.2;si.step=0.05;si.value=t.rate??0.62;
+  si.addEventListener('input',()=>{t.rate=Math.max(0.4,Math.min(1.2,Number(si.value)||0.62));saveModules()});
+  sf.append(si);
+  rr.append(cdf,vf,sf);
 
   const vof=el('label','bt-f');vof.append(el('span',0,'Голос'));
   const vs=el('select','bt-in bt-sel');VOICES.forEach(v=>vs.add(new Option(v,v)));
@@ -794,7 +798,7 @@ function renderTts(w){
   vof.append(vs);
 
   const test=el('button','bt-tb','Проверить голос');test.type='button';
-  test.onclick=()=>speakTts('Привет! Так звучит выбранный голос.',t.voice,t.volume);
+  test.onclick=()=>speakTts('Привет! Так звучит выбранный голос.',t.voice,t.volume,t.rate);
 
   w.append(cf,pf,rr,vof,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Ответ в чат не отправляется, права и кулдаун проверяет бот.'));
   w.append(test);

@@ -835,10 +835,12 @@ function ttsPlayRace(srcs,vol,timeoutMs){
     if(!audios.length)finish(false);
   });
 }
-function ttsAudioUrl(text,voice){
+function ttsAudioUrl(text,voice,rate){
   const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
+  const r=Number(rate);
+  const speed=Number.isFinite(r)&&r>=0.3&&r<=1.5?r:cfg.rate;
   return 'https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(text)+
-    '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+cfg.rate+'&vol=1';
+    '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+speed+'&vol=1';
 }
 // запасной источник mp3: у него нет выбора тембра, но он стабильно отдаёт звук
 function ttsGoogleUrl(text,voice){
@@ -846,11 +848,12 @@ function ttsGoogleUrl(text,voice){
   return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
     encodeURIComponent(cfg.tl.slice(0,2))+'&q='+encodeURIComponent(text);
 }
-function ttsFallback(text,voice,vol){
+function ttsFallback(text,voice,vol,rate){
   if(!('speechSynthesis' in window))return false;
   try{
     const u=new SpeechSynthesisUtterance(String(text||''));
-    u.volume=Math.min(1,Math.max(0,vol));u.rate=1;
+    u.volume=Math.min(1,Math.max(0,vol));
+    const r=Number(rate);u.rate=Number.isFinite(r)&&r>=0.3&&r<=2?r:0.62;
     const vs=window.speechSynthesis.getVoices()||[];
     let v=vs.find(x=>x.name===voice);
     if(!v&&vs.length){let h=0;for(let i=0;i<voice.length;i++)h=(h*31+voice.charCodeAt(i))>>>0;v=vs[h%vs.length]}
@@ -862,12 +865,12 @@ function ttsFallback(text,voice,vol){
 function ttsPump(){
   if(ttsBusy||!ttsQueue.length)return;
   const job=ttsQueue.shift();ttsBusy=true;
-  const rv=ttsAudioUrl(job.text,job.voice),g=ttsGoogleUrl(job.text,job.voice);
+  const rv=ttsAudioUrl(job.text,job.voice,job.rate),g=ttsGoogleUrl(job.text,job.voice);
   ttsPrefetch(rv);
   // готовый blob — самый быстрый вариант; иначе сразу гоняем оба источника
   const blob=ttsBlob(rv);
   ttsPlayRace(blob?[blob,g]:[rv,g],job.vol,4500).then(ok=>{
-    if(!ok)ttsFallback(job.text,job.voice,job.vol);
+    if(!ok)ttsFallback(job.text,job.voice,job.vol,job.rate);
     ttsDropBlob(rv);ttsBusy=false;ttsPump();
   });
 }
@@ -878,6 +881,9 @@ function playOverlayTTS(p){
   if(!text)return;
   const voice=String(p.voice||'Гоблин Б');
   const vol=Math.min(1,Math.max(0,num(p.vol,80,0,100)/100));
+  // Скорость задаётся в настройках TTS на сайте; если её нет — берём из
+  // таблицы голосов (ttsAudioUrl подставит значение по умолчанию).
+  const rate=num(p.rate,0,0.3,1.5)||0;
   // режем длинный текст по предложениям, чтобы mp3 не обрезался на лимите сервиса
   const parts=[];let rest=text;
   while(rest.length>180){
@@ -886,7 +892,7 @@ function playOverlayTTS(p){
     parts.push(rest.slice(0,cut+1).trim());rest=rest.slice(cut+1).trim();
   }
   if(rest)parts.push(rest);
-  parts.forEach(t=>{ttsQueue.push({text:t,voice,vol});ttsPrefetch(ttsAudioUrl(t,voice))});
+  parts.forEach(t=>{ttsQueue.push({text:t,voice,vol,rate});ttsPrefetch(ttsAudioUrl(t,voice,rate))});
   ttsPump();
 }
 // Один и тот же текст приходит двумя путями (IRC и функция). Играем только
@@ -978,7 +984,7 @@ function ttsIrcMsg(tags,login,text){
   const cd=Math.max(0,Number(c.tts.cooldown)||0)*1000,now=Date.now();
   if(now-ttsLast<cd)return;
   ttsLast=now;
-  ttsSay({text:args.slice(0,300),voice:String(c.tts.voice||''),vol:Math.max(0,Math.min(100,Number(c.tts.volume??80))),d:now});
+  ttsSay({text:args.slice(0,300),voice:String(c.tts.voice||''),vol:Math.max(0,Math.min(100,Number(c.tts.volume??80))),rate:Number(c.tts.rate)||0,d:now});
 }
 let SB=null;
 // ---- запоминание входа: копия refresh-токена и восстановление, если штатная сессия пропала ----
