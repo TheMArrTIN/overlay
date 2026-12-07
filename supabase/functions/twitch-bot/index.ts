@@ -978,6 +978,9 @@ async function ttsConfig(key: string) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  // Бесплатный UptimeRobot умеет только HEAD и без своих заголовков, поэтому
+  // отвечаем 200 на HEAD: иначе монитор видел 405 и показывал «Down».
+  if (req.method === "HEAD") return new Response(null, { status: 200, headers: cors });
   if (req.method === "GET") {
     const u = new URL(req.url);
     // Лёгкий пинг для внешнего монитора/UptimeRobot и pg_cron: держит тёплый
