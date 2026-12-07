@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stream Overlay — бесплатная студия оверлеев для Twitch</title>
 <script>
+/* Если Supabase вернул после входа на Site URL (лендинг), не теряем сессию:
+   переносим code/токены на страницу входа — она завершит вход и откроет панель. */
+(function(){try{
+  var s=location.search||'',h=location.hash||'';
+  if(/[?&](code|error|error_description)=/.test(s)||/(^|[#&])(access_token|refresh_token|error_description)=/.test(h))
+    location.replace('login.html'+s+h);
+}catch(e){}})();
 /* Лёгкий режим для слабых ПК и телефонов. */
 (function(){try{
   var n=navigator,c=n.connection||{};
