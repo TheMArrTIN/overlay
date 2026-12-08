@@ -415,6 +415,12 @@ async function syncChannels(force = false) {
 }
 
 // ---------- обработка сообщений ----------
+// Последние команды и причины, по которым они не сработали: /last на Render.
+const recent = [];
+function remember(channel, login, text, result) {
+  recent.push({ at: new Date().toISOString().slice(11, 19), channel, login, text: String(text).slice(0, 80), result });
+  if (recent.length > 25) recent.shift();
+}
 async function onPrivmsg(tags, channel, login, text) {
   if (!channel || login === nick) return;
   const t = String(text || "").trim();
@@ -422,6 +428,7 @@ async function onPrivmsg(tags, channel, login, text) {
   const name = t.slice(1).split(/\s+/)[0].toLowerCase();
   if (!name) return;
   const args = t.slice(1 + name.length).trim();
+  remember(channel, login, t, "получено");
 
   let data;
   try { data = await channelCfg(channel); } catch (e) { log("настройки канала:", e.message); return; }
@@ -438,14 +445,15 @@ async function onPrivmsg(tags, channel, login, text) {
   const tts = data.tts;
   const ttsCmd = String((tts && tts.command) || "tts").toLowerCase();
   if (name === ttsCmd) {
-    if (!tts) return log("TTS: модуль не настроен (нет строки bot_modules.tts)");
-    if (!tts.enabled) return log("TTS: модуль выключен в панели");
-    if (!args) return;
-    if (rank < (RANK[tts.permission] ?? 0)) return log(`TTS: прав недостаточно (нужно ${tts.permission}, у зрителя ${rank})`);
+    const no = (why) => { remember(channel, login, t, "TTS: " + why); log("TTS: " + why); };
+    if (!tts) return no("модуль не настроен (нет строки bot_modules.tts)");
+    if (!tts.enabled) return no("модуль выключен в панели");
+    if (!args) return no("нет текста после команды");
+    if (rank < (RANK[tts.permission] ?? 0)) return no(`прав недостаточно (нужно ${tts.permission}, у зрителя ${rank})`);
     const cd = Math.max(0, num(tts.cooldown, 0)) * 1000;
     const key = "tts:" + data.owner + ":" + channel;
     const wait = cd - (now - (lastUsed.get(key) || 0));
-    if (wait > 0) return log(`TTS: кулдаун, ещё ${Math.ceil(wait / 1000)} с`);
+    if (wait > 0) return no(`кулдаун, ещё ${Math.ceil(wait / 1000)} с`);
     lastUsed.set(key, now);
     log("TTS #" + channel + " от " + login + ": " + args.slice(0, 60));
     const r = await pushOverlay(data.overlayKey, "tts", {
@@ -455,18 +463,20 @@ async function onPrivmsg(tags, channel, login, text) {
       rate: num(tts.rate, 0.62),
       d: now,
     });
-    log("TTS: отправлено в оверлей — " + (r.ok ? "да" : "НЕТ: " + (r.error || r.status)));
+    const res = r.ok ? "отправлено в оверлей" : "ошибка отправки: " + (r.error || r.status);
+    remember(channel, login, t, "TTS: " + res);
+    log("TTS: " + res);
     return;
   }
 
   // ---- обычные команды (включая синонимы и русские имена) ----
   const cmd = data.cmds.get(name);
-  if (!cmd) return;
-  if (rank < (RANK[cmd.permission] ?? 0)) return;
+  if (!cmd) { remember(channel, login, t, "нет такой команды"); return; }
+  if (rank < (RANK[cmd.permission] ?? 0)) { remember(channel, login, t, "прав недостаточно"); return; }
 
   const prev = lastUsed.get(cmd.id) || (cmd.last_used ? Date.parse(cmd.last_used) : 0);
   const cd = Math.max(0, num(cmd.cooldown, 0)) * 1000;
-  if (now - prev < cd) return;
+  if (now - prev < cd) { remember(channel, login, t, "кулдаун"); return; }
   lastUsed.set(cmd.id, now);
 
   const msg = String(cmd.response || "")
@@ -475,6 +485,7 @@ async function onPrivmsg(tags, channel, login, text) {
     .slice(0, 500);
   log("команда #" + channel + " !" + name + " от " + login);
   ircSay(channel, msg, cmd.reply ? tags.id : undefined);
+  remember(channel, login, t, "ответ: " + msg.slice(0, 60));
   rest(`bot_commands?id=eq.${enc(cmd.id)}`, {
     method: "PATCH",
     body: JSON.stringify({ last_used: new Date(now).toISOString() }),
@@ -584,6 +595,11 @@ http.createServer(async (req, res) => {
     } catch (e) {
       return out(500, { ok: false, error: e.message });
     }
+  }
+  if (req.url && req.url.startsWith("/last")) {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ ok: true, channels: [...joined], recent }, null, 2));
+    return;
   }
   if (req.url && req.url.startsWith("/status")) {
     res.writeHead(200, { "Content-Type": "application/json" });
