@@ -202,13 +202,26 @@ async function channelCfg(channel, force = false) {
 
 // ---------- Realtime: TTS в оверлей ----------
 async function pushOverlay(key, event, payload) {
-  if (!key) return;
-  const r = await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
-    method: "POST",
-    headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: [{ topic: "ov:" + key, event, payload, private: true }] }),
-  });
-  if (!r.ok) log("broadcast", r.status, (await r.text()).slice(0, 120));
+  if (!key) {
+    log("broadcast: у канала нет overlay_key — TTS/алерты некуда отправить");
+    return { ok: false, error: "no overlay_key" };
+  }
+  try {
+    const r = await fetch(`${SB_URL}/realtime/v1/api/broadcast`, {
+      method: "POST",
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ topic: "ov:" + key, event, payload, private: true }] }),
+    });
+    if (!r.ok) {
+      const t = (await r.text()).slice(0, 200);
+      log("broadcast", event, r.status, t);
+      return { ok: false, status: r.status, error: t };
+    }
+    return { ok: true, status: r.status };
+  } catch (e) {
+    log("broadcast ошибка:", e.message);
+    return { ok: false, error: e.message };
+  }
 }
 
 // ---------- IRC ----------
@@ -423,22 +436,26 @@ async function onPrivmsg(tags, channel, login, text) {
 
   // ---- TTS ----
   const tts = data.tts;
-  if (tts && tts.enabled && String(tts.command || "tts").toLowerCase() === name) {
-    if (rank >= (RANK[tts.permission] ?? 0) && args) {
-      const cd = Math.max(0, num(tts.cooldown, 0)) * 1000;
-      const key = "tts:" + data.owner + ":" + channel;
-      if (now - (lastUsed.get(key) || 0) >= cd) {
-        lastUsed.set(key, now);
-        log("TTS #" + channel + " от " + login + ": " + args.slice(0, 60));
-        await pushOverlay(data.overlayKey, "tts", {
-          text: args.slice(0, 300),
-          voice: String(tts.voice || ""),
-          vol: Math.max(0, Math.min(100, num(tts.volume, 80))),
-          rate: num(tts.rate, 0.62),
-          d: now,
-        });
-      }
-    }
+  const ttsCmd = String((tts && tts.command) || "tts").toLowerCase();
+  if (name === ttsCmd) {
+    if (!tts) return log("TTS: модуль не настроен (нет строки bot_modules.tts)");
+    if (!tts.enabled) return log("TTS: модуль выключен в панели");
+    if (!args) return;
+    if (rank < (RANK[tts.permission] ?? 0)) return log(`TTS: прав недостаточно (нужно ${tts.permission}, у зрителя ${rank})`);
+    const cd = Math.max(0, num(tts.cooldown, 0)) * 1000;
+    const key = "tts:" + data.owner + ":" + channel;
+    const wait = cd - (now - (lastUsed.get(key) || 0));
+    if (wait > 0) return log(`TTS: кулдаун, ещё ${Math.ceil(wait / 1000)} с`);
+    lastUsed.set(key, now);
+    log("TTS #" + channel + " от " + login + ": " + args.slice(0, 60));
+    const r = await pushOverlay(data.overlayKey, "tts", {
+      text: args.slice(0, 300),
+      voice: String(tts.voice || ""),
+      vol: Math.max(0, Math.min(100, num(tts.volume, 80))),
+      rate: num(tts.rate, 0.62),
+      d: now,
+    });
+    log("TTS: отправлено в оверлей — " + (r.ok ? "да" : "НЕТ: " + (r.error || r.status)));
     return;
   }
 
@@ -532,7 +549,42 @@ async function ensureToken() {
 if (!(await ensureToken())) log("ТОКЕН НЕ ПРИНЯТ: получите новую пару через ?bot=1");
 if (!access) log("НЕТ ТОКЕНА БОТА: задайте BOT_ACCESS_TOKEN или BOT_REFRESH_TOKEN");
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
+  // Проверка TTS без чата: /tts-test?channel=имя_канала
+  // Открывать при работающем оверлее — он должен произнести фразу.
+  if (req.url && req.url.startsWith("/tts-test")) {
+    const u = new URL(req.url, "http://localhost");
+    const ch = String(u.searchParams.get("channel") || "").toLowerCase().replace(/^#/, "").trim();
+    const out = (code, obj) => {
+      res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify(obj));
+    };
+    if (!ch) return out(400, { ok: false, error: "добавьте ?channel=имя_канала" });
+    try {
+      const data = await channelCfg(ch, true);
+      if (!data) return out(404, { ok: false, error: "канал не найден в bot_settings (бот не включён на сайте)" });
+      const sent = await pushOverlay(data.overlayKey, "tts", {
+        text: "Проверка связи. Раз, два, три. Если вы это слышите, значит оверлей получает звук.",
+        voice: String(data.tts?.voice || ""),
+        vol: Math.max(0, Math.min(100, num(data.tts?.volume, 80))),
+        rate: num(data.tts?.rate, 0.62),
+        d: Date.now(),
+      });
+      log("TTS-тест #" + ch + ": " + (sent.ok ? "успешно" : "ошибка " + (sent.error || sent.status)));
+      return out(200, {
+        ok: sent.ok,
+        channel: ch,
+        overlayKey: data.overlayKey ? "есть" : "НЕТ",
+        tts: data.tts || null,
+        broadcast: sent,
+        hint: sent.ok
+          ? "Фраза отправлена. Слушайте оверлей в OBS. Если тихо — проблема в самом оверлее/звуке OBS."
+          : "Оверлей не получил событие. Смотрите поле broadcast.",
+      });
+    } catch (e) {
+      return out(500, { ok: false, error: e.message });
+    }
+  }
   if (req.url && req.url.startsWith("/status")) {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({
