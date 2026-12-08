@@ -1017,6 +1017,11 @@ function ttsIrcMsg(tags,login,text){
   if(!args)return;
   let rank=0;
   String(tags.badges||'').split(',').forEach(b=>{const id=b.split('/')[0];rank=Math.max(rank,TTS_IRC_RANK[id]||0)});
+  if(String(tags.mod||'')==='1')rank=Math.max(rank,3);
+  const ut=String(tags['user-type']||'').toLowerCase();
+  if(ut==='moderator')rank=Math.max(rank,3);
+  if(ut==='broadcaster')rank=Math.max(rank,4);
+  if(login&&c.channel&&login===String(c.channel).toLowerCase())rank=Math.max(rank,4);
   if(rank<(TTS_PERM_RANK[c.tts.permission||'all']||0))return;
   const cd=Math.max(0,Number(c.tts.cooldown)||0)*1000,now=Date.now();
   if(now-ttsLast<cd)return;

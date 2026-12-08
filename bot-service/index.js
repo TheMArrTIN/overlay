@@ -156,6 +156,21 @@ const RANK = { all: 0, sub: 1, vip: 2, mod: 3, broadcaster: 4 };
 const BADGE = { subscriber: 1, founder: 1, vip: 2, moderator: 3, broadcaster: 4 };
 const lastUsed = new Map();
 const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+// Ранг зрителя. Одних бейджей мало: Twitch иногда не присылает их в сообщении,
+// зато всегда присылает mod=1 и user-type. Плюс владелец канала — всегда высший.
+function userRank(tags, channel, login) {
+  let rank = 0;
+  for (const b of String(tags.badges || "").split(",")) {
+    if (!b) continue;
+    rank = Math.max(rank, BADGE[b.split("/")[0]] || 0);
+  }
+  if (String(tags.mod || "") === "1") rank = Math.max(rank, 3);
+  const ut = String(tags["user-type"] || "").toLowerCase();
+  if (ut === "moderator") rank = Math.max(rank, 3);
+  if (ut === "broadcaster") rank = Math.max(rank, 4);
+  if (login && channel && login === channel) rank = Math.max(rank, 4);
+  return rank;
+}
 
 // ---------- настройки канала ----------
 const cfgCache = new Map();
@@ -434,10 +449,7 @@ async function onPrivmsg(tags, channel, login, text) {
   try { data = await channelCfg(channel); } catch (e) { log("настройки канала:", e.message); return; }
   if (!data) return;
 
-  const rank = Math.max(
-    0,
-    ...String(tags.badges || "").split(",").filter(Boolean).map((b) => BADGE[b.split("/")[0]] || 0),
-  );
+  const rank = userRank(tags, channel, login);
   const user = tags["display-name"] || login;
   const now = Date.now();
 
@@ -449,7 +461,7 @@ async function onPrivmsg(tags, channel, login, text) {
     if (!tts) return no("модуль не настроен (нет строки bot_modules.tts)");
     if (!tts.enabled) return no("модуль выключен в панели");
     if (!args) return no("нет текста после команды");
-    if (rank < (RANK[tts.permission] ?? 0)) return no(`прав недостаточно (нужно ${tts.permission}, у зрителя ${rank})`);
+    if (rank < (RANK[tts.permission] ?? 0)) return no(`прав недостаточно (нужно ${tts.permission}, у зрителя ${rank}; badges=${tags.badges || "—"}, mod=${tags.mod || "—"}, user-type=${tags["user-type"] || "—"})`);
     const cd = Math.max(0, num(tts.cooldown, 0)) * 1000;
     const key = "tts:" + data.owner + ":" + channel;
     const wait = cd - (now - (lastUsed.get(key) || 0));
