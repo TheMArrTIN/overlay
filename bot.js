@@ -1,4 +1,4 @@
-/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=16"></script>
+/* Страница «Чат-бот» для app.html. Подключается через <script defer src="bot.js?v=17"></script>
    и использует window.PANEL, который отдаёт app.html. */
 (function(){
 'use strict';
@@ -777,14 +777,23 @@ function speakTts(text,voice,vol,rate){
     }catch(e){P().toast('Не удалось воспроизвести голос')}
   };
   try{
-    const url='https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(String(text||''))+
+    const rv='https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(String(text||''))+
       '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+sp+'&vol=1';
-    const a=new Audio(url);
-    a.volume=v;
-    try{a.preservesPitch=true}catch(_){}
-    a.onerror=speakFallback;
-    const p=a.play();
-    if(p&&p.catch)p.catch(speakFallback);
+    const g='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
+      encodeURIComponent(cfg.tl.slice(0,2))+'&q='+encodeURIComponent(String(text||''));
+    const play=(url,pbr,onFail)=>{
+      let a;
+      try{a=new Audio(url)}catch(e){onFail();return}
+      a.volume=v;
+      try{a.preservesPitch=true;a.playbackRate=pbr}catch(_){}
+      a.onerror=onFail;
+      let r;
+      try{r=a.play()}catch(e){onFail();return}
+      if(r&&r.catch)r.catch(onFail);
+    };
+    // основной источник — с нужным темпом от синтезатора; запасной Google
+    // замедляем playbackRate, а если не вышло — системный голос браузера.
+    play(rv,1,()=>play(g,sp,speakFallback));
   }catch(e){speakFallback()}
 }
 

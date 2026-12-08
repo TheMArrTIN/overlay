@@ -798,23 +798,26 @@ function ttsDropBlob(url){const b=ttsBlob(url);if(b){try{URL.revokeObjectURL(b)}
 // равен самому быстрому источнику, а не сумме таймаутов.
 function ttsPlayRace(srcs,vol,timeoutMs){
   return new Promise(resolve=>{
-    let done=false,winner=null,fails=0,guard=0;
+    let done=false,winner=null,fails=0,guard=0,nextTimer=0;
     const audios=[];
     const finish=ok=>{
-      if(done)return;done=true;clearTimeout(guard);
+      if(done)return;done=true;clearTimeout(guard);clearTimeout(nextTimer);
       audios.forEach(a=>{if(a!==winner){try{a.pause()}catch(_){}}});
       resolve(ok);
     };
     guard=setTimeout(()=>finish(false),timeoutMs);
-    srcs.forEach(item=>{
+    // Источники запускаются по очереди с небольшой задержкой: первый (mp3
+    // оверлея) сразу, второй (резервный) — только если первый не заиграл за
+    // 1,2 с. Звук у обоих включён с самого начала: гонка «в тишине» в OBS
+    // иногда не доставляла событие playing, и TTS молчал.
+    const startAt=idx=>{
+      if(done||idx>=srcs.length)return;
+      const item=srcs[idx];
       const url=typeof item==='string'?item:item.url;
       const pbr=Number(typeof item==='string'?1:item.pbr)||1;
       let a;
-      try{a=new Audio();}catch(e){fails++;return}
-      audios.push(a);a.preload='auto';a.volume=0;
-      // Для ResponsiveVoice pbr=1: он сам синтезирует с нужной скоростью и звучит
-      // чисто. Для Google pbr<1: у него нет параметра скорости, иначе он всегда
-      // говорит в обычном темпе.
+      try{a=new Audio();}catch(e){fails++;startAt(idx+1);return}
+      audios.push(a);a.preload='auto';a.volume=vol;
       try{a.preservesPitch=true;a.mozPreservesPitch=true;a.webkitPreservesPitch=true;a.playbackRate=pbr}catch(_){}
       let marked=false;
       const fail=()=>{
@@ -825,8 +828,9 @@ function ttsPlayRace(srcs,vol,timeoutMs){
       a.onplaying=()=>{
         if(done||winner)return;
         winner=a;
-        clearTimeout(guard);
+        clearTimeout(guard);clearTimeout(nextTimer);
         try{a.volume=vol;a.playbackRate=pbr;a.defaultPlaybackRate=pbr}catch(_){}
+        ttsStatus('играю '+Math.round(pbr*100)/100+'x, '+(a.duration?a.duration.toFixed(1):'?')+' с');
         try{console.info('[tts] играет '+url.slice(0,30)+' темп='+pbr+' длина='+a.duration.toFixed(2)+' с')}catch(_){}
         audios.forEach(x=>{if(x!==a)try{x.pause()}catch(_){}});
         // страховка, если onended почему-то не придёт
@@ -835,14 +839,34 @@ function ttsPlayRace(srcs,vol,timeoutMs){
       a.onended=()=>{if(a===winner)finish(true)};
       a.onerror=()=>{if(a===winner)finish(true);else fail()};
       try{a.src=url}catch(e){fail();return}
-      // playbackRate иногда сбрасывается при загрузке нового src — ставим ещё раз
       try{a.playbackRate=pbr;a.defaultPlaybackRate=pbr}catch(_){}
       let r;
       try{r=a.play()}catch(e){fail();return}
       if(r&&r.catch)r.catch(fail);
-    });
-    if(!audios.length)finish(false);
+      if(idx+1<srcs.length){
+        nextTimer=setTimeout(()=>{
+          if(done||winner)return;
+          ttsStatus('основной источник молчит, пробую запасной');
+          startAt(idx+1);
+        },1200);
+      }
+    };
+    startAt(0);
+    if(!srcs.length)finish(false);
   });
+}
+// Диагностическая строка, видна только с ?ttsdebug=1 в адресе оверлея.
+function ttsStatus(t){
+  try{
+    if(!/[?&]ttsdebug=1/.test(location.search))return;
+    let el=document.getElementById('ttsDbg');
+    if(!el){
+      el=document.createElement('div');el.id='ttsDbg';
+      el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 monospace;padding:5px 9px;border-radius:6px;max-width:60vw;white-space:pre-wrap;pointer-events:none';
+      document.body.appendChild(el);
+    }
+    el.textContent='[tts] '+t;
+  }catch(_){}
 }
 function ttsAudioUrl(text,voice,rate){
   const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
@@ -883,7 +907,7 @@ function ttsPump(){
   const blob=ttsBlob(rv);
   const srcs=blob?[{url:blob,pbr:1},{url:g,pbr:gRate}]:[{url:rv,pbr:1},{url:g,pbr:gRate}];
   ttsPlayRace(srcs,job.vol,4500).then(ok=>{
-    if(!ok)ttsFallback(job.text,job.voice,job.vol,job.rate);
+    if(!ok){ttsStatus('оба источника не ответили — системный голос');ttsFallback(job.text,job.voice,job.vol,job.rate)}
     ttsDropBlob(rv);ttsBusy=false;ttsPump();
   });
 }
