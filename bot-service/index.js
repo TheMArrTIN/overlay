@@ -179,17 +179,19 @@ async function channelCfg(channel, force = false) {
   if (!force && hit && Date.now() - hit.at < CFG_MS) return hit;
 
   const stR = await rest(
-    `bot_settings?channel=eq.${enc(channel)}&enabled=eq.true&select=owner&limit=1`,
+    `bot_settings?channel=eq.${enc(channel)}&enabled=eq.true&select=owner,twitch_id&limit=1`,
   );
   const owner = stR?.[0]?.owner;
   if (!owner) return null;
 
-  const [cmdR, modR, scR] = await Promise.all([
+  const [cmdR, modR, scR, sysR] = await Promise.all([
     rest(
       `bot_commands?channel=eq.${enc(channel)}&enabled=eq.true&owner=eq.${enc(owner)}&select=*`,
     ),
     rest(`bot_modules?owner=eq.${enc(owner)}&channel=eq.${enc(channel)}&select=tts`),
     rest(`scenes?user_id=eq.${enc(owner)}&name=eq.${enc(channel)}&select=overlay_key`),
+    // bot_system может ещё не существовать, если SQL не выполнен: это не ошибка.
+    rest(`bot_system?owner=eq.${enc(owner)}&channel=eq.${enc(channel)}&select=cmds`).catch(() => []),
   ]);
 
   const cmds = new Map();
@@ -206,7 +208,9 @@ async function channelCfg(channel, force = false) {
 
   const out = {
     owner,
+    twitchId: String(stR?.[0]?.twitch_id || ""),
     tts: modR?.[0]?.tts,
+    sys: (sysR?.[0] && sysR[0].cmds) || {},
     cmds,
     overlayKey: String(scR?.[0]?.overlay_key || ""),
     at: Date.now(),
@@ -237,6 +241,143 @@ async function pushOverlay(key, event, payload) {
     log("broadcast ошибка:", e.message);
     return { ok: false, error: e.message };
   }
+}
+
+// ---------- Twitch API от имени стримера (!title, !game) ----------
+// Токен владельца канала хранится в tw_auth (его кладёт панель при входе).
+// Если срок истёк — обновляем по refresh_token.
+const authCache = new Map(); // owner -> { access, refresh, exp }
+const idCache = new Map();   // channel -> twitch id
+
+async function streamerToken(owner) {
+  const hit = authCache.get(owner);
+  if (hit && hit.exp > Date.now() + 60000) return hit;
+  let rows;
+  try {
+    rows = await rest(`tw_auth?owner=eq.${enc(owner)}&select=access_token,refresh_token,expires_at`);
+  } catch (e) {
+    log("tw_auth недоступна (выполните supabase/bot-system.sql):", e.message);
+    return null;
+  }
+  const row = rows?.[0];
+  if (!row?.access_token) return null;
+  const exp = Date.parse(row.expires_at || 0) || 0;
+  if (exp > Date.now() + 60000) {
+    const rec = { access: row.access_token, refresh: row.refresh_token || "", exp };
+    authCache.set(owner, rec);
+    return rec;
+  }
+  if (!row.refresh_token) return null;
+  try {
+    const r = await fetch("https://id.twitch.tv/oauth2/token", {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id: CID,
+        client_secret: CSEC,
+        grant_type: "refresh_token",
+        refresh_token: row.refresh_token,
+      }),
+    });
+    const j = await r.json();
+    if (!j.access_token) throw new Error(j.message || ("HTTP " + r.status));
+    const rec = {
+      access: j.access_token,
+      refresh: j.refresh_token || row.refresh_token,
+      exp: Date.now() + (Number(j.expires_in) || 14000) * 1000,
+    };
+    authCache.set(owner, rec);
+    await rest(`tw_auth?owner=eq.${enc(owner)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        access_token: rec.access,
+        refresh_token: rec.refresh,
+        expires_at: new Date(rec.exp).toISOString(),
+        updated_at: new Date().toISOString(),
+      }),
+    }).catch(() => {});
+    log("токен стримера обновлён");
+    return rec;
+  } catch (e) {
+    log("не удалось обновить токен стримера:", e.message);
+    return null;
+  }
+}
+
+async function broadcasterId(data, channel) {
+  if (data.twitchId) return data.twitchId;
+  if (idCache.has(channel)) return idCache.get(channel);
+  const tok = await streamerToken(data.owner);
+  if (!tok) return "";
+  const r = await fetch(`https://api.twitch.tv/helix/users?login=${enc(channel)}`, {
+    headers: { "Client-Id": CID, Authorization: "Bearer " + tok.access },
+  });
+  if (!r.ok) { log("helix users", r.status, (await r.text()).slice(0, 120)); return ""; }
+  const j = await r.json();
+  const id = j.data?.[0]?.id || "";
+  if (id) idCache.set(channel, id);
+  return id;
+}
+
+async function findGameId(token, query) {
+  const q = String(query || "").trim();
+  if (!q) return "";
+  const h = { "Client-Id": CID, Authorization: "Bearer " + token };
+  try {
+    const r = await fetch(`https://api.twitch.tv/helix/games?name=${enc(q)}`, { headers: h });
+    if (r.ok) { const j = await r.json(); if (j.data?.[0]?.id) return j.data[0].id; }
+  } catch (_) {}
+  try {
+    const r = await fetch(`https://api.twitch.tv/helix/search/categories?query=${enc(q)}&first=1`, { headers: h });
+    if (r.ok) { const j = await r.json(); if (j.data?.[0]?.id) return j.data[0].id; }
+  } catch (_) {}
+  return "";
+}
+
+// action: "title" | "game". Возвращает {ok} или {ok:false,error}.
+async function changeChannel(data, channel, action, value) {
+  const tok = await streamerToken(data.owner);
+  if (!tok) return { ok: false, error: "нет доступа стримера — войдите через Twitch на сайте" };
+  const id = await broadcasterId(data, channel);
+  if (!id) return { ok: false, error: "не удалось определить канал" };
+  let body;
+  if (action === "game") {
+    const gid = await findGameId(tok.access, value);
+    if (!gid) return { ok: false, error: "игра не найдена: " + value };
+    body = { game_id: gid };
+  } else {
+    body = { title: String(value).slice(0, 140) };
+  }
+  const r = await fetch(`https://api.twitch.tv/helix/channels?broadcaster_id=${enc(id)}`, {
+    method: "PATCH",
+    headers: { "Client-Id": CID, Authorization: "Bearer " + tok.access, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (r.ok) return { ok: true };
+  const t = (await r.text()).slice(0, 160);
+  log("helix channels", action, r.status, t);
+  if (r.status === 401) authCache.delete(data.owner);
+  return { ok: false, error: "Twitch " + r.status + ": " + t };
+}
+
+// Настройки системных команд: значения по умолчанию + то, что сохранила панель.
+const SYS_DEF = {
+  title: { command: "title", permission: "mod", cooldown: 10, aliases: [], enabled: true },
+  game: { command: "game", permission: "mod", cooldown: 10, aliases: [], enabled: true },
+};
+function sysCfg(data, key) {
+  const def = SYS_DEF[key];
+  const c = data.sys && data.sys[key];
+  return c && typeof c === "object" ? { ...def, ...c } : def;
+}
+function sysByName(data, name) {
+  for (const key of Object.keys(SYS_DEF)) {
+    const c = sysCfg(data, key);
+    if (c.enabled === false) continue;
+    const names = [String(c.command || key).toLowerCase()];
+    for (const a of Array.isArray(c.aliases) ? c.aliases : []) names.push(String(a).toLowerCase());
+    if (names.includes(name)) return { key, cfg: c };
+  }
+  return null;
 }
 
 // ---------- IRC ----------
@@ -481,6 +622,31 @@ async function onPrivmsg(tags, channel, login, text) {
     return;
   }
 
+  // ---- системные команды: меняют название стрима и игру канала ----
+  const sys = sysByName(data, name);
+  if (sys) {
+    const no = (why) => { remember(channel, login, t, "SYS " + sys.key + ": " + why); log("SYS " + sys.key + ": " + why); };
+    if (!args) return no("нет текста после команды");
+    if (rank < (RANK[sys.cfg.permission] ?? 0)) return no("прав недостаточно");
+    const cd = Math.max(0, num(sys.cfg.cooldown, 0)) * 1000;
+    const key = "sys:" + data.owner + ":" + channel + ":" + sys.key;
+    const wait = cd - (now - (lastUsed.get(key) || 0));
+    if (wait > 0) return no(`кулдаун, ещё ${Math.ceil(wait / 1000)} с`);
+    lastUsed.set(key, now);
+    log("SYS #" + channel + " !" + name + " от " + login + ": " + args.slice(0, 60));
+    const r = await changeChannel(data, channel, sys.key, args);
+    if (!r.ok) {
+      remember(channel, login, t, "SYS " + sys.key + ": " + r.error);
+      log("SYS " + sys.key + ": " + r.error);
+      ircSay(channel, "Не получилось: " + r.error, tags.id);
+      return;
+    }
+    const ok = sys.key === "game" ? "Категория: " + args.slice(0, 140) : "Название обновлено";
+    ircSay(channel, ok, tags.id);
+    remember(channel, login, t, "SYS " + sys.key + ": готово");
+    return;
+  }
+
   // ---- обычные команды (включая синонимы и русские имена) ----
   const cmd = data.cmds.get(name);
   if (!cmd) { remember(channel, login, t, "нет такой команды"); return; }
@@ -491,13 +657,32 @@ async function onPrivmsg(tags, channel, login, text) {
   if (now - prev < cd) { remember(channel, login, t, "кулдаун"); return; }
   lastUsed.set(cmd.id, now);
 
-  const msg = String(cmd.response || "")
-    .replaceAll("{user}", user)
-    .replaceAll("{text}", args)
+  // Переменные в ответе: [game]/[title] — аргумент зрителя, $(setgame)/$(settitle)
+  // — действие с каналом (игра/название). Действия выполняются до ответа.
+  let msg = String(cmd.response || "");
+  const acts = [];
+  msg = msg.replace(/\$\((setgame|settitle)\)/gi, (_, a) => { acts.push(a.toLowerCase()); return ""; });
+  msg = msg
+    .split("{user}").join(user)
+    .split("{text}").join(args)
+    .split("[game]").join(args)
+    .split("[title]").join(args)
+    .replace(/\s{2,}/g, " ")
+    .trim()
     .slice(0, 500);
+  if (acts.length) {
+    for (const a of acts) {
+      const action = a === "settitle" ? "title" : "game";
+      const r = await changeChannel(data, channel, action, args);
+      if (!r.ok) {
+        log("действие " + a + ": " + r.error);
+        remember(channel, login, t, "действие " + a + ": " + r.error);
+      }
+    }
+  }
   log("команда #" + channel + " !" + name + " от " + login);
-  ircSay(channel, msg, cmd.reply ? tags.id : undefined);
-  remember(channel, login, t, "ответ: " + msg.slice(0, 60));
+  if (msg) ircSay(channel, msg, cmd.reply ? tags.id : undefined);
+  remember(channel, login, t, "ответ: " + (msg.slice(0, 60) || "(действие)"));
   rest(`bot_commands?id=eq.${enc(cmd.id)}`, {
     method: "PATCH",
     body: JSON.stringify({ last_used: new Date(now).toISOString() }),

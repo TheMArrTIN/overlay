@@ -32,8 +32,19 @@ const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подп�
 const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
 const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,rate:0.62};
 const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
-const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT)});
-const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',mods:blankMods()};
+// Системные команды меняют сам канал (нужен токен стримера с правом
+// «Управление каналом»). Настройки можно менять: имя, права, кулдаун, синонимы.
+const SYS_DEFAULT={
+  title:{enabled:true,command:'title',permission:'mod',cooldown:10,aliases:[]},
+  game:{enabled:true,command:'game',permission:'mod',cooldown:10,aliases:[]}
+};
+const SYS_META={
+  title:{title:'Название стрима',desc:'Меняет заголовок канала Twitch.',example:'!title Играем в Dota 2'},
+  game:{title:'Категория (игра)',desc:'Меняет игру/категорию канала.',example:'!game Dota 2'}
+};
+const cloneSys=()=>JSON.parse(JSON.stringify(SYS_DEFAULT));
+const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT),sys:cloneSys()});
+const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',cmdTab:'user',mods:blankMods()};
 const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,aliases:[]});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 // синонимы команды: буквы (включая кириллицу), цифры и «_», без «!»
@@ -168,10 +179,65 @@ async function loadModules(){
     let q=sb.from('bot_modules').select('notifications,tts').eq('channel',B.channel);
     if(B.uid)q=q.eq('owner',B.uid);
     const r=await q.maybeSingle();
-    if(r.error||!r.data)return;
-    const n=r.data.notifications,t=r.data.tts;
-    if(n&&typeof n==='object')B.mods.notif={enabled:n.enabled!==false,texts:Object.assign({},NOTIF_DEFAULT,n.texts||{})};
-    if(t&&typeof t==='object')B.mods.tts=Object.assign({},TTS_DEFAULT,t);
+    if(!r.error&&r.data){
+      const n=r.data.notifications,t=r.data.tts;
+      if(n&&typeof n==='object')B.mods.notif={enabled:n.enabled!==false,texts:Object.assign({},NOTIF_DEFAULT,n.texts||{})};
+      if(t&&typeof t==='object')B.mods.tts=Object.assign({},TTS_DEFAULT,t);
+    }
+  }catch(e){}
+  // Системные команды — отдельная таблица, чтобы не ломать сохранение модулей,
+  // если SQL ещё не выполнен.
+  try{
+    let q=sb.from('bot_system').select('cmds').eq('channel',B.channel);
+    if(B.uid)q=q.eq('owner',B.uid);
+    const r=await q.maybeSingle();
+    const src=r&&!r.error&&r.data&&r.data.cmds;
+    if(src&&typeof src==='object')Object.keys(SYS_DEFAULT).forEach(k=>{
+      if(src[k]&&typeof src[k]==='object')B.mods.sys[k]=Object.assign({},SYS_DEFAULT[k],src[k]);
+    });
+  }catch(e){}
+  // Сохраняем токен стримера для управления каналом (!title, !game).
+  saveTwAuth();
+}
+let sysT=0;
+function saveSystem(note){
+  clearTimeout(sysT);
+  const go=async()=>{
+    const {sb,toast}=P();
+    try{
+      const u=(await sb.auth.getUser()).data.user;
+      if(!u){if(note)toast('Войдите в аккаунт, чтобы сохранить настройки');return}
+      // Владелец канала: на своём канале это вы, на чужом — владелец из bot_settings.
+      let owner=u.id;
+      try{
+        const r=await sb.from('bot_settings').select('owner').eq('channel',B.channel).limit(1).maybeSingle();
+        if(r&&!r.error&&r.data&&r.data.owner)owner=r.data.owner;
+      }catch(e){}
+      const r=await sb.from('bot_system').upsert({owner,channel:B.channel,cmds:B.mods.sys,updated_at:new Date().toISOString()},{onConflict:'owner,channel'});
+      if(r.error){if(note)toast(/bot_system|does not exist/i.test(r.error.message)?'Выполните supabase/bot-system.sql, чтобы сохранить системные команды':'Не удалось сохранить настройки');return}
+      if(note)toast('Настройки сохранены');
+    }catch(e){if(note)toast('Нет соединения: настройки не сохранены')}
+  };
+  if(note)go();else sysT=setTimeout(go,500);
+}
+// Кладём provider-токен Twitch в базу: бот на Render меняет название/игру от
+// имени стримера. Токен обновляется сам при каждом входе на сайт.
+async function saveTwAuth(){
+  try{
+    const {sb}=P();
+    let s=null;
+    try{const r=await sb.auth.getSession();s=r.data&&r.data.session}catch(e){}
+    const saved=twSaved();
+    const at=(s&&s.provider_token)||(saved&&saved.at)||'';
+    const rt=(s&&s.provider_refresh_token)||(saved&&saved.rt)||'';
+    if(!at)return;
+    const u=(await sb.auth.getUser()).data.user;if(!u)return;
+    const r=await sb.from('tw_auth').upsert({
+      owner:u.id,access_token:at,refresh_token:rt||'',
+      expires_at:new Date(Date.now()+3.3*3600*1000).toISOString(),
+      updated_at:new Date().toISOString()
+    },{onConflict:'owner'});
+    if(r.error)console.warn('[bot] tw_auth:',r.error.message);
   }catch(e){}
 }
 let modsT=0;
@@ -251,7 +317,7 @@ async function reconnect(d,ch){
     // вернувшись с Twitch, продолжим добавление этого канала автоматически
     if(ch)sessionStorage.setItem('bot-pending',ch);
     await P().sb.auth.signInWithOAuth({provider:'twitch',options:{
-      scopes:'user:read:email user:read:moderated_channels',
+      scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast',
       redirectTo:location.origin+location.pathname+location.hash}});
   }catch(e){try{sessionStorage.removeItem('bot-pending')}catch(x){}P().toast('Не удалось открыть Twitch')}
 }
@@ -444,6 +510,11 @@ async function cmdToggle(id){
   refresh();
 }
 
+function sysToggle(id){
+  const c=B.mods.sys[id];if(!c)return;
+  c.enabled=c.enabled===false;saveSystem();refresh();
+}
+
 const rowBtn=(label,act,id,ic,del)=>{
   const b=btn('bt-tb'+(del?' del':''),'',act,id,ic);
   b.append(el('span',0,label));b.title=b.ariaLabel=label;return b;
@@ -503,6 +574,95 @@ function closeForm(){
   B.open=false;B.editId=null;B.draft=null;
 }
 
+// Настройка системной команды: имя, права, кулдаун, синонимы.
+function openSysForm(key){
+  if($id('botSysMo'))return;
+  const c=B.mods.sys[key],meta=SYS_META[key];
+  if(!c||!meta)return;
+  const mo=el('div','mo bt-mo');mo.id='botSysMo';
+  const dlg=el('div','md bt-md');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');
+  const mh=el('div','bt-mh'),h=el('h2','','!'+c.command);
+  const x=el('button','bt-mx');x.type='button';x.innerHTML=ico('x',18);x.title=x.ariaLabel='Закрыть';
+  mh.append(h,x);
+  const mc=el('div','bt-mc');
+
+  const nf=el('label','bt-f');nf.append(el('span',0,'Команда'));
+  const pw=el('div','bt-pre');pw.append(el('i',0,'!'));
+  const ni=el('input','bt-in');ni.maxLength=25;ni.value=c.command;ni.placeholder=key;ni.autocomplete='off';ni.spellcheck=false;
+  ni.addEventListener('input',()=>{
+    const v=normAlias(ni.value);
+    if(!v)return;
+    c.command=v;saveSystem();
+  });
+  pw.append(ni);nf.append(pw);
+
+  const df=el('div','bt-f');df.append(el('span',0,'Описание'));
+  df.append(el('p','bt-hint',meta.desc+' Пример: '+meta.example));
+
+  const fr=el('div','bt-fr');fr.append(el('span',0,'Команда включена'));
+  fr.append(mswitch(c.enabled!==false,v=>{c.enabled=v;saveSystem()}));
+
+  const pf=el('div','bt-f');pf.append(el('span',0,'Кто может использовать'));
+  const sg=el('div','bt-seg');
+  Object.keys(PERM).forEach(k=>{
+    const b=el('button','',PERM[k]);b.type='button';b.dataset.v=k;b.setAttribute('aria-pressed',c.permission===k?'true':'false');
+    b.onclick=()=>{c.permission=k;sg.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b?'true':'false'));saveSystem()};
+    sg.append(b);
+  });
+  pf.append(sg);
+
+  const cf=el('label','bt-f');cf.append(el('span',0,'Кулдаун, секунд'));
+  const ci=el('input','bt-in bt-cd');ci.type='number';ci.min=0;ci.max=3600;ci.value=c.cooldown;
+  ci.addEventListener('input',()=>{c.cooldown=Math.max(0,Math.min(3600,Math.round(Number(ci.value)||0)));saveSystem()});
+  cf.append(ci);
+
+  const af=el('div','bt-f');af.append(el('span',0,'Синонимы'));
+  const ar=el('div','bt-row');ar.style.gap='8px';ar.style.alignItems='center';
+  const apre=el('div','bt-pre');apre.style.flex='1';apre.append(el('i',0,'!'));
+  const ai=el('input','bt-in');ai.maxLength=25;ai.placeholder='setgame';ai.autocomplete='off';ai.spellcheck=false;
+  apre.append(ai);ar.append(apre);
+  const addA=el('button','bt-tb','Добавить');addA.type='button';ar.append(addA);
+  const achips=el('div','bt-chips');achips.style.marginTop='10px';
+  if(!Array.isArray(c.aliases))c.aliases=[];
+  const drawAliases=()=>{
+    achips.replaceChildren();
+    if(!c.aliases.length){achips.append(el('p','bt-hint','Пока нет синонимов.'));return}
+    c.aliases.forEach(a=>{
+      const ch=el('span','bt-chip');ch.style.display='inline-flex';ch.style.alignItems='center';ch.style.gap='6px';ch.append(el('span',0,'!'+a));
+      const z=el('button','');z.type='button';z.innerHTML=ico('x',12);z.title=z.ariaLabel='Удалить синоним !'+a;
+      z.style.cssText='display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:4px;background:none;color:inherit';
+      z.onclick=()=>{c.aliases=c.aliases.filter(y=>y!==a);drawAliases();saveSystem()};
+      ch.append(z);achips.append(ch);
+    });
+  };
+  const addAlias=()=>{
+    const a=normAlias(ai.value);
+    if(!a){ai.focus();return}
+    if(!ALIAS.test(a)){P().toast('Синоним: до 25 символов, буквы, цифры и «_»');return}
+    if(a===c.command){P().toast('Синоним не должен совпадать с именем команды');return}
+    if(c.aliases.includes(a)){P().toast('Такой синоним уже добавлен');return}
+    if(c.aliases.length>=10){P().toast('Не больше 10 синонимов');return}
+    c.aliases.push(a);ai.value='';drawAliases();saveSystem();ai.focus();
+  };
+  addA.onclick=addAlias;
+  ai.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addAlias()}});
+  af.append(ar,achips);
+  drawAliases();
+
+  mc.append(nf,df,fr,pf,cf,af);
+  const mf=el('div','bt-mf');
+  const cb=el('button','bp','Готово');cb.type='button';
+  const quit=()=>{mo.classList.remove('on');document.removeEventListener('keydown',kd,true);setTimeout(()=>mo.remove(),180);document.body.style.overflow=''};
+  cb.onclick=()=>{saveSystem(true);quit()};
+  x.onclick=quit;
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();quit()}};
+  mf.append(cb);
+  dlg.append(mh,mc,mf);mo.append(dlg);document.body.append(mo);document.body.style.overflow='hidden';
+  document.addEventListener('keydown',kd,true);
+  requestAnimationFrame(()=>mo.classList.add('on'));
+  setTimeout(()=>ni.focus(),50);
+}
+
 function openForm(id){
   if($id('botMo'))return;
   const c=id?B.cmds.find(x=>x.id===id):null;
@@ -537,15 +697,25 @@ function openForm(id){
   const ta=el('textarea','bt-in');ta.id='botR';ta.rows=5;ta.maxLength=400;ta.placeholder='Привет, {user}!';ta.value=d.response;
   ta.addEventListener('input',()=>{d.response=ta.value;cnt.textContent=ta.value.length+' / 400'});
   rf.append(ta);
-  const vr=el('div','bt-row');vr.style.marginTop='8px';vr.append(el('small',0,'Вставить:'));
-  const vb=el('button','bt-chip','{user}');vb.type='button';vb.title='Подставить ник зрителя';
-  vb.onclick=()=>{
-    const s=ta.selectionStart==null?ta.value.length:ta.selectionStart,en=ta.selectionEnd==null?s:ta.selectionEnd;
-    ta.value=(ta.value.slice(0,s)+'{user}'+ta.value.slice(en)).slice(0,400);
-    ta.focus();const p=Math.min(s+6,ta.value.length);ta.setSelectionRange(p,p);
-    d.response=ta.value;cnt.textContent=ta.value.length+' / 400';
+  const vr=el('div','bt-row');vr.style.marginTop='8px';vr.style.flexWrap='wrap';vr.append(el('small',0,'Вставить:'));
+  const ins=(tok,title)=>{
+    const b=el('button','bt-chip',tok);b.type='button';b.title=b.ariaLabel=title;
+    b.onclick=()=>{
+      const s=ta.selectionStart==null?ta.value.length:ta.selectionStart,en=ta.selectionEnd==null?s:ta.selectionEnd;
+      ta.value=(ta.value.slice(0,s)+tok+ta.value.slice(en)).slice(0,400);
+      ta.focus();const p=Math.min(s+tok.length,ta.value.length);ta.setSelectionRange(p,p);
+      d.response=ta.value;cnt.textContent=ta.value.length+' / 400';
+    };
+    vr.append(b);
   };
-  vr.append(vb);rf.append(vr);
+  ins('{user}','Ник зрителя');
+  ins('{text}','Всё сообщение после команды');
+  ins('[game]','Название игры, которое ввёл зритель');
+  ins('[title]','Название стрима, которое ввёл зритель');
+  ins('$(setgame)','Сменить игру канала на [game]');
+  ins('$(settitle)','Сменить название канала на [title]');
+  rf.append(vr);
+  rf.append(el('p','bt-hint','[game] и [title] подставляют то, что зритель написал после команды. $(setgame) и $(settitle) меняют канал — нужно право «Управление каналом» (запрашивается при входе через Twitch). Пример: команда !setgame с ответом «$(setgame) Теперь играем в [game]».'));
 
   const tf=el('label','bt-f');tf.append(el('span',0,'Тип ответа'));
   const sel=el('select','bt-in bt-sel');
@@ -702,11 +872,59 @@ function page(f){
   if(B.tab==='mods'){renderMods(f);return}
 
   const hd=el('div','bt-head');
-  hd.append(el('h3',0,'Команды чата'),el('span','cnt',B.cmds.length+' из '+MAXC),el('span','sp'),btn('bp','Создать','new',0,'plus'));
+  hd.append(el('h3',0,B.cmdTab==='sys'?'Системные команды':'Команды чата'));
+  if(B.cmdTab==='user')hd.append(el('span','cnt',B.cmds.length+' из '+MAXC));
+  hd.append(el('span','sp'));
+  if(B.cmdTab==='user')hd.append(btn('bp','Создать','new',0,'plus'));
   f.append(hd);
+
+  // Переключатель между своими командами и системными (!title, !game).
+  const seg=el('div','bt-seg');seg.style.margin='0 0 16px';
+  [['user','Мои команды'],['sys','Системные']].forEach(([k,label])=>{
+    const b=el('button','',label);b.type='button';b.dataset.v=k;b.setAttribute('aria-pressed',B.cmdTab===k?'true':'false');
+    b.onclick=()=>{if(B.cmdTab!==k){B.cmdTab=k;refresh()}};
+    seg.append(b);
+  });
+  f.append(seg);
+
+  if(B.cmdTab==='sys'){renderSys(f);return}
+
   const qw=el('div','bt-search');qw.innerHTML=ico('search');
   const qi=el('input','bt-in');qi.id='botQ';qi.placeholder='Поиск команд…';qi.value=B.q;qi.autocomplete='off';qw.append(qi);f.append(qw);
   const tbl=el('div','bt-table'),w=el('div');w.id='botList';fill(w);tbl.append(w);f.append(tbl);
+}
+
+// Системные команды: меняют название стрима и категорию через Twitch API.
+// Список фиксированный, но имя, права, кулдаун и синонимы можно менять.
+function renderSys(f){
+  const hint=el('div','bt-fm');
+  hint.style.padding='16px';
+  hint.append(el('p','bt-hint','Системные команды меняют сам канал Twitch. Для этого сайт запрашивает право «Управление каналом» — подтвердите его при входе через Twitch. Если команда не срабатывает, проверьте, что бот включён на канале.'));
+  const tbl=el('div','bt-table');
+  const head=el('div','bt-thead');
+  head.append(el('span',0,'Название'),el('span',0,'Что делает'),el('span',0,'Права'),el('span'));
+  tbl.append(head);
+  Object.keys(SYS_DEFAULT).forEach(k=>{
+    const c=B.mods.sys[k],meta=SYS_META[k];
+    const row=el('div','bt-tr'+(c.enabled===false?' off':''));
+    const nm=el('div','bt-name','!'+c.command);nm.title='!'+c.command;
+    const als=(Array.isArray(c.aliases)?c.aliases:[]).map(normAlias).filter(Boolean);
+    if(als.length){
+      const al=el('span','bt-alias');al.textContent=als.map(a=>'!'+a).join(' ');
+      al.title='Синонимы: '+als.map(a=>'!'+a).join(', ');nm.append(al);
+    }
+    const rp=el('div','bt-resp',meta.desc+' Например: '+meta.example);rp.title=meta.example;
+    const tp=el('div','bt-type');
+    tp.append(sw(c.enabled!==false,'sys',k,(c.enabled===false?'Включить ':'Выключить ')+'!'+c.command,true));
+    tp.append(el('span',0,PERM[c.permission]||c.permission));
+    const acts=el('div','bt-acts');
+    const eb=rowBtn('Настроить','sysedit',k,'edit');
+    eb.title=eb.ariaLabel='Настроить !'+c.command;
+    acts.append(eb);
+    row.append(nm,rp,tp,acts);tbl.append(row);
+  });
+  hint.append(tbl);
+  f.append(hint);
 }
 
 /* карточка модуля: заголовок, описание, переключатель и тело */
@@ -855,6 +1073,8 @@ document.addEventListener('click',e=>{
     case'new':openForm();break;
     case'edit':openForm(id);break;
     case'switch':switchChannel(t.dataset.ch);break;
+    case'sys':sysToggle(id);break;
+    case'sysedit':openSysForm(id);break;
     case'sync':load();break;
     case'rmch':removeChannel();break;
     case'tab':setTab(t.dataset.t);break;
