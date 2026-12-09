@@ -243,6 +243,111 @@ async function pushOverlay(key, event, payload) {
   }
 }
 
+// ---------- розыгрыш: сбор участников и объявление победителя ----------
+// Состояние розыгрыша хранится в bot_give. Бот читает его с коротким кэшем:
+// сообщения в чате не должны ждать лишний запрос к базе.
+const giveCache = new Map();
+let giveWarned = false;
+async function giveCfg(channel) {
+  const hit = giveCache.get(channel);
+  if (hit && Date.now() - hit.at < 2500) return hit.data;
+  try {
+    const rows = await rest(
+      `bot_give?channel=eq.${enc(channel)}&status=eq.open&select=owner,channel,word,subs_only,follow_days&limit=1`,
+    );
+    const data = rows?.[0] || null;
+    giveCache.set(channel, { at: Date.now(), data });
+    return data;
+  } catch (e) {
+    if (!giveWarned) {
+      giveWarned = true;
+      log("bot_give недоступна (выполните supabase/bot-give.sql):", e.message);
+    }
+    giveCache.set(channel, { at: Date.now(), data: null });
+    return null;
+  }
+}
+
+// Возраст фоллоу в днях. -1 — проверить не удалось (нет токена/права).
+const followCache = new Map();
+async function followAgeDays(owner, channel, userId) {
+  if (!userId) return -1;
+  const key = channel + ":" + userId;
+  const hit = followCache.get(key);
+  if (hit && Date.now() - hit.at < 120000) return hit.days;
+  const tok = await streamerToken(owner);
+  if (!tok) return -1;
+  const id = await broadcasterId({ owner, twitchId: "" }, channel);
+  if (!id) return -1;
+  try {
+    const r = await fetch(
+      `https://api.twitch.tv/helix/channels/followers?broadcaster_id=${enc(id)}&user_id=${enc(userId)}`,
+      { headers: { "Client-Id": CID, Authorization: "Bearer " + tok.access } },
+    );
+    if (r.status === 401) { authCache.delete(owner); return -1; }
+    if (!r.ok) return -1;
+    const j = await r.json();
+    const at = j.data?.[0]?.followed_at;
+    const days = at ? Math.floor((Date.now() - Date.parse(at)) / 86400000) : -2;
+    followCache.set(key, { at: Date.now(), days });
+    return days;
+  } catch (e) {
+    return -1;
+  }
+}
+
+async function giveJoin(tags, channel, login, word) {
+  const cfg = await giveCfg(channel);
+  if (!cfg || !cfg.word) return false;
+  if (String(word || "").toLowerCase() !== String(cfg.word).toLowerCase()) return false;
+  if (cfg.subs_only && userRank(tags, channel, login) < 1) return false;
+  if (Number(cfg.follow_days) > 0) {
+    const age = await followAgeDays(cfg.owner, channel, String(tags["user-id"] || ""));
+    if (age !== -1 && age < Number(cfg.follow_days)) return false;
+  }
+  try {
+    const r = await rest("rpc/give_join", {
+      method: "POST",
+      body: JSON.stringify({
+        p_channel: channel,
+        p_login: login,
+        p_name: tags["display-name"] || login,
+        p_color: tags.color || "",
+      }),
+    });
+    if (r && r.joined) log(`розыгрыш #${channel}: +${login} (${r.count})`);
+    return !!(r && r.ok);
+  } catch (e) {
+    log("give_join:", e.message);
+    return false;
+  }
+}
+
+async function giveAnnounce() {
+  try {
+    const now = encodeURIComponent(new Date().toISOString());
+    const rows = await rest(
+      `bot_give?announced=eq.false&announce_at=not.is.null&announce_at=lte.${now}&select=owner,channel,word,winner`,
+    );
+    for (const row of rows || []) {
+      if (!joined.has(row.channel)) continue;
+      const w = row.winner || {};
+      const name = w.name || w.login || "победитель";
+      ircSay(row.channel, `Розыгрыш: победитель — ${name}!`);
+      await rest(`bot_give?owner=eq.${enc(row.owner)}&channel=eq.${enc(row.channel)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ announced: true }),
+      }).catch(() => {});
+      log(`розыгрыш #${row.channel}: победитель ${name}`);
+    }
+  } catch (e) {
+    if (!giveWarned) {
+      giveWarned = true;
+      log("bot_give недоступна (выполните supabase/bot-give.sql):", e.message);
+    }
+  }
+}
+
 // ---------- Twitch API от имени стримера (!title, !game) ----------
 // Токен владельца канала хранится в tw_auth (его кладёт панель при входе).
 // Если срок истёк — обновляем по refresh_token.
@@ -580,6 +685,9 @@ function remember(channel, login, text, result) {
 async function onPrivmsg(tags, channel, login, text) {
   if (!channel || login === nick) return;
   const t = String(text || "").trim();
+  if (!t) return;
+  // Розыгрыш слушает и команды «!слово», и просто слово в начале сообщения.
+  giveJoin(tags, channel, login, t.split(/\s+/)[0].replace(/^!/, "")).catch(e => log("give:", e.message));
   if (!t.startsWith("!")) return;
   const name = t.slice(1).split(/\s+/)[0].toLowerCase();
   if (!name) return;
@@ -814,6 +922,7 @@ http.createServer(async (req, res) => {
 
 setInterval(() => syncChannels(false), 45000);
 setInterval(heartbeat, 30000);
+setInterval(giveAnnounce, 2000);
 heartbeat();
 
 // Render Free (бесплатный план) усыпляет сервис после ~15 минут без входящих

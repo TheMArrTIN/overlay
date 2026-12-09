@@ -24,7 +24,7 @@
   if(weak)d.classList.add('perf-lite');
 }catch(e){}})();
 </script>
-<script defer src="bot.js?v=18"></script>
+<script defer src="bot.js?v=19"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
 /* Motion tokens: one scale for the whole dashboard. Only transform/opacity are animated
@@ -279,7 +279,7 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Виджеты</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
   <a href="studio.html" data-st="text"><i data-ic="type"></i><span class="lb">Текст</span></a><a href="studio.html" data-st="timer"><i data-ic="timer"></i><span class="lb">Таймер</span></a><a href="studio.html" data-st="7tv"><i data-ic="smile"></i><span class="lb">7TV-эмодзи</span></a><a href="studio.html" data-st="web"><i data-ic="globe"></i><span class="lb">Браузер</span></a><a href="studio.html" data-st="twitch"><i data-ic="tv"></i><span class="lb">Чужой стрим</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
-  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a></div></div></div>
+  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a><a href="#bot/give" data-r="bot" data-sub="give"><i data-ic="smile"></i><span class="lb">Розыгрыш</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
   <button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="gear" data-s="16"></i></button>
   <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div>
@@ -731,7 +731,7 @@ function route(still){
   document.title=TITLES[k];
   p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');
   if(k==='links')pageLinks(f);
-  else if(k==='bot'&&window.PanelBot){window.PanelBot.setTab(sub==='mods'?'mods':'cmds');window.PanelBot.page(f)}
+  else if(k==='bot'&&window.PanelBot){window.PanelBot.setTab(sub==='mods'?'mods':sub==='give'?'give':'cmds');window.PanelBot.page(f)}
   else if(k==='settings')pageSettings(f);
   else pageHome(f);
   p.replaceChildren(f);

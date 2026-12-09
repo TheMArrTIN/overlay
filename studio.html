@@ -385,7 +385,7 @@ button{border-color:transparent;background:var(--hi)}
 #bar button:disabled{opacity:.32;background:none}
 #bar .lbl{display:none}
 #bar .sep{display:none}
-#bar #aText,#bar #aImg,#bar #aUrl,#bar #a7,#bar #aWeb,#bar #aTw,#bar #aWd{display:none}
+#bar #aText,#bar #aImg,#bar #aUrl,#bar #a7,#bar #aWeb,#bar #aTw,#bar #aWd,#bar #aGive{display:none}
 #bar #aDraw,#bar #aClr,#bar #aBg{display:none}
 #bar #addB{display:none}@media(pointer:coarse){#bar #addB{display:inline-flex}}
 #bar #aCur.on{background:#ededf0!important;color:#17171a!important}
@@ -441,6 +441,32 @@ button{border-color:transparent;background:var(--hi)}
 .tts-h .t-tx{min-width:0;font:400 13px/18px Inter,sans-serif;color:#e7e7ec;overflow-wrap:anywhere}
 .tts-h .t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font:400 11px/15px Inter,sans-serif;color:#7f7f88}
 .tts-h .t-meta span{white-space:nowrap}
+/* ---- розыгрыш (рулетка) ---- */
+.give{position:relative;overflow:hidden;box-sizing:border-box;border-radius:18px;background:linear-gradient(180deg,#151518,#0d0d10);border:1px solid #2b2b32;color:#f2f2f4;font-family:Inter,Manrope,sans-serif;display:flex;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.give *{box-sizing:border-box}
+.give-open,.give-closed,.give-idle{flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;padding:1em 1.4em}
+.give-k{font:700 .6em/1 Manrope,sans-serif;letter-spacing:.17em;color:#9b9ba6;text-transform:uppercase}
+.give-word{font:800 2.05em/1.05 Manrope,sans-serif;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 22px rgba(223,57,57,.32)}
+.give-meta{display:flex;align-items:center;gap:.55em;font:700 .62em/1.2 Manrope,sans-serif;color:#b6b6c0;letter-spacing:.07em;text-transform:uppercase}
+.give-meta b{color:#fff;font-size:1.55em;letter-spacing:0;font-weight:800}
+.give-dot{width:.32em;height:.32em;border-radius:50%;background:#df3939;box-shadow:0 0 10px #df3939}
+.give-names{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em;max-width:100%;max-height:2.8em;overflow:hidden;font:500 .5em/1.3 Manrope,sans-serif;color:#8f8f9b}
+.give-names span{padding:.16em .55em;border-radius:999px;background:#1d1d22;white-space:nowrap}
+.give-idle .give-word{color:#8f8f9b;text-shadow:none}
+.give-strip{position:absolute;inset:0;overflow:hidden;padding:.14em 0}
+.give-track{position:absolute;left:0;top:.14em;bottom:.14em;display:flex;gap:var(--gg,10px);will-change:transform;transition:transform 5.2s cubic-bezier(.12,.72,.05,1)}
+.give-card{flex:none;width:var(--gc,150px);height:100%;border-radius:.55em;background:linear-gradient(180deg,#202026,#16161a);border:1px solid #303038;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;padding:.45em;overflow:hidden;font-size:calc(var(--gc,150px) * .2)}
+.give-av{width:2.5em;height:2.5em;border-radius:50%;display:grid;place-items:center;font:800 1em/1 Manrope,sans-serif;color:#fff;background:#3a3a42;flex:none;overflow:hidden}
+.give-nm{font:600 .56em/1.2 Manrope,sans-serif;color:#dcdce3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.give-mark{position:absolute;left:50%;top:0;bottom:0;width:.14em;margin-left:-.07em;background:#df3939;z-index:3;box-shadow:0 0 1em rgba(223,57,57,.9)}
+.give-mark:before,.give-mark:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:.32em solid transparent}
+.give-mark:before{top:0;border-top-color:#df3939}
+.give-mark:after{bottom:0;border-bottom-color:#df3939}
+.give-win{flex-direction:column;align-items:center;justify-content:center;gap:.25em;text-align:center;padding:1em}
+.give-win .give-k{color:#e25050}
+.give-win .give-av{width:3em;height:3em;font-size:1.15em;box-shadow:0 0 0 .14em #df3939,0 0 2.4em rgba(223,57,57,.38)}
+.give-win .give-nm{font:800 1.9em/1.1 Manrope,sans-serif;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.give-win .give-sub{font:700 .56em/1.2 Manrope,sans-serif;color:#a7a7b2;letter-spacing:.1em;text-transform:uppercase}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -455,7 +481,7 @@ button{border-color:transparent;background:var(--hi)}
 <div id="top" class="box"><button id="link" type="button" class="pri" data-ic="link" title="Скопировать ссылку для OBS"><span class="lbl">Ссылка для OBS</span></button><button id="tBg" type="button" data-ic="video" title="Фон-стрим: включить или выключить" aria-pressed="false"></button><span id="st" role="status" aria-live="polite"><i></i><span>локально</span></span></div>
 <div id="zw"><button id="helpB" class="box" type="button" data-ic="help" title="Горячие клавиши (?)" aria-label="Горячие клавиши"></button><div id="zm" class="box"><button id="zOut" type="button" title="Уменьшить" aria-label="Уменьшить">−</button><span id="zPct">40%</span><button id="zIn" type="button" title="Увеличить" aria-label="Увеличить">+</button></div></div>
 <div id="bar" class="box" role="toolbar" aria-label="Инструменты">
-  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aCur" type="button" data-ic="pointer" title="Показывать курсор на стриме" aria-pressed="false"><span class="lbl">Курсор</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><button id="aAl" type="button" data-ic="bell" title="Алерт: новые фолловеры, подписки, рейды, битсы"><span class="lbl">Алерт</span></button><button id="aTts" type="button" data-ic="volume-2" title="TTS — голосовое сообщение"><span class="lbl">TTS</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
+  <button id="addB" type="button" data-ic="plus" title="Добавить элемент"></button>  <button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aCur" type="button" data-ic="pointer" title="Показывать курсор на стриме" aria-pressed="false"><span class="lbl">Курсор</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><button id="aAl" type="button" data-ic="bell" title="Алерт: новые фолловеры, подписки, рейды, битсы"><span class="lbl">Алерт</span></button><button id="aGive" type="button" data-ic="smile" title="Розыгрыш: рулетка по участникам чата"><span class="lbl">Розыгрыш</span></button><button id="aTts" type="button" data-ic="volume-2" title="TTS — голосовое сообщение"><span class="lbl">TTS</span></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><button id="fit" type="button" data-ic="fit" title="Показать всю зону"><span class="lbl">Вид</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
 </div>
 <div id="dbar" role="toolbar" aria-label="Рисование">
   <span class="ttl">Рисование</span>
@@ -470,7 +496,7 @@ button{border-color:transparent;background:var(--hi)}
 <button type="button" data-drw data-ic="brush"><span>Рисовать на сцене</span></button>
 <hr>
 <div class="has"><button type="button" data-sub data-ic="plus"><span>Добавить</span><i class="more">›</i></button><div class="sub" role="menu">
-<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-t="#aAl" data-ic="bell"><span>Алерт (фолловеры, рейды…)</span></button></div></div>
+<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-t="#aAl" data-ic="bell"><span>Алерт (фолловеры, рейды…)</span></button><button type="button" data-t="#aGive" data-ic="smile"><span>Розыгрыш (рулетка)</span></button></div></div>
 <hr><button type="button" data-a="#fLock" data-need data-ic="lock"><span>Заблокировать / разблокировать</span></button><button type="button" data-a="#fEye" data-need data-ic="eye"><span>Показывать в оверлее / скрыть</span></button><button type="button" data-a="#fDup" data-need data-ic="copy"><span>Копия</span></button>
 <hr><button type="button" data-a="#undoB" data-ic="undo"><span>Отменить</span></button><button type="button" class="del" data-a="#fDel" data-need data-ic="trash"><span>Удалить</span></button></div>
 <div id="panel" class="box" role="region" aria-label="Свойства элемента">
@@ -571,7 +597,7 @@ document.body.classList.add(ov?'ov':'ed');if(ov)document.documentElement.classLi
 /*PURE:start*/
 // Чистые функции без DOM: их же проверяют node-тесты (tests/studio.test.js)
 const uid=()=>Math.random().toString(36).slice(2,9);
-const TYPES=['text','img','widget','web','twitch','draw','alert'],AK=['all','follow','sub','gift','raid','bits'],ANIMS=['','pulse','float','shake','spin'],FXS=['fade','slide','pop','zoom','blur'],FONTS_OK=['Manrope','Bangers','Pacifico','Press Start 2P','Impact','Georgia','Consolas','Monocraft'];
+const TYPES=['text','img','widget','web','twitch','draw','alert','give'],AK=['all','follow','sub','gift','raid','bits'],ANIMS=['','pulse','float','shake','spin'],FXS=['fade','slide','pop','zoom','blur'],FONTS_OK=['Manrope','Bangers','Pacifico','Press Start 2P','Impact','Georgia','Consolas','Monocraft'];
 const num=(v,d,a,b)=>{v=parseFloat(v);return isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const col=(v,d)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
@@ -691,7 +717,7 @@ const IC={
 };
 // только статичные строки из IC — никаких пользовательских данных
 const ico=(n,s)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-const TYPE_IC={text:'type',img:'image',web:'globe',twitch:'video',widget:'timer',draw:'brush',alert:'bell'};
+const TYPE_IC={text:'type',img:'image',web:'globe',twitch:'video',widget:'timer',draw:'brush',alert:'bell',give:'smile'};
 
 // ---- SVG-помощники: рисунки на сцене и маркер курсора ----
 const SVGNS='http://www.w3.org/2000/svg';
@@ -1096,15 +1122,153 @@ if(!DEMO){warmBot();setInterval(warmBot,60000);addEventListener('online',warmBot
 function connectOverlay(){
   fetchOverlay();ovSubscribe();
   ttsLoadCfg();
+  fetchGive();
   if(!ovPoll)ovPoll=setInterval(fetchOverlay,20000);
+  if(!givePoll)givePoll=setInterval(fetchGive,1200);
   setInterval(ttsLoadCfg,30000);
-  addEventListener('online',()=>{ovTry=0;ovSubscribe();fetchOverlay()});
+  addEventListener('online',()=>{ovTry=0;ovSubscribe();fetchOverlay();fetchGive()});
   addEventListener('offline',()=>{ovTry=0});
 }
 
 // ---- элементы: отрисовка ----
 let els=[];
-
+// ---- розыгрыш: состояние приходит с сервера по ключу оверлея ----
+let GIVE=null,GIVE_SIG='',givePoll=0,GV_DEMO=null;
+function giveSample(){
+  const arr=[];
+  for(let i=1;i<=64;i++)arr.push({login:'viewer'+i,name:'viewer'+i,color:i%3?'':'#9147ff'});
+  return {status:'open',word:'нож',total:64,participants:arr,winner:null,spin_at:0,ends_at:null};
+}
+function giveData(){
+  const dg=Q.get('give');
+  if(dg){
+    if(!GV_DEMO){
+      GV_DEMO=giveSample();
+      GV_DEMO.status=dg==='winner'?'winner':dg==='roll'?'roll':'open';
+      GV_DEMO.winner={login:'viewer56',name:'viewer56',color:'#9147ff'};
+      GV_DEMO.spin_at=dg==='roll'?Date.now():0;
+    }
+    return GV_DEMO;
+  }
+  if(GIVE&&GIVE.status&&GIVE.status!=='idle')return GIVE;
+  if(ov)return GIVE||{status:'idle'};
+  return giveSample();
+}
+function givePhase(d){
+  if(!d)return 'idle';
+  if(d.status==='roll'&&Number(d.spin_at))return Date.now()-Number(d.spin_at)>=5200?'win':'roll';
+  if(d.status==='roll'||d.status==='winner')return 'win';
+  if(d.status==='closed')return 'closed';
+  if(d.status==='open')return 'open';
+  return 'idle';
+}
+function giveLeft(d){
+  const end=d&&d.ends_at?Date.parse(d.ends_at):0;
+  if(!end)return '';
+  const s=Math.max(0,Math.floor((end-Date.now())/1000));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function gvEl(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function gvAv(w){
+  const a=gvEl('div','give-av',String((w&&(w.name||w.login))||'?').replace(/^@/,'').charAt(0).toUpperCase());
+  if(w&&/^#[0-9a-f]{6}$/i.test(String(w.color||'')))a.style.background=w.color;
+  return a;
+}
+function giveOpen(n,d,closed){
+  const box=gvEl('div','give '+(closed?'give-closed':'give-open'));
+  box.append(gvEl('div','give-k',closed?'СБОР ЗАВЕРШЁН':'ПИШИ В ЧАТ'));
+  box.append(gvEl('div','give-word',d.status==='idle'?'Скоро старт':(d.word||'участвую')));
+  const meta=gvEl('div','give-meta'),b=gvEl('b',0,String(Number(d.total)||0));
+  meta.append(b,gvEl('span',0,(Number(d.total)||0)===1?'УЧАСТНИК':'УЧАСТНИКОВ'));
+  const left=giveLeft(d);
+  if(left){meta.append(gvEl('span','give-dot'),gvEl('span','give-t',left))}
+  else if(closed){meta.append(gvEl('span','give-dot'),gvEl('span',0,'ЖДЁМ РУЛЕТКУ'))}
+  box.append(meta);
+  const names=(d.participants||[]).slice(-12).reverse();
+  if(names.length){
+    const row=gvEl('div','give-names');
+    names.forEach(p=>row.append(gvEl('span',0,String(p.name||p.login||''))));
+    box.append(row);
+  }
+  n.append(box);
+}
+function giveWin(n,d){
+  const w=d.winner||{login:'winner',name:'Победитель'};
+  const box=gvEl('div','give give-win');
+  box.append(gvEl('div','give-k','ПОБЕДИТЕЛЬ'));
+  box.append(gvAv(w));
+  box.append(gvEl('div','give-nm',String(w.name||w.login||'Победитель')));
+  box.append(gvEl('div','give-sub','Розыгрыш · участников: '+(Number(d.total)||0)));
+  n.append(box);
+}
+function giveStrip(n,it,d){
+  const box=gvEl('div','give give-strip');
+  const gc=Math.max(90,Math.min(190,Math.round(it.h*.55)));
+  const gap=Math.max(6,Math.round(gc*.08));
+  box.style.setProperty('--gc',gc+'px');box.style.setProperty('--gg',gap+'px');
+  const pool=(d.participants||[]).filter(p=>p&&p.login);
+  const win=d.winner||pool[0]||{login:'winner',name:'Победитель'};
+  if(!pool.length)pool.push(win);
+  const N=64,WIN_AT=56,off=Math.abs(Number(d.spin_at)||1)%pool.length;
+  const track=gvEl('div','give-track');
+  for(let i=0;i<N;i++){
+    let p;
+    if(i===WIN_AT){p=win}
+    else{
+      let k=(off+i)%pool.length;
+      if(pool.length>1&&String(pool[k].login).toLowerCase()===String(win.login).toLowerCase())k=(k+1)%pool.length;
+      p=pool[k];
+    }
+    const card=gvEl('div','give-card');
+    card.append(gvAv(p),gvEl('div','give-nm',String(p.name||p.login||'')));
+    track.append(card);
+  }
+  track.style.transition='none';track.style.transform='translateX(0px)';
+  box.append(track,gvEl('div','give-mark'));
+  n.append(box);
+  const remain=Math.max(.8,5.2-(Date.now()-Number(d.spin_at||Date.now()))/1000);
+  const x=Math.round(it.w/2-(WIN_AT*(gc+gap)+gc/2));
+  const go=()=>{track.style.transitionDuration=remain+'s';track.style.transform='translateX('+x+'px)'};
+  if(RM.matches){track.style.transition='none';track.style.transform='translateX('+x+'px)'}
+  else requestAnimationFrame(()=>requestAnimationFrame(go));
+}
+function giveFill(n,it){
+  const d=giveData(),phase=givePhase(d);
+  const sig=[phase,d.word,d.total,d.spin_at,d.winner&&d.winner.login,d.status,it.w,it.h,it.s].join('|');
+  n.classList.add('give');
+  n.style.width=it.w+'px';n.style.height=it.h+'px';n.style.whiteSpace='normal';
+  n.style.fontSize=Math.max(8,Math.min(it.h/6,it.w/13))+'px';
+  n._gd=d;n._gph=phase;
+  if(n._gsig===sig)return;
+  n._gsig=sig;n.replaceChildren();
+  if(phase==='roll')giveStrip(n,it,d);
+  else if(phase==='win')giveWin(n,d);
+  else if(phase==='closed')giveOpen(n,d,true);
+  else if(phase==='open')giveOpen(n,d,false);
+  else{
+    const box=gvEl('div','give give-idle');
+    box.append(gvEl('div','give-k','РОЗЫГРЫШ'),gvEl('div','give-word','Скоро старт'));
+    n.append(box);
+  }
+}
+function giveTimer(el){
+  const t=el._t,n=el.firstChild;if(!t||t.type!=='give'||!n||!n._gd)return;
+  if(givePhase(n._gd)!==n._gph){fill(el,t);return}
+  const tm=n.querySelector('.give-t');
+  if(tm){const left=giveLeft(n._gd);if(left&&tm.textContent!==left)tm.textContent=left}
+}
+async function fetchGive(){
+  if(DEMO||!keyed)return;
+  const sb=getSB();if(!sb)return;
+  try{
+    const r=await sb.rpc('get_overlay_give',{k:OKEY});
+    if(r.error)return;
+    const sig=JSON.stringify(r.data==null?null:r.data);
+    if(sig===GIVE_SIG)return;
+    GIVE_SIG=sig;GIVE=r.data||null;
+    els.forEach(el=>{if(el._t&&el._t.type==='give')fill(el,el._t)});
+  }catch(e){}
+}
 // ---- алерты: новые фолловеры, подписки, подарки, рейды, битсы (пиксельная карточка + звук) ----
 const AKN={all:'Все события',follow:'Фолловеры',sub:'Подписки',gift:'Подарки',raid:'Рейды',bits:'Битсы'};
 const ALBL={follow:'Новый фолловер',sub:'Новая подписка',gift:'Подарок сообществу',raid:'Рейд на канал',bits:'Битсы'};
@@ -1174,7 +1338,7 @@ function fireAlert(p,only){
 }
 function fill(el,it){
   const n=el.firstChild;
-  n.className='in '+(it.anim||'')+(it.type==='widget'?' wd':'')+(it.type==='alert'?' al':'');
+  n.className='in '+(it.anim||'')+(it.type==='widget'?' wd':'')+(it.type==='alert'?' al':'')+(it.type==='give'?' gv':'');
   n.style.opacity=it.op;
   el.dataset.fx=it.fx;el.style.setProperty('--d',it.dur+'ms');
   if(it.type==='text'){
@@ -1207,6 +1371,8 @@ function fill(el,it){
       fr.scrolling='no';fr.setAttribute('allowtransparency','true');n.appendChild(fr)}
   }else if(it.type==='alert'){
     alertFill(n,it);
+  }else if(it.type==='give'){
+    giveFill(n,it);
   }
   if(!el._boot)el.classList.toggle('hid',!it.visible);
   el.classList.toggle('sel',!ov&&(it.id===sel||multi.has(it.id)));el.classList.toggle('lock',!!it.locked);
@@ -1257,6 +1423,7 @@ function loop(now){
     if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
     if(!ov&&t.id===sel){const hs=(1/(view.k*t.s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
     if(t.type==='widget'&&(!el._wt||now-el._wt>200)){el._wt=now;const v=fmt(t.t0);if(el.firstChild.textContent!==v)el.firstChild.textContent=v}
+    if(t.type==='give'&&(!el._gt||now-el._gt>300)){el._gt=now;giveTimer(el)}
   }
   loopId=requestAnimationFrame(loop);
 }
@@ -1353,7 +1520,7 @@ if(ov){
   const F=[
     {k:'text',l:'Текст',t:'ta',only:'text',g:'c',sp:1},
     {k:'url',l:'Адрес (многие сайты запрещают встраивание)',t:'i',only:'web',g:'c',sp:1,ph:'https://…'},{k:'channel',l:'Канал Twitch',t:'i',only:'twitch',g:'c',sp:1,ph:'ник без @'},
-    {k:'w',l:'Ширина',t:'n',only:'web twitch',g:'c',min:60,max:4000},{k:'h',l:'Высота',t:'n',only:'web twitch',g:'c',min:40,max:4000},
+    {k:'w',l:'Ширина',t:'n',only:'web twitch give',g:'c',min:60,max:4000},{k:'h',l:'Высота',t:'n',only:'web twitch give',g:'c',min:40,max:4000},
     {k:'mute',l:'Звук',t:'s',o:[['true','Выключен'],['false','Включён']],only:'twitch',g:'c',sp:1},
     {k:'ak',l:'Какие события показывать',t:'s',o:[['all','Все'],['follow','Новые фолловеры'],['sub','Подписки'],['gift','Подарки подписок'],['raid','Рейды'],['bits','Битсы']],only:'alert',g:'c',sp:1},
     {k:'ad',l:'Время показа, с',t:'r',min:2,max:30,st:1,only:'alert',g:'c',sp:1},{k:'av',l:'Громкость звука',t:'r',min:0,max:1,st:.05,only:'alert',g:'c',sp:1},
@@ -1367,7 +1534,7 @@ if(ov){
   ];
   const GN={c:'Содержимое',p:'Положение',d:'Оформление'},GRP={},P=$('#fields');
   const fmtN=v=>String(Math.round((parseFloat(v)||0)*100)/100);
-  const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер',draw:'Рисунок',alert:'Алерт'};
+  const TNAME={text:'Текст',img:'Картинка',web:'Браузер',twitch:'Стрим',widget:'Таймер',draw:'Рисунок',alert:'Алерт',give:'Розыгрыш'};
   Object.keys(GN).forEach(k=>{const sec=mkEl('section','pg'),h=mkEl('h4',0,GN[k]),gr=mkEl('div','pgrid');sec.append(h,gr);P.append(sec);GRP[k]={sec,grid:gr}});
   F.forEach(f=>{
     const l=mkEl('label'),lt=mkEl('span','lt',f.l);l.dataset.only=f.only||'';if(f.sp)l.dataset.span='2';l.append(lt);let i;
@@ -1430,7 +1597,7 @@ if(ov){
       else if(d.code==='need_perm'&&d.auth_url){window.open(d.auth_url,'_blank','noopener');toast('Разрешите доступ на Twitch и нажмите кнопку ещё раз')}
       else if(d.code==='need_twitch'||d.code==='need_scope'){
         const go=await modal.confirm({title:'Нужен доступ к Twitch',text:'Чтобы подключить события, переподключите Twitch и разрешите чтение каналов, где вы модератор. После входа вернитесь в студию и нажмите кнопку ещё раз.',confirm:'Переподключить Twitch',cancel:'Позже'});
-        if(go){try{await getSB().auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast',redirectTo:location.origin+location.pathname+location.search}})}catch(e){toast('Не удалось открыть Twitch')}}
+        if(go){try{await getSB().auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast moderator:read:followers',redirectTo:location.origin+location.pathname+location.search}})}catch(e){toast('Не удалось открыть Twitch')}}
       }
       else toast(d.error||'Не удалось подключить события')
     }catch(e){toast('Не удалось: '+(e&&e.message||'ошибка'))}
@@ -1459,7 +1626,7 @@ if(ov){
     r.append(b,e,k);r._b=b;r._e=e;r._k=k;return r;
   }
   function updRow(r,it){
-    const name=it.type==='text'?(it.text.split('\n')[0]||'Текст'):it.type==='img'?'Картинка':it.type==='web'?'Браузер':it.type==='twitch'?'Стрим: '+it.channel:it.type==='alert'?'Алерт: '+(AKN[it.ak]||''):'Таймер';
+    const name=it.type==='text'?(it.text.split('\n')[0]||'Текст'):it.type==='img'?'Картинка':it.type==='web'?'Браузер':it.type==='twitch'?'Стрим: '+it.channel:it.type==='alert'?'Алерт: '+(AKN[it.ak]||''):it.type==='give'?'Розыгрыш':'Таймер';
     r.className='ly'+(it.id===sel||multi.has(it.id)?' on':'')+(it.visible?'':' off');
     r._b.lastChild.textContent=name;r._b.title='Выбрать: '+name;r._b.setAttribute('aria-label','Выбрать: '+name);r._b.setAttribute('aria-current',it.id===sel?'true':'false');
     setBtn(r._e,it.visible?'eye':'eyeOff','');r._e.title=it.visible?'Скрыть слой':'Показать слой';r._e.setAttribute('aria-label',r._e.title);
@@ -1865,6 +2032,7 @@ if(ov){
   $('#aText').onclick=()=>{add({type:'text',text:'Текст',color:'#ffffff'});setTimeout(()=>{const t=F[0].el;t.focus();t.select()},60)};
   $('#aWd').onclick=()=>add({type:'widget',t0:Date.now()});
   $('#aAl').onclick=()=>add({type:'alert',color:'#b8a7f0'});
+  $('#aGive').onclick=()=>add({type:'give',w:1200,h:300});
   $('#aUrl').onclick=async()=>{const v=await modal.prompt({title:'Картинка по ссылке',text:'Прямая ссылка на картинку или GIF. Она должна начинаться с https://',placeholder:'https://example.com/picture.png',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'img',src:okUrl(v)})};
   $('#aWeb').onclick=async()=>{const v=await modal.prompt({title:'Страница в браузере',text:'Адрес страницы или виджета (например, алерты). Многие сайты запрещают встраивание.',placeholder:'https://example.com/widget',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'web',url:okUrl(v),w:800,h:450})};
   $('#aTw').onclick=async()=>{const v=await modal.prompt({title:'Стрим другого канала',text:'Ник канала на Twitch, чей эфир показать на сцене',placeholder:'ник без @, например shroud',confirm:'Добавить',validate:nickErr});if(v!=null)add({type:'twitch',channel:normNick(v),w:960,h:540})};
@@ -2436,7 +2604,7 @@ if(ov){
     const sb=getSB();if(!sb){setAuErr('Не загрузился модуль входа. Проверьте интернет.');return}
     setAuErr('');setBusy(true);setAM('pw');
     try{
-      const r=await sb.auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast',redirectTo:location.origin+location.pathname+location.hash}});
+      const r=await sb.auth.signInWithOAuth({provider:'twitch',options:{scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast moderator:read:followers',redirectTo:location.origin+location.pathname+location.hash}});
       if(r&&r.error){setAuErr('Ошибка входа: '+r.error.message);setBusy(false)}
     }catch(e){setAuErr('Ошибка входа: '+((e&&e.message)||e));setBusy(false)}
   };

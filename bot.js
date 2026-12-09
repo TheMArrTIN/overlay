@@ -43,8 +43,11 @@ const SYS_META={
   game:{title:'Категория (игра)',desc:'Меняет игру/категорию канала.',example:'!game Dota 2'}
 };
 const cloneSys=()=>JSON.parse(JSON.stringify(SYS_DEFAULT));
+const GIVE_DEF={word:'участвую',status:'idle',subs_only:false,follow_days:0,participants:[],winner:null,spin_at:0,ends_at:null};
+const GIVE_ST={idle:'Не начат',open:'Идёт сбор',closed:'Сбор завершён',roll:'Крутится',winner:'Победитель'};
+const normGive=r=>({owner:r.owner,word:String(r.word||'участвую').slice(0,25),status:r.status||'idle',subs_only:!!r.subs_only,follow_days:Math.max(0,Number(r.follow_days)||0),participants:Array.isArray(r.participants)?r.participants:[],winner:r.winner||null,spin_at:Number(r.spin_at)||0,ends_at:r.ends_at||null});
 const blankMods=()=>({notif:{enabled:true,texts:Object.assign({},NOTIF_DEFAULT)},tts:Object.assign({},TTS_DEFAULT),sys:cloneSys()});
-const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',cmdTab:'user',mods:blankMods()};
+const B={state:'idle',own:'',uid:'',channel:'',channels:[],rows:{},enabled:false,cmds:[],open:false,editId:null,draft:null,busy:false,adding:false,q:'',tab:'cmds',cmdTab:'user',mods:blankMods(),give:null,giveOwner:'',giveErr:'',giveDur:0,giveTimer:0};
 const blank=()=>({name:'',response:'',permission:'all',cooldown:5,enabled:true,reply:false,aliases:[]});
 const normCh=s=>String(s==null?'':s).trim().toLowerCase().replace(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\//,'').replace(/[?#].*$/,'').replace(/\/.*$/,'').replace(/^@/,'').replace(/[^a-z0-9_]/g,'').slice(0,25);
 // синонимы команды: буквы (включая кириллицу), цифры и «_», без «!»
@@ -58,8 +61,8 @@ async function twToken(){
     if(s){twRemember(s);if(s.provider_token)return s.provider_token}}catch(e){}
   const st=twSaved();return st&&st.at&&(!st.exp||st.exp>Date.now())?st.at:'';
 }
-const refresh=()=>{const h=location.hash;if(h==='#bot'||h==='#bot/mods')P().route(true)};
-const setTab=t=>{B.tab=t==='mods'?'mods':'cmds';const h=B.tab==='mods'?'#bot/mods':'#bot';if(location.hash!==h)location.hash=h;else refresh()};
+const refresh=()=>{const h=location.hash;if(h==='#bot'||h==='#bot/mods'||h==='#bot/give')P().route(true)};
+const setTab=t=>{B.tab=t==='mods'?'mods':t==='give'?'give':'cmds';const h=B.tab==='mods'?'#bot/mods':B.tab==='give'?'#bot/give':'#bot';if(location.hash!==h)location.hash=h;else refresh()};
 const $id=id=>document.getElementById(id);
 
 const SV={
@@ -256,8 +259,214 @@ function saveModules(note){
   if(note)go();else modsT=setTimeout(go,700);
 }
 
-/* Каналы бота = свой канал + каналы, где стример выдал галочку «Чат-бот»
-   в настройках команды. Список берётся из S.modOf (app.html), не из Twitch. */
+// ---- розыгрыш ----
+async function giveOwnerId(){
+  if(B.giveOwner)return B.giveOwner;
+  try{
+    const {sb}=P();
+    const r=await sb.from('bot_settings').select('owner').eq('channel',B.channel).limit(1).maybeSingle();
+    if(r&&!r.error&&r.data&&r.data.owner)B.giveOwner=r.data.owner;
+  }catch(e){}
+  if(!B.giveOwner)B.giveOwner=B.uid||'';
+  return B.giveOwner;
+}
+async function loadGive(){
+  const {sb}=P();
+  B.giveErr='';
+  try{
+    const owner=await giveOwnerId();
+    if(!owner){B.give=Object.assign({},GIVE_DEF);return}
+    const r=await sb.from('bot_give').select('*').eq('owner',owner).eq('channel',B.channel).limit(1).maybeSingle();
+    if(r.error){
+      B.give=Object.assign({},GIVE_DEF,{owner});
+      B.giveErr=/bot_give|does not exist|schema cache/i.test(r.error.message)?'sql':'err';
+      return;
+    }
+    B.give=r.data?normGive(r.data):Object.assign({},GIVE_DEF,{owner});
+  }catch(e){B.give=Object.assign({},GIVE_DEF,{owner:B.giveOwner||B.uid||''});B.giveErr='err'}
+}
+async function giveSave(patch){
+  const {sb}=P();
+  const owner=await giveOwnerId();
+  if(!owner||(B.uid&&owner!==B.uid&&B.channel!==B.own))return{error:'Только владелец канала может управлять розыгрышем'};
+  const row=Object.assign({owner,channel:B.channel,updated_at:new Date().toISOString()},patch);
+  try{
+    const r=await sb.from('bot_give').upsert(row,{onConflict:'owner,channel'});
+    if(r.error)return{error:/bot_give|does not exist|schema cache/i.test(r.error.message)?'Выполните supabase/bot-give.sql в SQL Editor':'Не удалось сохранить розыгрыш'};
+    B.give=Object.assign({},B.give||{},patch,{owner});
+    return{ok:true};
+  }catch(e){return{error:'Нет соединения с базой'}}
+}
+function giveWord(v){return String(v||'').trim().replace(/^!+/,'').toLowerCase().replace(/\s+/g,'').slice(0,25)}
+function givePick(){
+  const list=(B.give&&B.give.participants)||[];
+  if(!list.length)return null;
+  const p=list[Math.floor(Math.random()*list.length)];
+  return {login:p.login,name:p.name||p.login,color:p.color||''};
+}
+async function giveAction(a){
+  if(!B.give||B.busy)return;
+  const {toast}=P();
+  if(a==='start'){
+    const w=giveWord(B.give.word);
+    if(!w){toast('Придумайте слово для входа в чате');return}
+    B.busy=true;
+    const dur=Math.max(0,Number(B.giveDur)||0);
+    const r=await giveSave({word:w,status:'open',subs_only:!!B.give.subs_only,follow_days:Math.max(0,Number(B.give.follow_days)||0),participants:[],winner:null,spin_at:0,announced:true,ends_at:dur?new Date(Date.now()+dur*1000).toISOString():null});
+    B.busy=false;
+    if(r.error){toast(r.error);return}
+    toast('Сбор участников начат: пишите «'+w+'» в чат');
+    refresh();return;
+  }
+  if(a==='stop'){
+    B.busy=true;const r=await giveSave({status:'closed',ends_at:null});B.busy=false;
+    if(r.error){toast(r.error);return}
+    refresh();return;
+  }
+  if(a==='spin'||a==='again'){
+    const w=givePick();
+    if(!w){toast('В розыгрыше пока нет участников');return}
+    B.busy=true;
+    const r=await giveSave({status:'roll',winner:w,spin_at:Date.now(),announce_at:new Date(Date.now()+5200).toISOString(),announced:false});
+    B.busy=false;
+    if(r.error){toast(r.error);return}
+    refresh();return;
+  }
+  if(a==='reset'){
+    const ok=await P().modal.confirm({title:'Начать розыгрыш заново?',text:'Участники и победитель будут удалены. Слово и фильтры останутся.',confirm:'Очистить',danger:true});
+    if(!ok)return;
+    B.busy=true;const r=await giveSave({status:'idle',participants:[],winner:null,spin_at:0,announced:true,ends_at:null});B.busy=false;
+    if(r.error){toast(r.error);return}
+    refresh();return;
+  }
+}
+function giveChips(w){
+  const list=(B.give&&B.give.participants)||[];
+  w.replaceChildren();
+  if(!list.length){w.append(el('span','bt-hint','Пока никого. Участники появятся, когда начнётся сбор.'));return}
+  list.slice(-60).reverse().forEach(p=>{
+    const c=el('span','',p.name||p.login);
+    c.style.cssText='display:inline-flex;align-items:center;padding:3px 9px;border:1px solid #2a2a30;border-radius:999px;background:#17171a;font-size:12px;color:var(--t2);white-space:nowrap';
+    w.append(c);
+  });
+}
+function givePaintLive(){
+  const c=$id('gvCount'),st=$id('gvState'),nm=$id('gvNames'),wn=$id('gvWinner'),c2=$id('gvCount2'),dot=$id('gvDot');
+  if(!B.give)return;
+  const list=B.give.participants||[];
+  if(c)c.textContent=String(list.length);
+  if(c2)c2.textContent=String(list.length);
+  if(st)st.textContent=GIVE_ST[B.give.status]||B.give.status;
+  if(dot)dot.style.background=B.give.status==='open'?'#3ecf6e':B.give.status==='roll'?'#f0b429':B.give.status==='winner'?'#df3939':'#55555f';
+  if(nm)giveChips(nm);
+  if(wn)wn.textContent=B.give.winner?(B.give.winner.name||B.give.winner.login):'—';
+}
+async function giveRefresh(){
+  if(B.tab!=='give'||!B.give||!$id('gvCount'))return;
+  try{
+    const {sb}=P();
+    const owner=await giveOwnerId();
+    const r=await sb.from('bot_give').select('status,participants,winner,spin_at,ends_at').eq('owner',owner).eq('channel',B.channel).limit(1).maybeSingle();
+    if(r&&!r.error&&r.data){
+      const prev=B.give.status;
+      const n=normGive(r.data);
+      B.give.status=n.status;B.give.participants=n.participants;B.give.winner=n.winner;B.give.spin_at=n.spin_at;B.give.ends_at=n.ends_at;
+      if(prev!==B.give.status){refresh();return}
+      givePaintLive();
+    }
+  }catch(e){}
+}
+function renderGive(f){
+  const {toast}=P();
+  f.append(el('h3',0,'Розыгрыш'),el('p','bt-sub','Зрители пишут слово в чат — оверлей собирает участников, а рулетка выбирает победителя.'));
+  if(B.giveErr==='sql'){
+    const bx=el('div','bt-fm');bx.style.padding='18px';
+    bx.append(el('p','bt-hint','Чтобы включить розыгрыш, выполните файл supabase/bot-give.sql в Supabase → SQL Editor. После этого обновите страницу.'));
+    f.append(bx);return;
+  }
+  if(!B.give){
+    loadGive().then(()=>{if(B.tab==='give')refresh()});
+    const a=el('div','sk');a.style.height='120px';a.style.borderRadius='18px';f.append(a);return;
+  }
+  const own=!B.giveOwner||!B.uid||B.giveOwner===B.uid||B.channel===B.own;
+  const g=B.give;
+  const card=el('div','bt-fm');card.style.padding='18px';card.style.display='flex';card.style.flexDirection='column';card.style.gap='14px';
+
+  const top=el('div','bt-row');top.style.cssText='display:flex;align-items:center;gap:14px;flex-wrap:wrap';
+  const stat=el('div');stat.style.flex='1';stat.style.minWidth='180px';
+  const st=el('b');st.style.cssText='display:flex;align-items:center;gap:8px;font-size:16px';
+  const dot=el('span');dot.style.cssText='width:8px;height:8px;border-radius:50%;background:'+(g.status==='open'?'#3ecf6e':g.status==='roll'?'#f0b429':g.status==='winner'?'#df3939':'#55555f');dot.id='gvDot';
+  st.append(dot,el('span',0,GIVE_ST[g.status]||g.status));st.lastChild.id='gvState';
+  const cntWrap=el('small');cntWrap.append(el('span',0,'Участников: '),el('b',0,String((g.participants||[]).length)));cntWrap.lastChild.id='gvCount';
+  cntWrap.style.cssText='display:block;margin-top:4px;color:var(--t2)';
+  stat.append(st,cntWrap);
+  top.append(stat);
+
+  const word=el('div');word.style.minWidth='220px';
+  word.append(el('small',0,'Слово для входа'));
+  const wi=el('input','bt-in');wi.id='gvWord';wi.maxLength=25;wi.value=g.word||'участвую';wi.placeholder='например, нож';wi.autocomplete='off';wi.spellcheck=false;
+  wi.style.marginTop='5px';wi.disabled=!own||g.status==='open'||g.status==='roll';
+  wi.addEventListener('input',()=>{B.give.word=giveWord(wi.value)});
+  wi.addEventListener('change',()=>{const w=giveWord(wi.value);wi.value=w;if(w!==g.word)giveSave({word:w}).then(r=>{if(r.error)toast(r.error)});else B.give.word=w});
+  word.append(wi);top.append(word);
+
+  const dur=el('div');
+  dur.append(el('small',0,'Длительность сбора'));
+  const ds=el('select','bt-in bt-sel');ds.style.marginTop='5px';ds.disabled=!own||(g.status!=='idle'&&g.status!=='winner');
+  [[0,'Пока не остановлю'],[60,'1 минута'],[120,'2 минуты'],[300,'5 минут'],[600,'10 минут']].forEach(([v,n])=>{const o=el('option',0,n);o.value=v;ds.append(o)});
+  ds.value=String(B.giveDur||0);
+  ds.addEventListener('change',()=>{B.giveDur=Number(ds.value)||0});
+  dur.append(ds);top.append(dur);
+  card.append(top);
+
+  const filters=el('div');filters.style.cssText='display:flex;align-items:center;gap:16px;flex-wrap:wrap';
+  const lab=el('label');lab.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t2)';
+  const cb=el('input');cb.type='checkbox';cb.checked=!!g.subs_only;cb.disabled=!own||(g.status!=='idle'&&g.status!=='open');
+  cb.addEventListener('change',()=>{B.give.subs_only=cb.checked;giveSave({subs_only:cb.checked}).then(r=>{if(r.error)toast(r.error)})});
+  lab.append(cb,el('span',0,'Только подписчики'));filters.append(lab);
+  const fl=el('label');fl.style.cssText=lab.style.cssText;
+  fl.append(el('span',0,'Фоллоу от'));
+  const fs=el('select','bt-in bt-sel');fs.style.cssText='height:32px;min-width:130px';
+  [[0,'Не важно'],[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].forEach(([v,n])=>{const o=el('option',0,n);o.value=v;fs.append(o)});
+  fs.value=String(g.follow_days||0);fs.disabled=!own||(g.status!=='idle'&&g.status!=='open');
+  fs.addEventListener('change',()=>{B.give.follow_days=Number(fs.value)||0;giveSave({follow_days:B.give.follow_days}).then(r=>{if(r.error)toast(r.error)})});
+  fl.append(fs);filters.append(fl);
+  card.append(filters);
+  card.append(el('p','bt-hint','Зритель пишет слово в чат — с «!» или без. Фильтр по фоллоу работает после повторного входа через Twitch: сайт запросит право «Читать фолловеров».'));
+  if(!own){
+    card.append(el('p','bt-hint','Управлять розыгрышем может только владелец канала. Здесь показано текущее состояние.'));
+  }
+  f.append(card);
+
+  const acts=el('div');acts.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
+  if(own){
+    if(g.status==='idle'||g.status==='winner')acts.append(btn('bp','Начать сбор','giveStart'));
+    if(g.status==='open'){acts.append(btn('bp','Крутить','giveSpin'),btn('bt-tb','Остановить сбор','giveStop'))}
+    if(g.status==='closed')acts.append(btn('bp','Крутить','giveSpin'));
+    if(g.status==='roll')acts.append(btn('bp','Крутить ещё раз','giveSpin'));
+    if(g.status!=='idle')acts.append(btn('bt-tb','Сбросить','giveReset'));
+  }
+  f.append(acts);
+
+  const win=el('div','bt-fr');win.style.padding='14px 16px';
+  const wl=el('div');wl.append(el('small',0,'Победитель'));const wv=el('b',0,g.winner?(g.winner.name||g.winner.login):'—');wv.id='gvWinner';wl.append(wv);
+  win.append(wl);
+  if(g.winner&&own)win.append(btn('bt-tb','Крутить ещё раз','giveSpin'));
+  f.append(win);
+
+  const listBox=el('div','bt-fm');listBox.style.padding='16px';
+  const lh=el('div');lh.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px';
+  lh.append(el('b',0,'Участники'));
+  const cnt2=el('span','bt-cnt');cnt2.id='gvCount2';cnt2.textContent=String((g.participants||[]).length);lh.append(cnt2);
+  const chips=el('div');chips.id='gvNames';chips.style.cssText='display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto';
+  giveChips(chips);
+  listBox.append(lh,chips);f.append(listBox);
+
+  if(B.giveTimer)clearInterval(B.giveTimer);
+  B.giveTimer=setInterval(giveRefresh,2200);
+}
+
+
 function siteChannels(){
   const list=[B.own];
   const S=P()&&P().S;
@@ -317,7 +526,7 @@ async function reconnect(d,ch){
     // вернувшись с Twitch, продолжим добавление этого канала автоматически
     if(ch)sessionStorage.setItem('bot-pending',ch);
     await P().sb.auth.signInWithOAuth({provider:'twitch',options:{
-      scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast',
+      scopes:'user:read:email user:read:moderated_channels channel:manage:broadcast moderator:read:followers',
       redirectTo:location.origin+location.pathname+location.hash}});
   }catch(e){try{sessionStorage.removeItem('bot-pending')}catch(x){}P().toast('Не удалось открыть Twitch')}
 }
@@ -403,6 +612,7 @@ async function enableChannel(ch){
       if(c)c.enabled=true;else B.channels.push({channel:ch,enabled:true});
       sortChs();
       B.channel=ch;
+      B.give=null;B.giveOwner='';B.giveErr='';
       await loadChannelData();
       await loadModules();
       B.state='ok';
@@ -423,7 +633,7 @@ async function enableChannel(ch){
 
 async function switchChannel(ch){
   if(!ch||ch===B.channel||B.busy)return;
-  B.channel=ch;B.state='loading';refresh();
+  B.channel=ch;B.state='loading';B.give=null;B.giveOwner='';B.giveErr='';refresh();
   try{await loadChannelData();await loadModules();B.state='ok'}catch(e){B.state='err'}
   refresh();
 }
@@ -829,6 +1039,7 @@ function openForm(id){
 
 function page(f){
   css();
+  if(B.giveTimer){clearInterval(B.giveTimer);B.giveTimer=0}
   f.append(el('h1',0,'Чат-бот'),el('p','bt-sub','Команды, модули и уведомления для чата.'));
   if(B.state==='idle')load();
   if(B.state==='idle'||B.state==='loading'){
@@ -868,8 +1079,9 @@ function page(f){
   else st.append(ic,tx,sw(B.enabled,'toggle',0,B.enabled?'Выключить бота':'Включить бота',false,B.busy));
   f.append(st);
 
-  // Переключение «Команды / Модули» — только в левой панели (ссылки #bot и #bot/mods).
+  // Переключение «Команды / Модули / Розыгрыш» — в левой панели.
   if(B.tab==='mods'){renderMods(f);return}
+  if(B.tab==='give'){renderGive(f);return}
 
   const hd=el('div','bt-head');
   hd.append(el('h3',0,B.cmdTab==='sys'?'Системные команды':'Команды чата'));
@@ -1078,7 +1290,11 @@ document.addEventListener('click',e=>{
     case'sync':load();break;
     case'rmch':removeChannel();break;
     case'tab':setTab(t.dataset.t);break;
+    case'giveStart':giveAction('start');break;
+    case'giveStop':giveAction('stop');break;
+    case'giveSpin':giveAction('again');break;
+    case'giveReset':giveAction('reset');break;
   }
 });
-window.PanelBot={page,setTab(t){B.tab=t==='mods'?'mods':'cmds'}};
+window.PanelBot={page,setTab(t){B.tab=t==='mods'?'mods':t==='give'?'give':'cmds'}};
 })();

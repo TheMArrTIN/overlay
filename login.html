@@ -82,7 +82,7 @@ async function oauth(provider,scopes){
     const r=await sb.auth.signInWithOAuth({provider,options:o});
     if(r&&r.error){say(nice(r.error.message));lock(false)}}
   catch(e){say(nice(e&&e.message));lock(false)}}
-$('#bTw').onclick=()=>oauth('twitch','user:read:email user:read:moderated_channels channel:manage:broadcast');
+$('#bTw').onclick=()=>oauth('twitch','user:read:email user:read:moderated_channels channel:manage:broadcast moderator:read:followers');
 $('#bKick').onclick=()=>oauth('kick');
 $('#bYt').onclick=()=>oauth('google','https://www.googleapis.com/auth/youtube.readonly');
 $('#bTg').onclick=()=>say('Вход через Telegram пока не подключён. Используйте другой способ.');
