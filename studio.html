@@ -441,32 +441,54 @@ button{border-color:transparent;background:var(--hi)}
 .tts-h .t-tx{min-width:0;font:400 13px/18px Inter,sans-serif;color:#e7e7ec;overflow-wrap:anywhere}
 .tts-h .t-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font:400 11px/15px Inter,sans-serif;color:#7f7f88}
 .tts-h .t-meta span{white-space:nowrap}
-/* ---- розыгрыш (рулетка) ---- */
-.give{position:relative;overflow:hidden;box-sizing:border-box;border-radius:18px;background:linear-gradient(180deg,#151518,#0d0d10);border:1px solid #2b2b32;color:#f2f2f4;font-family:Inter,Manrope,sans-serif;display:flex;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+/* ---- розыгрыш (рулетка) — «Мозаика», как в Chatterino+ ---- */
+.give{--acc:#b8a7f0;--acc-l:#d9cffd;--acc-r:#7e6fc4;--surf:#0f0f12;--raised:#1c1b21;--raised-r:#3d3c45;--txt:#ecebf1;--dim:#8d8a99;--muted:#a29fae;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --cut:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+  --cut6:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+  position:relative;overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--txt);font-family:Inter,Manrope,sans-serif}
 .give *{box-sizing:border-box}
-.give-open,.give-closed,.give-idle{flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;padding:1em 1.4em}
-.give-k{font:700 .6em/1 Manrope,sans-serif;letter-spacing:.17em;color:#9b9ba6;text-transform:uppercase}
-.give-word{font:800 2.05em/1.05 Manrope,sans-serif;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 22px rgba(223,57,57,.32)}
-.give-meta{display:flex;align-items:center;gap:.55em;font:700 .62em/1.2 Manrope,sans-serif;color:#b6b6c0;letter-spacing:.07em;text-transform:uppercase}
-.give-meta b{color:#fff;font-size:1.55em;letter-spacing:0;font-weight:800}
-.give-dot{width:.32em;height:.32em;border-radius:50%;background:#df3939;box-shadow:0 0 10px #df3939}
-.give-names{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em;max-width:100%;max-height:2.8em;overflow:hidden;font:500 .5em/1.3 Manrope,sans-serif;color:#8f8f9b}
-.give-names span{padding:.16em .55em;border-radius:999px;background:#1d1d22;white-space:nowrap}
-.give-idle .give-word{color:#8f8f9b;text-shadow:none}
-.give-strip{position:absolute;inset:0;overflow:hidden;padding:.14em 0}
-.give-track{position:absolute;left:0;top:.14em;bottom:.14em;display:flex;gap:var(--gg,10px);will-change:transform;transition:transform 5.2s cubic-bezier(.12,.72,.05,1)}
-.give-card{flex:none;width:var(--gc,150px);height:100%;border-radius:.55em;background:linear-gradient(180deg,#202026,#16161a);border:1px solid #303038;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;padding:.45em;overflow:hidden;font-size:calc(var(--gc,150px) * .2)}
-.give-av{width:2.5em;height:2.5em;border-radius:50%;display:grid;place-items:center;font:800 1em/1 Manrope,sans-serif;color:#fff;background:#3a3a42;flex:none;overflow:hidden}
-.give-nm{font:600 .56em/1.2 Manrope,sans-serif;color:#dcdce3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.give-mark{position:absolute;left:50%;top:0;bottom:0;width:.14em;margin-left:-.07em;background:#df3939;z-index:3;box-shadow:0 0 1em rgba(223,57,57,.9)}
-.give-mark:before,.give-mark:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:.32em solid transparent}
-.give-mark:before{top:0;border-top-color:#df3939}
-.give-mark:after{bottom:0;border-bottom-color:#df3939}
-.give-win{flex-direction:column;align-items:center;justify-content:center;gap:.25em;text-align:center;padding:1em}
-.give-win .give-k{color:#e25050}
-.give-win .give-av{width:3em;height:3em;font-size:1.15em;box-shadow:0 0 0 .14em #df3939,0 0 2.4em rgba(223,57,57,.38)}
-.give-win .give-nm{font:800 1.9em/1.1 Manrope,sans-serif;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.give-win .give-sub{font:700 .56em/1.2 Manrope,sans-serif;color:#a7a7b2;letter-spacing:.1em;text-transform:uppercase}
+.give-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.give-stage{position:absolute;left:50%;top:50%;transform-origin:0 0;animation:give-in .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes give-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.give-stage{animation:none}}
+.give-panel{isolation:isolate;padding:22px 28px}
+.give-panel:before{content:"";position:absolute;inset:-1px;z-index:-2;background:var(--acc-r);clip-path:var(--cut)}
+.give-panel:after{content:"";position:absolute;inset:0;z-index:-1;background-color:var(--surf);background-image:linear-gradient(180deg,rgba(255,255,255,.014),rgba(0,0,0,.18));clip-path:var(--cut)}
+.give-pad0{padding:0}
+.give-lbl{font:750 13px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.give-lbl.acc{color:var(--acc-l)}
+/* сбор: слово слева, счётчик справа */
+.give-collect{display:flex;align-items:flex-end;gap:44px}
+.give-collect .give-big{margin-top:8px;font:800 44px/1 Inter,sans-serif;color:var(--txt);white-space:nowrap;max-width:560px;overflow:hidden;text-overflow:ellipsis}
+.give-collect .give-num{text-align:right}
+.give-collect .give-count{display:block;margin-top:8px;font:800 56px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--txt)}
+.give-collect .give-tm{margin-top:8px;font:700 15px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* рулетка */
+.give-roll{position:relative;width:640px;height:150px;overflow:hidden}
+.give-strip{position:absolute;top:14px;left:0;display:flex;gap:10px;will-change:transform}
+.give-rcard{position:relative;isolation:isolate;width:120px;height:122px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 6px}
+.give-rcard:before{content:"";position:absolute;inset:-1px;z-index:-2;background:var(--raised-r);clip-path:var(--cut)}
+.give-rcard:after{content:"";position:absolute;inset:0;z-index:-1;background:var(--raised);clip-path:var(--cut)}
+.give-rcard.won:after{background:#2a2442}
+.give-rcard.won:before{background:var(--acc)}
+.give-rcard.won{transform:scale(1.06);transition:transform .25s ease}
+.give-rcard .give-nm{max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.2 Inter,sans-serif;color:var(--txt)}
+.give-av{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;background:#2c2b32;color:#dfdce8;font:800 22px/1 Inter,sans-serif;clip-path:var(--cut);width:56px;height:56px}
+.give-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.give-av .give-av-i{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.give-mark{position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;background:var(--acc);z-index:3;box-shadow:0 0 0 2px var(--surf)}
+.give-mark:before,.give-mark:after{content:"";position:absolute;left:-6px;width:16px;height:8px;background:var(--acc)}
+.give-mark:before{top:0}
+.give-mark:after{bottom:0}
+.give-roll:before,.give-roll:after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
+.give-roll:before{left:0;background:linear-gradient(90deg,var(--surf),rgba(15,15,18,0))}
+.give-roll:after{right:0;background:linear-gradient(-90deg,var(--surf),rgba(15,15,18,0))}
+/* победитель */
+.give-win{display:flex;align-items:center;gap:20px}
+.give-win .give-av{width:88px;height:88px;font-size:34px;clip-path:var(--cut6)}
+.give-win .give-wn{display:block;margin-top:6px;font:800 44px/1.05 Inter,sans-serif;color:var(--txt);white-space:nowrap;max-width:660px;overflow:hidden;text-overflow:ellipsis}
+/* простой в студии (в оверлее не показывается) */
+.give-idle{opacity:.72}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -1134,9 +1156,10 @@ function connectOverlay(){
 let els=[];
 // ---- розыгрыш: состояние приходит с сервера по ключу оверлея ----
 let GIVE=null,GIVE_SIG='',givePoll=0,GV_DEMO=null;
+const GV_PAL=['#ff7f50','#1e90ff','#9acd32','#ff69b4','#daa520','#b8a7f0','#3fb950','#f24d5c'];
 function giveSample(){
   const arr=[];
-  for(let i=1;i<=64;i++)arr.push({login:'viewer'+i,name:'viewer'+i,color:i%3?'':'#9147ff'});
+  for(let i=1;i<=64;i++)arr.push({login:'viewer'+i,name:'viewer'+i,color:GV_PAL[(i-1)%GV_PAL.length]});
   return {status:'open',word:'нож',total:64,participants:arr,winner:null,spin_at:0,ends_at:null};
 }
 function giveData(){
@@ -1145,7 +1168,7 @@ function giveData(){
     if(!GV_DEMO){
       GV_DEMO=giveSample();
       GV_DEMO.status=dg==='winner'?'winner':dg==='roll'?'roll':'open';
-      GV_DEMO.winner={login:'viewer56',name:'viewer56',color:'#9147ff'};
+      GV_DEMO.winner=GV_DEMO.participants[55];
       GV_DEMO.spin_at=dg==='roll'?Date.now():0;
     }
     return GV_DEMO;
@@ -1168,94 +1191,130 @@ function giveLeft(d){
   const s=Math.max(0,Math.floor((end-Date.now())/1000));
   return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 }
+function givePlural(n){
+  n=Math.abs(Number(n)||0)%100;const d=n%10;
+  if(n>10&&n<20)return 'участников';
+  if(d===1)return 'участник';
+  if(d>=2&&d<=4)return 'участника';
+  return 'участников';
+}
 function gvEl(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function gvAv(w){
-  const a=gvEl('div','give-av',String((w&&(w.name||w.login))||'?').replace(/^@/,'').charAt(0).toUpperCase());
+  const a=gvEl('div','give-av');
+  const name=String((w&&(w.name||w.login))||'?').replace(/^@/,'');
+  a.append(gvEl('span','give-av-i',name.charAt(0).toUpperCase()||'?'));
   if(w&&/^#[0-9a-f]{6}$/i.test(String(w.color||'')))a.style.background=w.color;
+  const login=String((w&&w.login)||'').trim();
+  if(/^[A-Za-z0-9_]{1,25}$/.test(login)){
+    const img=document.createElement('img');
+    img.alt='';img.decoding='async';img.loading='eager';img.style.opacity='0';img.style.transition='opacity .2s ease';
+    img.onload=()=>{img.style.opacity='1'};
+    img.onerror=()=>img.remove();
+    img.src='https://unavatar.io/twitch/'+encodeURIComponent(login.toLowerCase());
+    a.append(img);
+  }
   return a;
 }
+function giveFit(n,stage){
+  const w=n.clientWidth||parseFloat(n.style.width)||0;
+  const h=n.clientHeight||parseFloat(n.style.height)||0;
+  const sw=stage.offsetWidth||1,sh=stage.offsetHeight||1;
+  const s=Math.max(.1,Math.min((w-10)/sw,(h-10)/sh));
+  stage.style.transform='translate('+(-(s*sw)/2).toFixed(2)+'px,'+(-(s*sh)/2).toFixed(2)+'px) scale('+s.toFixed(4)+')';
+}
 function giveOpen(n,d,closed){
-  const box=gvEl('div','give '+(closed?'give-closed':'give-open'));
-  box.append(gvEl('div','give-k',closed?'СБОР ЗАВЕРШЁН':'ПИШИ В ЧАТ'));
-  box.append(gvEl('div','give-word',d.status==='idle'?'Скоро старт':(d.word||'участвую')));
-  const meta=gvEl('div','give-meta'),b=gvEl('b',0,String(Number(d.total)||0));
-  meta.append(b,gvEl('span',0,(Number(d.total)||0)===1?'УЧАСТНИК':'УЧАСТНИКОВ'));
-  const left=giveLeft(d);
-  if(left){meta.append(gvEl('span','give-dot'),gvEl('span','give-t',left))}
-  else if(closed){meta.append(gvEl('span','give-dot'),gvEl('span',0,'ЖДЁМ РУЛЕТКУ'))}
-  box.append(meta);
-  const names=(d.participants||[]).slice(-12).reverse();
-  if(names.length){
-    const row=gvEl('div','give-names');
-    names.forEach(p=>row.append(gvEl('span',0,String(p.name||p.login||''))));
-    box.append(row);
-  }
+  const box=gvEl('div','give-stage give-panel give-collect');
+  const left=gvEl('div');
+  left.append(gvEl('div','give-lbl'+(closed?'':' acc'),closed?'Розыгрыш':'Пиши в чат'));
+  left.append(gvEl('div','give-big',closed?'Набор закрыт':(d.word||'участвую')));
+  const cnt=Number(d.total)||0;
+  const num=gvEl('div','give-num');
+  num.append(gvEl('div','give-lbl',givePlural(cnt)));
+  num.append(gvEl('b','give-count',String(cnt)));
+  const left2=giveLeft(d);
+  if(!closed&&left2)num.append(gvEl('div','give-tm','ещё '+left2));
+  box.append(left,num);
   n.append(box);
+  return box;
 }
 function giveWin(n,d){
   const w=d.winner||{login:'winner',name:'Победитель'};
-  const box=gvEl('div','give give-win');
-  box.append(gvEl('div','give-k','ПОБЕДИТЕЛЬ'));
+  const box=gvEl('div','give-stage give-panel give-win');
   box.append(gvAv(w));
-  box.append(gvEl('div','give-nm',String(w.name||w.login||'Победитель')));
-  box.append(gvEl('div','give-sub','Розыгрыш · участников: '+(Number(d.total)||0)));
+  const info=gvEl('div');
+  info.append(gvEl('div','give-lbl acc','Победитель'));
+  info.append(gvEl('div','give-wn',String(w.name||w.login||'Победитель')));
+  box.append(info);
   n.append(box);
+  return box;
 }
 function giveStrip(n,it,d){
-  const box=gvEl('div','give give-strip');
-  const gc=Math.max(90,Math.min(190,Math.round(it.h*.55)));
-  const gap=Math.max(6,Math.round(gc*.08));
-  box.style.setProperty('--gc',gc+'px');box.style.setProperty('--gg',gap+'px');
-  const pool=(d.participants||[]).filter(p=>p&&p.login);
-  const win=d.winner||pool[0]||{login:'winner',name:'Победитель'};
+  const box=gvEl('div','give-stage give-panel give-pad0');
+  const roll=gvEl('div','give-roll');
+  const win=d.winner||(d.participants||[])[0]||{login:'winner',name:'Победитель'};
+  const pool=(d.participants||[]).filter(p=>p&&p.login&&String(p.login).toLowerCase()!==String(win.login||'').toLowerCase());
   if(!pool.length)pool.push(win);
   const N=64,WIN_AT=56,off=Math.abs(Number(d.spin_at)||1)%pool.length;
-  const track=gvEl('div','give-track');
+  const strip=gvEl('div','give-strip');
+  let winCard=null;
   for(let i=0;i<N;i++){
-    let p;
-    if(i===WIN_AT){p=win}
-    else{
-      let k=(off+i)%pool.length;
-      if(pool.length>1&&String(pool[k].login).toLowerCase()===String(win.login).toLowerCase())k=(k+1)%pool.length;
-      p=pool[k];
-    }
-    const card=gvEl('div','give-card');
+    const p=i===WIN_AT?win:pool[(off+i)%pool.length];
+    const card=gvEl('div','give-rcard');
+    if(i===WIN_AT)winCard=card;
     card.append(gvAv(p),gvEl('div','give-nm',String(p.name||p.login||'')));
-    track.append(card);
+    strip.append(card);
   }
-  track.style.transition='none';track.style.transform='translateX(0px)';
-  box.append(track,gvEl('div','give-mark'));
+  roll.append(strip,gvEl('div','give-mark'));
+  box.append(roll);
   n.append(box);
-  const remain=Math.max(.8,5.2-(Date.now()-Number(d.spin_at||Date.now()))/1000);
-  const x=Math.round(it.w/2-(WIN_AT*(gc+gap)+gc/2));
-  const go=()=>{track.style.transitionDuration=remain+'s';track.style.transform='translateX('+x+'px)'};
-  if(RM.matches){track.style.transition='none';track.style.transform='translateX('+x+'px)'}
-  else requestAnimationFrame(()=>requestAnimationFrame(go));
+  const dur=Math.max(.8,(5200-(Date.now()-Number(d.spin_at||Date.now())))/1000);
+  const jitter=Math.random()<.5?(Math.random()-.5)*80:(Math.random()<.5?-1:1)*(42+Math.random()*14);
+  const target=WIN_AT*130+60-320+jitter;
+  const go=()=>{strip.style.transitionDuration=dur+'s';strip.style.transform='translateX('+(-target)+'px)'};
+  strip.style.transition='none';strip.style.transform='translateX(0px)';
+  if(RM.matches){strip.style.transform='translateX('+(-target)+'px)'}
+  else{
+    requestAnimationFrame(()=>requestAnimationFrame(go));
+    setTimeout(()=>{if(winCard)winCard.classList.add('won')},dur*1000);
+  }
+  return box;
 }
 function giveFill(n,it){
   const d=giveData(),phase=givePhase(d);
-  const sig=[phase,d.word,d.total,d.spin_at,d.winner&&d.winner.login,d.status,it.w,it.h,it.s].join('|');
+  const sig=[phase,d.word,d.spin_at,d.winner&&d.winner.login,d.status,it.w,it.h,it.s].join('|');
   n.classList.add('give');
   n.style.width=it.w+'px';n.style.height=it.h+'px';n.style.whiteSpace='normal';
-  n.style.fontSize=Math.max(8,Math.min(it.h/6,it.w/13))+'px';
   n._gd=d;n._gph=phase;
   if(n._gsig===sig)return;
   n._gsig=sig;n.replaceChildren();
-  if(phase==='roll')giveStrip(n,it,d);
-  else if(phase==='win')giveWin(n,d);
-  else if(phase==='closed')giveOpen(n,d,true);
-  else if(phase==='open')giveOpen(n,d,false);
+  if(phase==='idle'&&ov)return;
+  let stage=null;
+  if(phase==='roll')stage=giveStrip(n,it,d);
+  else if(phase==='win')stage=giveWin(n,d);
+  else if(phase==='closed')stage=giveOpen(n,d,true);
+  else if(phase==='open')stage=giveOpen(n,d,false);
   else{
-    const box=gvEl('div','give give-idle');
-    box.append(gvEl('div','give-k','РОЗЫГРЫШ'),gvEl('div','give-word','Скоро старт'));
-    n.append(box);
+    const box=gvEl('div','give-stage give-panel give-collect give-idle');
+    const left=gvEl('div');
+    left.append(gvEl('div','give-lbl','Розыгрыш'),gvEl('div','give-big','Скоро старт'));
+    const num=gvEl('div','give-num');
+    num.append(gvEl('div','give-lbl','участников'),gvEl('b','give-count','0'));
+    box.append(left,num);
+    n.append(box);stage=box;
   }
+  if(stage)giveFit(n,stage);
 }
 function giveTimer(el){
   const t=el._t,n=el.firstChild;if(!t||t.type!=='give'||!n||!n._gd)return;
   if(givePhase(n._gd)!==n._gph){fill(el,t);return}
-  const tm=n.querySelector('.give-t');
-  if(tm){const left=giveLeft(n._gd);if(left&&tm.textContent!==left)tm.textContent=left}
+  const tm=n.querySelector('.give-tm');
+  if(tm){const left=giveLeft(n._gd);const v=left?'ещё '+left:'';if(tm.textContent!==v)tm.textContent=v}
+  const num=n.querySelector('.give-num');
+  if(num){
+    const cnt=Number(n._gd.total)||0;
+    const c=num.querySelector('.give-count');if(c&&c.textContent!==String(cnt))c.textContent=String(cnt);
+    const lb=num.querySelector('.give-lbl');const pl=givePlural(cnt);if(lb&&lb.textContent!==pl)lb.textContent=pl;
+  }
 }
 async function fetchGive(){
   if(DEMO||!keyed)return;
@@ -2032,7 +2091,7 @@ if(ov){
   $('#aText').onclick=()=>{add({type:'text',text:'Текст',color:'#ffffff'});setTimeout(()=>{const t=F[0].el;t.focus();t.select()},60)};
   $('#aWd').onclick=()=>add({type:'widget',t0:Date.now()});
   $('#aAl').onclick=()=>add({type:'alert',color:'#b8a7f0'});
-  $('#aGive').onclick=()=>add({type:'give',w:1200,h:300});
+  $('#aGive').onclick=()=>add({type:'give',w:640,h:220});
   $('#aUrl').onclick=async()=>{const v=await modal.prompt({title:'Картинка по ссылке',text:'Прямая ссылка на картинку или GIF. Она должна начинаться с https://',placeholder:'https://example.com/picture.png',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'img',src:okUrl(v)})};
   $('#aWeb').onclick=async()=>{const v=await modal.prompt({title:'Страница в браузере',text:'Адрес страницы или виджета (например, алерты). Многие сайты запрещают встраивание.',placeholder:'https://example.com/widget',confirm:'Добавить',validate:urlErr});if(v!=null)add({type:'web',url:okUrl(v),w:800,h:450})};
   $('#aTw').onclick=async()=>{const v=await modal.prompt({title:'Стрим другого канала',text:'Ник канала на Twitch, чей эфир показать на сцене',placeholder:'ник без @, например shroud',confirm:'Добавить',validate:nickErr});if(v!=null)add({type:'twitch',channel:normNick(v),w:960,h:540})};
