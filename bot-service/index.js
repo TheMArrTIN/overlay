@@ -816,6 +816,21 @@ setInterval(() => syncChannels(false), 45000);
 setInterval(heartbeat, 30000);
 heartbeat();
 
+// Render Free (бесплатный план) усыпляет сервис после ~15 минут без входящих
+// HTTP-запросов. Спит процесс — спит и IRC-бот: сообщения из чата обрабатывает
+// медленный резервный путь через Edge Function (те самые 2–3 секунды ответа).
+// Раз в 5 минут дёргаем собственный публичный /health, чтобы Render видел
+// входящий запрос и не выключал сервис.
+const SELF_URL = String(process.env.SELF_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/+$/, "");
+if (SELF_URL) {
+  const selfPing = () => fetch(SELF_URL + "/health", { method: "GET" }).catch(() => {});
+  setInterval(selfPing, 5 * 60 * 1000);
+  setTimeout(selfPing, 60 * 1000);
+  log("самопинг включён: " + SELF_URL + "/health каждые 5 мин");
+} else {
+  log("RENDER_EXTERNAL_URL не задан — нужен внешний пинг /health раз в 5–10 мин (cron-job.org)");
+}
+
 // Twitch теперь выдаёт access-токен примерно на 4 часа, поэтому обновляем
 // заранее — раз в 3 часа (плюс при любом отказе IRC/Helix).
 setInterval(() => {
