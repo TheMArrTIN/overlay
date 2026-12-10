@@ -1,0 +1,310 @@
+/* «Мозаика» для всего сайта: пиксельные срезы углов, клетчатые поверхности,
+   без круглых радиусов, теней и блюра. Палитра прежняя — тёмная с красным акцентом. */
+:root{
+  --mz-c:4px;
+  --mz-line:#2a2a2f;
+  --mz-line-soft:#242428;
+  --mz-rim:#3a3943;
+  --mz-rim-hot:#6b6876;
+  --mz-panel:#0f0f12;
+  --mz-raised:#1a1a1d;
+  --mz-accent:#df3939;
+  --mz-accent-ink:#f26b6b;
+  --mz-grid:
+    linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  --mz-cut:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+  --mz-cut6:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+}
+body.mosaic-site{background-color:#08080a}
+
+/* Никаких «мыльных» радиусов — даже утилитарные rounded-* из разметки. */
+body.mosaic-site [class*="rounded-"],
+body.mosaic-site .av,
+body.mosaic-site .tag,
+body.mosaic-site .chip,
+body.mosaic-site .ic,
+body.mosaic-site .hi,
+body.mosaic-site .bt-ic,
+body.mosaic-site .bt-dot,
+body.mosaic-site .fld,
+body.mosaic-site .bt-chip,
+body.mosaic-site .bt-sw,
+body.mosaic-site .bt-sw::after,
+body.mosaic-site .hp li::before{border-radius:0!important;box-shadow:none!important}
+
+/* Пиксельная кромка + клетчатая поверхность для карточек и панелей. */
+body.mosaic-site .card,
+body.mosaic-site .sc,
+body.mosaic-site .lr,
+body.mosaic-site .hp,
+body.mosaic-site .stb,
+body.mosaic-site .md,
+body.mosaic-site .pop,
+body.mosaic-site .nt,
+body.mosaic-site #toast,
+body.mosaic-site .mh button,
+body.mosaic-site .sel>button,
+body.mosaic-site .usr,
+body.mosaic-site .dlb,
+body.mosaic-site .gi a,
+body.mosaic-site .grp>button,
+body.mosaic-site .bs,
+body.mosaic-site .bp,
+body.mosaic-site .ib,
+body.mosaic-site .ic,
+body.mosaic-site .hi,
+body.mosaic-site .tag,
+body.mosaic-site .chip,
+body.mosaic-site .bt-st,
+body.mosaic-site .bt-fm,
+body.mosaic-site .bt-table,
+body.mosaic-site .bt-md,
+body.mosaic-site .bt-mx,
+body.mosaic-site .bt-tb,
+body.mosaic-site .bt-chtab,
+body.mosaic-site .bt-chip,
+body.mosaic-site .bt-seg,
+body.mosaic-site .bt-in,
+body.mosaic-site .bt-pre,
+body.mosaic-site .bt-fr,
+body.mosaic-site .bt-mn button,
+body.mosaic-site .hp li,
+body.mosaic-site .hp code,
+body.mosaic-site .tm{
+  border-radius:0!important;
+  clip-path:var(--mz-cut);
+  box-shadow:none!important;
+}
+body.mosaic-site .card,
+body.mosaic-site .sc,
+body.mosaic-site .lr,
+body.mosaic-site .hp,
+body.mosaic-site .stb,
+body.mosaic-site .md,
+body.mosaic-site .pop,
+body.mosaic-site .bt-st,
+body.mosaic-site .bt-fm,
+body.mosaic-site .bt-table,
+body.mosaic-site .bt-md{
+  background-image:var(--mz-grid)!important;
+  background-size:16px 16px!important;
+  border:1px solid var(--mz-line-soft)!important;
+}
+body.mosaic-site .md,
+body.mosaic-site .pop{background-color:#141418!important}
+
+/* Кнопки: красный остаётся, форма — ступенчатая. */
+body.mosaic-site .bp{background:linear-gradient(180deg,#e56060,#df3939)!important;border:1px solid rgba(255,160,160,.28)!important}
+body.mosaic-site .bp:hover{filter:brightness(1.08)}
+body.mosaic-site .bp::after{display:none!important}
+body.mosaic-site .bs{background-color:var(--mz-raised)!important;border:1px solid var(--mz-line)!important}
+body.mosaic-site .bs:hover{background-color:#26262b!important;border-color:var(--mz-rim)!important}
+body.mosaic-site .bp:active,
+body.mosaic-site .bs:active,
+body.mosaic-site .bt-tb:active{transform:none!important}
+
+/* Поля ввода — тёмные «клетки» с жёсткой рамкой. */
+body.mosaic-site .fld,
+body.mosaic-site .bt-in{background-color:#0c0c0f!important;border:1px solid #3a3943!important}
+body.mosaic-site .fld:focus,
+body.mosaic-site .bt-in:focus,
+body.mosaic-site .bt-pre:focus-within{border-color:var(--mz-accent)!important}
+body.mosaic-site .bt-pre{background-color:#0c0c0f!important;border:1px solid #3a3943!important}
+
+/* Сайдбар панели: клетки, активный пункт — красная полоса слева. */
+body.mosaic-site #sb{background:#101013!important;border-right:1px solid #242428!important}
+body.mosaic-site .gi a:hover,
+body.mosaic-site .pop button:hover,
+body.mosaic-site .pop a:hover{background:rgba(255,255,255,.05)!important}
+body.mosaic-site .gi a.on,
+body.mosaic-site .gi a[aria-current]{background:rgba(223,57,57,.13)!important;color:#fff!important;box-shadow:inset 3px 0 0 var(--mz-accent)!important}
+body.mosaic-site .gi a.on svg,
+body.mosaic-site .gi a[aria-current] svg{color:var(--mz-accent)!important}
+body.mosaic-site .sel>button,
+body.mosaic-site .usr,
+body.mosaic-site .dlb{background-color:#1c1c20!important;border:1px solid #2a2a2f!important}
+body.mosaic-site .sel>button:hover,
+body.mosaic-site .usr:hover,
+body.mosaic-site .dlb:hover{background-color:#242429!important;border-color:#3a3943!important}
+body.mosaic-site .grp>button{text-transform:uppercase;letter-spacing:.09em;font:600 11px/16px 'JetBrains Mono',ui-monospace,monospace;color:#8d8a99!important}
+body.mosaic-site .cnt,
+body.mosaic-site h3.sh{text-transform:uppercase;letter-spacing:.07em;font:600 12px/18px 'JetBrains Mono',ui-monospace,monospace;color:#a29fae}
+body.mosaic-site h3.sh{font-size:13px;color:#ecebf1}
+
+/* Ховеры карточек — без подъёма, только кромка. */
+body.mosaic-site .card:hover,
+body.mosaic-site .sc:hover,
+body.mosaic-site .lr:hover,
+body.mosaic-site .hp:hover,
+body.mosaic-site .bt-tr:hover{transform:none!important;border-color:var(--mz-rim)!important;background-color:rgba(255,255,255,.055)!important}
+body.mosaic-site .sc:hover{background-color:#191920!important}
+
+/* Скелетоны и оверлеи — без блюра и бликов. */
+body.mosaic-site .sk{clip-path:var(--mz-cut);border-radius:0!important;background:#18181d!important}
+body.mosaic-site .sk::after{display:none!important}
+body.mosaic-site .mo{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.72)!important}
+body.mosaic-site .md{border:1px solid var(--mz-rim)!important}
+
+/* Бот-панель (.bt-*): те же срезы и моноширинные подписи. */
+body.mosaic-site .bt-ic,
+body.mosaic-site .hp li::before{clip-path:var(--mz-cut)}
+body.mosaic-site .bt-st.on .bt-dot{box-shadow:none!important}
+body.mosaic-site .bt-chtab .dot{border-radius:0!important;box-shadow:none!important}
+body.mosaic-site .bt-alias .x{border-radius:0!important}
+body.mosaic-site .bt-ic{background:rgba(223,57,57,.16)!important;color:var(--mz-accent-ink)!important;border:1px solid rgba(223,57,57,.3)!important}
+body.mosaic-site .bt-chh,
+body.mosaic-site .bt-thead,
+body.mosaic-site .bt-head h3,
+body.mosaic-site .bt-hd h3{text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',ui-monospace,monospace}
+body.mosaic-site .bt-chh{color:#8d8a99!important}
+body.mosaic-site .bt-chtab:hover,
+body.mosaic-site .bt-tb:hover,
+body.mosaic-site .bt-chip:hover{background:#242429!important;border-color:var(--mz-rim)!important;color:#ecebf1!important}
+body.mosaic-site .bt-chtab.on{background:rgba(223,57,57,.14)!important;border-color:rgba(223,57,57,.55)!important;color:#fff!important}
+body.mosaic-site .bt-tr:hover{background:#17171b!important}
+body.mosaic-site .bt-seg button[aria-pressed=true]{background:rgba(223,57,57,.16)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(223,57,57,.45)}
+body.mosaic-site .bt-mn button[aria-selected=true]{background:rgba(223,57,57,.14)!important;color:#fff!important;box-shadow:inset 3px 0 0 var(--mz-accent)}
+body.mosaic-site .bt-sw{background:#2f2f36!important;border:1px solid #3a3943!important;clip-path:var(--mz-cut)!important}
+body.mosaic-site .bt-sw[aria-checked=true]{background:var(--mz-accent)!important;border-color:#ff8a8a!important}
+body.mosaic-site .bt-sw::after{background:#fff!important;clip-path:var(--mz-cut)!important}
+body.mosaic-site .bt-table,
+body.mosaic-site .bt-thead,
+body.mosaic-site .bt-tr{border-color:#242428!important}
+
+/* Главная и вход (Tailwind): те же срезы для карточек, кнопок и стеклянной формы. */
+body.mosaic-site .btn,
+body.mosaic-site .btn>span,
+body.mosaic-site .btn-m,
+body.mosaic-site .btn-w,
+body.mosaic-site .btn-o,
+body.mosaic-site .nav,
+body.mosaic-site .card,
+body.mosaic-site .mf,
+body.mosaic-site .pl,
+body.mosaic-site .fq,
+body.mosaic-site .ph,
+body.mosaic-site .pv{clip-path:var(--mz-cut);border-radius:0!important;box-shadow:none!important}
+body.mosaic-site .btn{background:#df3939!important;padding:1px!important}
+body.mosaic-site .btn>span{background:linear-gradient(180deg,#e56060,#df3939)!important;border:1px solid rgba(255,170,170,.3)}
+body.mosaic-site .btn-m{background:#161619!important;border:1px solid #2a2a2f!important}
+body.mosaic-site .btn-m:hover{background:#202025!important;border-color:var(--mz-rim)!important}
+body.mosaic-site .btn-w{background:#df3939!important}
+body.mosaic-site .btn-o{background:#111114!important;border:1px solid #3a3943!important}
+body.mosaic-site .nav:hover{background:#1d1d22!important}
+body.mosaic-site .card,
+body.mosaic-site .mf,
+body.mosaic-site .pl,
+body.mosaic-site .fq{background-image:var(--mz-grid)!important;background-size:16px 16px!important;border:1px solid var(--mz-line-soft)!important;background-color:#111114!important}
+body.mosaic-site .card:hover,
+body.mosaic-site .fq:hover{border-color:var(--mz-rim)!important}
+body.mosaic-site .pv{background:#0b0b0d!important;border:1px solid #242428!important}
+body.mosaic-site .h2,
+body.mosaic-site .h3,
+body.mosaic-site .st{letter-spacing:-.01em}
+body.mosaic-site .hero-grain,
+body.mosaic-site .cta-grain{opacity:.04!important}
+
+body.mosaic-site main section[class*="rounded-3xl"]{
+  background-color:#111114!important;
+  border:1px solid var(--mz-line)!important;
+  clip-path:var(--mz-cut6);
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.mosaic-site main input{background-color:#0b0b0d!important;border:1px solid #3a3943!important;clip-path:var(--mz-cut)}
+body.mosaic-site main input:focus{border-color:var(--mz-accent)!important}
+
+/* Скроллбары — тонкие, красные, квадратные. */
+body.mosaic-site *{scrollbar-width:thin;scrollbar-color:#df3939 #141417}
+body.mosaic-site ::-webkit-scrollbar{width:8px;height:8px}
+body.mosaic-site ::-webkit-scrollbar-track{background:#111114}
+body.mosaic-site ::-webkit-scrollbar-thumb{background:#df3939;border-radius:0}
+
+/* Студия: мозаичная отделка только у служебного интерфейса.
+   Сцена и виджеты (#world/.it/.give-*) не затрагиваются — их вид уходит в OBS как раньше. */
+body.mosaic-site .box,
+body.mosaic-site #mn,
+body.mosaic-site #cpC,
+body.mosaic-site #tCard,
+body.mosaic-site .acard,
+body.mosaic-site dialog,
+body.mosaic-site .seg,
+body.mosaic-site .pill,
+body.mosaic-site .cc .av,
+body.mosaic-site #panel,
+body.mosaic-site #bar,
+body.mosaic-site #top,
+body.mosaic-site #tl,
+body.mosaic-site #rail,
+body.mosaic-site #zw .box{
+  border-radius:0!important;
+  clip-path:var(--mz-cut);
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.mosaic-site #mn,
+body.mosaic-site #cpC,
+body.mosaic-site #tCard,
+body.mosaic-site .acard,
+body.mosaic-site dialog{clip-path:var(--mz-cut6);border:1px solid var(--mz-rim)!important}
+body.mosaic-site #mn,
+body.mosaic-site #cpC,
+body.mosaic-site #tCard,
+body.mosaic-site .acard,
+body.mosaic-site dialog,
+body.mosaic-site #panel,
+body.mosaic-site #bar,
+body.mosaic-site #top,
+body.mosaic-site #tl{
+  background-image:var(--mz-grid)!important;
+  background-size:16px 16px!important;
+  border:1px solid var(--mz-line-soft)!important;
+}
+body.mosaic-site .acard{background-color:#141418!important}
+body.mosaic-site #auth #auTw{border-radius:0!important;clip-path:var(--mz-cut);box-shadow:none!important}
+body.mosaic-site #auth #auTw:focus-visible{box-shadow:none!important;outline:2px solid var(--mz-accent)!important;outline-offset:2px}
+body.mosaic-site #rail button,
+body.mosaic-site #tl button,
+body.mosaic-site #top button,
+body.mosaic-site #bar button,
+body.mosaic-site #panel button,
+body.mosaic-site #mn button,
+body.mosaic-site #cp button,
+body.mosaic-site #tCard button,
+body.mosaic-site .acard button,
+body.mosaic-site #zw button,
+body.mosaic-site dialog button{
+  border-radius:0!important;
+  clip-path:var(--mz-cut);
+  box-shadow:none!important;
+}
+body.mosaic-site #panel input:not([type=range]):not([type=color]),
+body.mosaic-site #panel select,
+body.mosaic-site #panel textarea,
+body.mosaic-site #mn input,
+body.mosaic-site #mn select,
+body.mosaic-site .acard input,
+body.mosaic-site dialog input,
+body.mosaic-site dialog select,
+body.mosaic-site dialog textarea{
+  border-radius:0!important;
+  clip-path:var(--mz-cut);
+  background-color:#0c0c0f!important;
+  border:1px solid #3a3943!important;
+  box-shadow:none!important;
+}
+body.mosaic-site #panel input:focus,
+body.mosaic-site #panel select:focus,
+body.mosaic-site #panel textarea:focus,
+body.mosaic-site #mn input:focus,
+body.mosaic-site .acard input:focus,
+body.mosaic-site dialog input:focus,
+body.mosaic-site dialog textarea:focus{border-color:var(--mz-accent)!important}
+body.mosaic-site #bar .sep{background:#3a3943!important}
+body.mosaic-site #rail{background:#101013!important;border-right:1px solid #242428!important}
+body.mosaic-site #panel .pg h4,
+body.mosaic-site #mn .lb{text-transform:uppercase;letter-spacing:.08em;font:600 11px/16px 'JetBrains Mono',ui-monospace,monospace;color:#8d8a99}
+

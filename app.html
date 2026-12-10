@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mosaic-site.css?v=5">
 <script>if(self!==top){document.documentElement.innerHTML=""}</script>
 <script>
 /* Лёгкий режим для слабых ПК и телефонов: меньше блюра, теней и анимаций. */
@@ -265,7 +266,7 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
 
 </style>
 </head>
-<body>
+<body class="mosaic-site">
 <noscript><div class="ns"><div><b>Нужен JavaScript</b>Панель Stream Overlay работает только с включённым JavaScript. Включите его в настройках браузера или вернитесь <a href="index.html">на главную</a>.</div></div></noscript>
 <div id="app">
 <aside id="sb" aria-label="Меню панели" data-v2="1">
@@ -277,9 +278,9 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  <div class="grp" id="gS"><button type="button" data-g aria-expanded="true" aria-controls="g3"><span>Сцена</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g3"><div class="gi">
   <a href="#studio" data-sc="ws"><i data-ic="monitor"></i><span class="lb">Стримеры</span></a><a href="#studio" data-sc="layers"><i data-ic="layers"></i><span class="lb">Сцены и слои</span></a><a href="#studio" data-sc="link"><i data-ic="link"></i><span class="lb">Ссылка для OBS</span></a><a href="#studio" data-sc="fit"><i data-ic="fit"></i><span class="lb">Вид</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Виджеты</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
-  <a href="studio.html" data-st="text"><i data-ic="type"></i><span class="lb">Текст</span></a><a href="studio.html" data-st="timer"><i data-ic="timer"></i><span class="lb">Таймер</span></a><a href="studio.html" data-st="7tv"><i data-ic="smile"></i><span class="lb">7TV-эмодзи</span></a><a href="studio.html" data-st="web"><i data-ic="globe"></i><span class="lb">Браузер</span></a><a href="studio.html" data-st="twitch"><i data-ic="tv"></i><span class="lb">Чужой стрим</span></a></div></div></div>
+  <a href="#bot/give" data-r="bot" data-sub="give"><i data-ic="smile"></i><span class="lb">Розыгрыш</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
-  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a><a href="#bot/give" data-r="bot" data-sub="give"><i data-ic="smile"></i><span class="lb">Розыгрыш</span></a></div></div></div>
+  <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
   <button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="gear" data-s="16"></i></button>
   <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div>
