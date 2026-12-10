@@ -25,12 +25,7 @@ body.mosaic-site .tag,
 body.mosaic-site .chip,
 body.mosaic-site .ic,
 body.mosaic-site .hi,
-body.mosaic-site .bt-ic,
-body.mosaic-site .bt-dot,
 body.mosaic-site .fld,
-body.mosaic-site .bt-chip,
-body.mosaic-site .bt-sw,
-body.mosaic-site .bt-sw::after,
 body.mosaic-site .hp li::before{border-radius:0!important;box-shadow:none!important}
 
 /* Пиксельная кромка + клетчатая поверхность для карточек и панелей. */
@@ -56,19 +51,6 @@ body.mosaic-site .ic,
 body.mosaic-site .hi,
 body.mosaic-site .tag,
 body.mosaic-site .chip,
-body.mosaic-site .bt-st,
-body.mosaic-site .bt-fm,
-body.mosaic-site .bt-table,
-body.mosaic-site .bt-md,
-body.mosaic-site .bt-mx,
-body.mosaic-site .bt-tb,
-body.mosaic-site .bt-chtab,
-body.mosaic-site .bt-chip,
-body.mosaic-site .bt-seg,
-body.mosaic-site .bt-in,
-body.mosaic-site .bt-pre,
-body.mosaic-site .bt-fr,
-body.mosaic-site .bt-mn button,
 body.mosaic-site .hp li,
 body.mosaic-site .hp code,
 body.mosaic-site .tm{
@@ -82,11 +64,7 @@ body.mosaic-site .lr,
 body.mosaic-site .hp,
 body.mosaic-site .stb,
 body.mosaic-site .md,
-body.mosaic-site .pop,
-body.mosaic-site .bt-st,
-body.mosaic-site .bt-fm,
-body.mosaic-site .bt-table,
-body.mosaic-site .bt-md{
+body.mosaic-site .pop{
   background-image:var(--mz-grid)!important;
   background-size:16px 16px!important;
   border:1px solid var(--mz-line-soft)!important;
@@ -101,16 +79,11 @@ body.mosaic-site .bp::after{display:none!important}
 body.mosaic-site .bs{background-color:var(--mz-raised)!important;border:1px solid var(--mz-line)!important}
 body.mosaic-site .bs:hover{background-color:#26262b!important;border-color:var(--mz-rim)!important}
 body.mosaic-site .bp:active,
-body.mosaic-site .bs:active,
-body.mosaic-site .bt-tb:active{transform:none!important}
+body.mosaic-site .bs:active{transform:none!important}
 
 /* Поля ввода — тёмные «клетки» с жёсткой рамкой. */
-body.mosaic-site .fld,
-body.mosaic-site .bt-in{background-color:#0c0c0f!important;border:1px solid #3a3943!important}
-body.mosaic-site .fld:focus,
-body.mosaic-site .bt-in:focus,
-body.mosaic-site .bt-pre:focus-within{border-color:var(--mz-accent)!important}
-body.mosaic-site .bt-pre{background-color:#0c0c0f!important;border:1px solid #3a3943!important}
+body.mosaic-site .fld{background-color:#0c0c0f!important;border:1px solid #3a3943!important}
+body.mosaic-site .fld:focus{border-color:var(--mz-accent)!important}
 
 /* Сайдбар панели: клетки, активный пункт — красная полоса слева. */
 body.mosaic-site #sb{background:#101013!important;border-right:1px solid #242428!important}
@@ -136,8 +109,7 @@ body.mosaic-site h3.sh{font-size:13px;color:#ecebf1}
 body.mosaic-site .card:hover,
 body.mosaic-site .sc:hover,
 body.mosaic-site .lr:hover,
-body.mosaic-site .hp:hover,
-body.mosaic-site .bt-tr:hover{transform:none!important;border-color:var(--mz-rim)!important;background-color:rgba(255,255,255,.055)!important}
+body.mosaic-site .hp:hover{transform:none!important;border-color:var(--mz-rim)!important;background-color:rgba(255,255,255,.055)!important}
 body.mosaic-site .sc:hover{background-color:#191920!important}
 
 /* Скелетоны и оверлеи — без блюра и бликов. */
@@ -146,31 +118,8 @@ body.mosaic-site .sk::after{display:none!important}
 body.mosaic-site .mo{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.72)!important}
 body.mosaic-site .md{border:1px solid var(--mz-rim)!important}
 
-/* Бот-панель (.bt-*): те же срезы и моноширинные подписи. */
-body.mosaic-site .bt-ic,
+/* Срез для маркеров списков на главной. */
 body.mosaic-site .hp li::before{clip-path:var(--mz-cut)}
-body.mosaic-site .bt-st.on .bt-dot{box-shadow:none!important}
-body.mosaic-site .bt-chtab .dot{border-radius:0!important;box-shadow:none!important}
-body.mosaic-site .bt-alias .x{border-radius:0!important}
-body.mosaic-site .bt-ic{background:rgba(223,57,57,.16)!important;color:var(--mz-accent-ink)!important;border:1px solid rgba(223,57,57,.3)!important}
-body.mosaic-site .bt-chh,
-body.mosaic-site .bt-thead,
-body.mosaic-site .bt-head h3,
-body.mosaic-site .bt-hd h3{text-transform:uppercase;letter-spacing:.08em;font-family:'JetBrains Mono',ui-monospace,monospace}
-body.mosaic-site .bt-chh{color:#8d8a99!important}
-body.mosaic-site .bt-chtab:hover,
-body.mosaic-site .bt-tb:hover,
-body.mosaic-site .bt-chip:hover{background:#242429!important;border-color:var(--mz-rim)!important;color:#ecebf1!important}
-body.mosaic-site .bt-chtab.on{background:rgba(223,57,57,.14)!important;border-color:rgba(223,57,57,.55)!important;color:#fff!important}
-body.mosaic-site .bt-tr:hover{background:#17171b!important}
-body.mosaic-site .bt-seg button[aria-pressed=true]{background:rgba(223,57,57,.16)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(223,57,57,.45)}
-body.mosaic-site .bt-mn button[aria-selected=true]{background:rgba(223,57,57,.14)!important;color:#fff!important;box-shadow:inset 3px 0 0 var(--mz-accent)}
-body.mosaic-site .bt-sw{background:#2f2f36!important;border:1px solid #3a3943!important;clip-path:var(--mz-cut)!important}
-body.mosaic-site .bt-sw[aria-checked=true]{background:var(--mz-accent)!important;border-color:#ff8a8a!important}
-body.mosaic-site .bt-sw::after{background:#fff!important;clip-path:var(--mz-cut)!important}
-body.mosaic-site .bt-table,
-body.mosaic-site .bt-thead,
-body.mosaic-site .bt-tr{border-color:#242428!important}
 
 /* Главная и вход (Tailwind): те же срезы для карточек, кнопок и стеклянной формы. */
 body.mosaic-site .btn,
@@ -308,3 +257,28 @@ body.mosaic-site #rail{background:#101013!important;border-right:1px solid #2424
 body.mosaic-site #panel .pg h4,
 body.mosaic-site #mn .lb{text-transform:uppercase;letter-spacing:.08em;font:600 11px/16px 'JetBrains Mono',ui-monospace,monospace;color:#8d8a99}
 
+
+/* ---- Розыгрыш: раскладка «Мозаики» в три колонки, цвета сайта ---- */
+.gvx-w{container-type:inline-size;margin-top:18px}
+.gvx{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@container (min-width:720px){.gvx{grid-template-columns:320px minmax(0,1fr)}.gvx>:last-child{grid-column:1/-1}}
+@container (min-width:1080px){.gvx{grid-template-columns:320px minmax(0,1fr) 300px}.gvx>:last-child{grid-column:auto}}
+.gvx-p{position:relative;isolation:isolate;min-width:0;padding:24px;
+  --edge:polygon(0 6px,6px 6px,6px 0,62% 0,62% 6px,68% 6px,68% 0,84% 0,84% 6px,86% 6px,86% 0,calc(100% - 6px) 0,calc(100% - 6px) 12px,100% 12px,100% 30%,calc(100% - 6px) 30%,calc(100% - 6px) 36%,100% 36%,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,30% 100%,30% calc(100% - 6px),23% calc(100% - 6px),23% 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px),0 46%,6px 46%,6px 38%,0 38%,0 22%,6px 22%,6px 16%,0 16%,0 6px)}
+.gvx-p::before,.gvx-p::after{content:"";position:absolute;z-index:-1;clip-path:var(--edge)}
+.gvx-p::before{inset:-1px;z-index:-2;background:var(--mz-line)}
+.gvx-p::after{inset:0;background-color:var(--mz-panel);background-image:var(--mz-grid);background-size:8px 8px}
+.gvx .bt-fm,.gvx .bt-fm::before,.gvx .bt-fm::after{background:none!important;border:0!important}
+.gvx .bt-fm{padding:0!important;margin:0!important;clip-path:none!important}
+.gvx-hero{text-align:center;min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.gvx-hero .bt-gstate{justify-content:center}
+.gvx-hero .bt-gcount{display:flex;flex-direction:column-reverse;align-items:center;margin-top:16px}
+.gvx-hero .bt-gcount b{font:800 88px/1 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.gvx-hero .bt-winner{margin-top:20px}
+.gvx-hero .bt-gacts{justify-content:center;margin:0}
+.gvx-hero .bt-pri{flex:1 1 100%}
+.gvx .bt-pri{--bt-fill:#df3939!important;--bt-rim:#f26b6b!important;color:#fff!important}
+.gvx .bt-pri:hover{--bt-fill:#f26b6b!important}
+.gvx .bt-gh::before{background:var(--mz-accent)}
+.gvx .bt-seg [aria-pressed="true"],.gvx .bt-seg [aria-pressed="true"]::before,.gvx .bt-seg [aria-pressed="true"]::after{background:var(--mz-accent)!important;border-color:var(--mz-accent)!important;color:#fff!important}
+.gvx .bt-pchips{max-height:420px}

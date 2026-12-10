@@ -333,7 +333,7 @@ async function giveAnnounce() {
       if (!joined.has(row.channel)) continue;
       const w = row.winner || {};
       const name = w.name || w.login || "победитель";
-      ircSay(row.channel, `Розыгрыш: победитель — ${name}!`);
+      ircSay(row.channel, `🎉 Победитель розыгрыша — @${w.login || name}! Напиши в чат, чтобы забрать приз.`);
       await rest(`bot_give?owner=eq.${enc(row.owner)}&channel=eq.${enc(row.channel)}`, {
         method: "PATCH",
         body: JSON.stringify({ announced: true }),

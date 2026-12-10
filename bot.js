@@ -162,6 +162,154 @@ function css(){
 @media(max-width:900px){.bt-thead,.bt-tr{grid-template-columns:150px minmax(0,1fr) 130px 210px;gap:10px;padding:0 14px}.bt-tb{width:34px;padding:0}.bt-tb span{display:none}}
 @media(max-width:700px){.bt-st{flex-wrap:wrap}.bt-mb{grid-template-columns:1fr}.bt-mn{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px 10px}.bt-mn button{white-space:nowrap}.bt-mc{padding:16px}.bt-mh{padding:16px}.bt-mf{padding:14px 16px}.bt-thead{display:none}.bt-tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name type" "resp resp" "acts acts";gap:8px 10px;padding:14px}.bt-name{grid-area:name;white-space:normal}.bt-resp{grid-area:resp;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bt-type{grid-area:type}.bt-acts{grid-area:acts;justify-content:flex-start}.bt-tb{width:auto;padding:0 12px}.bt-tb span{display:inline}}`;
   document.head.append(s);
+  const s2=el('style');s2.id='bt-css2';
+  s2.textContent=`
+/* === Chatterino+ / Mosaic: панель бота (перекрывает старые .bt-* выше) === */
+.bt-st,.bt-fm,.bt-table,.bt-fr{
+  --c:6px;position:relative;isolation:isolate;border:0!important;background:transparent!important;
+  border-radius:0!important;box-shadow:none!important;
+  --cut:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)));
+}
+.bt-st::before,.bt-fm::before,.bt-table::before,.bt-fr::before{
+  content:"";position:absolute;inset:-1px;z-index:-3;pointer-events:none;background:var(--bt-rim,#2c2b32);clip-path:var(--cut);
+}
+.bt-st::after,.bt-fm::after,.bt-table::after,.bt-fr::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;clip-path:var(--cut);
+  background-color:var(--bt-fill,#0f0f12);
+  background-image:linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px);
+  background-size:16px 16px;
+}
+.bt-fm{margin-bottom:16px;padding:18px 20px 20px}
+.bt-give{gap:0}
+.bt-gsum{gap:10px}
+.bt-people{gap:10px}
+.bt-table{overflow:visible!important}
+
+/* кнопки */
+.bt-tb,.bt-chtab,.bt-chip,.bt-mx,.bt-pri{
+  --c:3px;position:relative;isolation:isolate;border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;
+  --cut:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)));
+}
+.bt-tb::before,.bt-chtab::before,.bt-chip::before,.bt-mx::before,.bt-pri::before{
+  content:"";position:absolute;inset:-1px;z-index:-3;pointer-events:none;background:var(--bt-rim,#3d3c45);clip-path:var(--cut);
+}
+.bt-tb::after,.bt-chtab::after,.bt-chip::after,.bt-mx::after,.bt-pri::after{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background-color:var(--bt-fill,#1c1b21);clip-path:var(--cut);
+}
+.bt-tb{--bt-fill:#1c1b21;--bt-rim:#3d3c45;height:34px;padding:0 12px;color:#ecebf1;font:600 13px Inter,system-ui,sans-serif}
+.bt-tb:hover{--bt-rim:#5b5a66}
+.bt-tb.del{--bt-fill:#261a1d;--bt-rim:#7d3d46;color:#ff8a95}
+.bt-chtab{--bt-fill:#16151b;--bt-rim:#2c2b32;height:36px;padding:0 12px;color:#a29fae;font:600 13px Inter,system-ui,sans-serif;gap:8px}
+.bt-chtab:hover{--bt-rim:#5b5a66;color:#ecebf1}
+.bt-chtab.on{--bt-fill:#2a2442;--bt-rim:#7e6fc4;color:#d9cffd}
+.bt-chip{--bt-fill:#1a191f;--bt-rim:#3d3c45;padding:5px 12px;color:#a29fae;font-size:13px;line-height:18px}
+.bt-chip:hover{--bt-rim:#5b5a66;color:#ecebf1}
+.bt-mx{--bt-fill:#1c1b21;--bt-rim:#3d3c45;width:38px;height:38px;color:#a29fae}
+.bt-mx:hover{--bt-rim:#5b5a66;color:#ecebf1}
+
+/* поля */
+.bt-in{background-color:#0b0b0d!important;border:1px solid #5b5a66!important;border-radius:0!important;color:#ecebf1!important;box-shadow:none!important;
+  clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+.bt-in:focus{border-color:#b8a7f0!important;outline:0}
+.bt-pre{background-color:#0b0b0d!important;border:1px solid #5b5a66!important;border-radius:0!important;box-shadow:none!important}
+.bt-pre:focus-within{border-color:#b8a7f0!important}
+.bt-pre .bt-in{border:0!important;background:transparent!important;clip-path:none}
+.bt-field{--c:3px;position:relative;isolation:isolate;display:flex;align-items:center;min-height:36px;background:transparent;border:0;
+  --cut:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)))}
+.bt-field::before{content:"";position:absolute;inset:-1px;z-index:-3;pointer-events:none;background:#5b5a66;clip-path:var(--cut)}
+.bt-field::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:#0b0b0d;clip-path:var(--cut)}
+.bt-field:focus-within::before{background:#b8a7f0}
+.bt-field input,.bt-field select{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:8px 10px;color:#ecebf1;font:inherit;font-size:14px}
+.bt-field select{appearance:none;padding-right:28px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23a29fae'/%3E%3C/svg%3E") no-repeat right 10px center}
+.bt-field option,.bt-in option{background:#16151b;color:#ecebf1}
+.bt-field.big{min-height:46px}
+.bt-field.big input{font-size:19px;font-weight:650;padding:9px 12px}
+.bt-field input:disabled,.bt-field select:disabled{opacity:.5;cursor:not-allowed}
+
+/* переключатель */
+.bt-seg{--c:3px;position:relative;isolation:isolate;display:inline-flex;flex-wrap:nowrap;gap:3px;padding:3px;background:transparent;border:0;border-radius:0;
+  --cut:polygon(0 var(--c),var(--c) var(--c),var(--c) 0,calc(100% - var(--c)) 0,calc(100% - var(--c)) var(--c),100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,var(--c) calc(100% - var(--c)),0 calc(100% - var(--c)))}
+.bt-seg::before{content:"";position:absolute;inset:-1px;z-index:-3;pointer-events:none;background:#2c2b32;clip-path:var(--cut)}
+.bt-seg::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:#0b0b0d;clip-path:var(--cut)}
+.bt-seg.wide{display:flex}
+.bt-seg.wide button{flex:1}
+.bt-seg button{position:relative;isolation:isolate;padding:6px 12px;border:0;background:none;color:#8d8a99;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap}
+.bt-seg button:hover{color:#ecebf1}
+.bt-seg button[aria-pressed="true"]{color:#0e0b18}
+.bt-seg button[aria-pressed="true"]::after{content:"";position:absolute;inset:0;z-index:-1;background:#b8a7f0;
+  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))}
+.bt-seg button:disabled{opacity:.45;cursor:not-allowed}
+
+/* квадратный тумблер */
+.bt-sw{width:40px;height:22px;background:transparent!important;border:0!important;border-radius:0!important}
+.bt-sw::before{content:"";position:absolute;inset:0;background:#2c2b32;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px))}
+.bt-sw::after{top:4px;left:4px;width:14px;height:14px;border-radius:0;background:#8d8a99;transition:left .12s steps(3);transform:none!important}
+.bt-sw[aria-checked="true"]{background:transparent!important}
+.bt-sw[aria-checked="true"]::before{background:#7e6fc4}
+.bt-sw[aria-checked="true"]::after{left:22px;background:#d9cffd}
+.bt-sw.sm{width:36px;height:20px}
+.bt-sw.sm::after{width:12px;height:12px}
+.bt-sw.sm[aria-checked="true"]::after{left:20px}
+
+/* статус, каналы, заголовки */
+.bt-st{padding:16px 18px;gap:14px}
+.bt-ic{width:42px;height:42px;border-radius:0;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));background:rgba(184,167,240,.14)!important;color:#d9cffd!important;border:0!important}
+.bt-st b{font:700 16px/22px Inter,system-ui,sans-serif;color:#ecebf1}
+.bt-s{color:#a29fae;font-size:13px}
+.bt-dot{width:8px;height:8px;border-radius:0;background:#6f6c7a}
+.bt-st.on .bt-dot{background:#3fb950;box-shadow:none}
+.bt-chh{color:#8d8a99;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;gap:8px}
+.bt-chh::before{content:"";width:6px;height:6px;flex:none;background:#b8a7f0}
+.bt-chh .sp{flex:1}
+.bt-chtab .dot{border-radius:0;width:7px;height:7px;background:#6f6c7a;box-shadow:none}
+.bt-chtab .dot.on{background:#3fb950;box-shadow:none}
+.bt-head h3,.bt-hd h3{display:flex;align-items:center;gap:8px;font:700 16px/24px Inter,system-ui,sans-serif;color:#ecebf1;margin:0}
+.bt-head h3::before,.bt-hd h3::before{content:"";width:6px;height:6px;flex:none;background:#b8a7f0}
+.bt-head .cnt{color:#8d8a99}
+.bt-sub{color:#a29fae}
+.bt-hint{color:#8d8a99;font-size:12.5px;line-height:1.5}
+
+/* строки формы розыгрыша */
+.bt-gsect + .bt-gsect{margin-top:18px;padding-top:16px;border-top:1px dashed #2c2b32}
+.bt-gh{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#a29fae;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.bt-gh::before{content:"";width:6px;height:6px;flex:none;background:#b8a7f0}
+.bt-gh .sp{flex:1}
+.bt-grow{display:flex;align-items:center;gap:10px;min-height:36px}
+.bt-grow + .bt-grow{margin-top:10px}
+.bt-glabel{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:#ecebf1;font-size:13.5px}
+.bt-grow > .bt-seg,.bt-grow > .bt-field{flex:none}
+.bt-grow > .bt-field{width:178px}
+.bt-grow > .bt-field select{width:100%}
+.bt-gnote{margin:8px 0 0;color:#8d8a99;font-size:12.5px;line-height:1.5}
+.bt-gacts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.bt-pri{--bt-fill:#b8a7f0;--bt-rim:#d9cffd;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;color:#0e0b18;font:700 15px Inter,system-ui,sans-serif;white-space:nowrap}
+.bt-pri:hover{--bt-fill:#d9cffd;--bt-rim:#ece7ff}
+.bt-pri.big{min-height:48px;padding:0 26px;font-size:16px}
+.bt-gstate{display:flex;align-items:center;gap:8px;color:#ecebf1;font:700 16px/22px Inter,system-ui,sans-serif}
+.bt-gcount{color:#a29fae;font-size:13px}
+.bt-gcount b{color:#ecebf1;font-weight:650}
+.bt-winner{padding-top:12px;border-top:1px dashed #2c2b32}
+.bt-wname{margin-top:4px;color:#ecebf1;font:800 26px/1.15 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.bt-pchips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
+.bt-pchip{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid #3d3c45;background:#1a191f;color:#a29fae;font-size:12px;white-space:nowrap;
+  clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))}
+.bt-cnt{font-style:normal;color:#8d8a99}
+
+/* таблица команд и модалка */
+.bt-thead{background:#141318!important;border-bottom:1px solid #1f1e24!important;color:#8d8a99;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bt-tr{border-bottom:1px solid #1a191f!important}
+.bt-tr:hover{background:#141318!important}
+.bt-md{border:1px solid #2c2b32!important;background:#0f0f12!important;border-radius:0!important;box-shadow:none!important}
+.bt-mh,.bt-mf{background:#0f0f12!important;border-color:#1f1e24!important}
+.bt-mn{background:#0b0b0d!important;border-color:#1f1e24!important}
+.bt-mn button{border-radius:0!important}
+.bt-mn button[aria-selected="true"]{background:#2a2442!important;color:#d9cffd!important;box-shadow:inset 3px 0 0 #b8a7f0}
+.bt-fr{background:transparent!important;border:0!important}
+.bt-hd{margin:30px 0 14px}
+.bt-search .bt-in{height:42px;border-radius:0!important}
+@media(max-width:700px){.bt-field.big input{font-size:17px}.bt-grow{flex-wrap:wrap}.bt-grow > .bt-seg,.bt-grow > .bt-field{width:100%}}
+`;
+  document.head.append(s2);
 }
 
 async function loadChannelData(){
@@ -345,8 +493,7 @@ function giveChips(w){
   w.replaceChildren();
   if(!list.length){w.append(el('span','bt-hint','Пока никого. Участники появятся, когда начнётся сбор.'));return}
   list.slice(-60).reverse().forEach(p=>{
-    const c=el('span','',p.name||p.login);
-    c.style.cssText='display:inline-flex;align-items:center;padding:3px 9px;border:1px solid #2a2a30;border-radius:999px;background:#17171a;font-size:12px;color:var(--t2);white-space:nowrap';
+    const c=el('span','bt-pchip',p.name||p.login);
     w.append(c);
   });
 }
@@ -357,7 +504,7 @@ function givePaintLive(){
   if(c)c.textContent=String(list.length);
   if(c2)c2.textContent=String(list.length);
   if(st)st.textContent=GIVE_ST[B.give.status]||B.give.status;
-  if(dot)dot.style.background=B.give.status==='open'?'#3ecf6e':B.give.status==='roll'?'#f0b429':B.give.status==='winner'?'#df3939':'#55555f';
+  if(dot)dot.style.background=B.give.status==='open'?'#3fb950':B.give.status==='roll'?'#e0b64a':B.give.status==='winner'?'#b8a7f0':'#6f6c7a';
   if(nm)giveChips(nm);
   if(wn)wn.textContent=B.give.winner?(B.give.winner.name||B.give.winner.login):'—';
 }
@@ -380,87 +527,95 @@ function renderGive(f){
   const {toast}=P();
   f.append(el('h3',0,'Розыгрыш'),el('p','bt-sub','Зрители пишут слово в чат — оверлей собирает участников, а рулетка выбирает победителя.'));
   if(B.giveErr==='sql'){
-    const bx=el('div','bt-fm');bx.style.padding='18px';
+    const bx=el('div','bt-fm');
     bx.append(el('p','bt-hint','Чтобы включить розыгрыш, выполните файл supabase/bot-give.sql в Supabase → SQL Editor. После этого обновите страницу.'));
     f.append(bx);return;
   }
   if(!B.give){
     loadGive().then(()=>{if(B.tab==='give')refresh()});
-    const a=el('div','sk');a.style.height='120px';a.style.borderRadius='18px';f.append(a);return;
+    const a=el('div','sk');a.style.height='120px';a.style.borderRadius='0';f.append(a);return;
   }
   const own=!B.giveOwner||!B.uid||B.giveOwner===B.uid||B.channel===B.own;
   const g=B.give;
-  const card=el('div','bt-fm');card.style.padding='18px';card.style.display='flex';card.style.flexDirection='column';card.style.gap='14px';
+  const editable=own&&(g.status==='idle'||g.status==='open');
+  const gh=t=>{const h=el('div','bt-gh');h.append(el('span',0,t));return h};
+  const grow=(label,ctl)=>{const r=el('div','bt-grow');r.append(el('div','bt-glabel',label),ctl);return r};
+  const field=(inner,big)=>{const w=el('div','bt-field'+(big?' big':''));w.append(inner);return w};
 
-  const top=el('div','bt-row');top.style.cssText='display:flex;align-items:center;gap:14px;flex-wrap:wrap';
-  const stat=el('div');stat.style.flex='1';stat.style.minWidth='180px';
-  const st=el('b');st.style.cssText='display:flex;align-items:center;gap:8px;font-size:16px';
-  const dot=el('span');dot.style.cssText='width:8px;height:8px;border-radius:50%;background:'+(g.status==='open'?'#3ecf6e':g.status==='roll'?'#f0b429':g.status==='winner'?'#df3939':'#55555f');dot.id='gvDot';
-  st.append(dot,el('span',0,GIVE_ST[g.status]||g.status));st.lastChild.id='gvState';
-  const cntWrap=el('small');cntWrap.append(el('span',0,'Участников: '),el('b',0,String((g.participants||[]).length)));cntWrap.lastChild.id='gvCount';
-  cntWrap.style.cssText='display:block;margin-top:4px;color:var(--t2)';
-  stat.append(st,cntWrap);
-  top.append(stat);
+  const card=el('div','bt-fm bt-give');
 
-  const word=el('div');word.style.minWidth='220px';
-  word.append(el('small',0,'Слово для входа'));
-  const wi=el('input','bt-in');wi.id='gvWord';wi.maxLength=25;wi.value=g.word||'участвую';wi.placeholder='например, нож';wi.autocomplete='off';wi.spellcheck=false;
-  wi.style.marginTop='5px';wi.disabled=!own||g.status==='open'||g.status==='roll';
+  const s1=el('div','bt-gsect');s1.append(gh('Как участвовать'));
+  const wi=el('input','bt-gin');wi.id='gvWord';wi.maxLength=25;wi.value=g.word||'участвую';wi.placeholder='Слово, например: участвую';wi.autocomplete='off';wi.spellcheck=false;wi.disabled=!own||g.status==='open'||g.status==='roll';
   wi.addEventListener('input',()=>{B.give.word=giveWord(wi.value)});
   wi.addEventListener('change',()=>{const w=giveWord(wi.value);wi.value=w;if(w!==g.word)giveSave({word:w}).then(r=>{if(r.error)toast(r.error)});else B.give.word=w});
-  word.append(wi);top.append(word);
+  s1.append(field(wi,true));
+  s1.append(el('p','bt-gnote','Зритель пишет это слово в чат — с «!» или без.'));
+  card.append(s1);
 
-  const dur=el('div');
-  dur.append(el('small',0,'Длительность сбора'));
-  const ds=el('select','bt-in bt-sel');ds.style.marginTop='5px';ds.disabled=!own||(g.status!=='idle'&&g.status!=='winner');
+  const s2=el('div','bt-gsect');s2.append(gh('Кто участвует'));
+  const seg=el('div','bt-seg wide');
+  [['all','Все'],['sub','Подписчики']].forEach(([v,label])=>{
+    const b=el('button',0,label);b.type='button';
+    b.setAttribute('aria-pressed',(v==='sub'?!!g.subs_only:!g.subs_only)?'true':'false');
+    b.disabled=!editable;
+    b.onclick=()=>{
+      const val=v==='sub';if(val===!!g.subs_only)return;
+      B.give.subs_only=val;
+      [...seg.children].forEach(x=>{const isSub=x.textContent==='Подписчики';x.setAttribute('aria-pressed',(isSub?val:!val)?'true':'false')});
+      giveSave({subs_only:val}).then(r=>{if(r.error){toast(r.error);B.give.subs_only=!val;refresh()}});
+    };
+    seg.append(b);
+  });
+  s2.append(grow('Подписчики канала',seg));
+
+  const fs=el('select','bt-gin');fs.disabled=!editable;
+  [[0,'Не важно'],[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].forEach(([v,n])=>{const o=el('option',0,n);o.value=v;fs.append(o)});
+  fs.value=String(g.follow_days||0);
+  fs.addEventListener('change',()=>{B.give.follow_days=Number(fs.value)||0;giveSave({follow_days:B.give.follow_days}).then(r=>{if(r.error)toast(r.error)})});
+  s2.append(grow('Фоллоу на канал',field(fs)));
+  card.append(s2);
+
+  const s3=el('div','bt-gsect');s3.append(gh('Сбор участников'));
+  const ds=el('select','bt-gin');ds.disabled=!own||(g.status!=='idle'&&g.status!=='winner');
   [[0,'Пока не остановлю'],[60,'1 минута'],[120,'2 минуты'],[300,'5 минут'],[600,'10 минут']].forEach(([v,n])=>{const o=el('option',0,n);o.value=v;ds.append(o)});
   ds.value=String(B.giveDur||0);
   ds.addEventListener('change',()=>{B.giveDur=Number(ds.value)||0});
-  dur.append(ds);top.append(dur);
-  card.append(top);
+  s3.append(grow('Длительность набора',field(ds)));
+  card.append(s3);
 
-  const filters=el('div');filters.style.cssText='display:flex;align-items:center;gap:16px;flex-wrap:wrap';
-  const lab=el('label');lab.style.cssText='display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--t2)';
-  const cb=el('input');cb.type='checkbox';cb.checked=!!g.subs_only;cb.disabled=!own||(g.status!=='idle'&&g.status!=='open');
-  cb.addEventListener('change',()=>{B.give.subs_only=cb.checked;giveSave({subs_only:cb.checked}).then(r=>{if(r.error)toast(r.error)})});
-  lab.append(cb,el('span',0,'Только подписчики'));filters.append(lab);
-  const fl=el('label');fl.style.cssText=lab.style.cssText;
-  fl.append(el('span',0,'Фоллоу от'));
-  const fs=el('select','bt-in bt-sel');fs.style.cssText='height:32px;min-width:130px';
-  [[0,'Не важно'],[7,'7 дней'],[30,'30 дней'],[90,'90 дней']].forEach(([v,n])=>{const o=el('option',0,n);o.value=v;fs.append(o)});
-  fs.value=String(g.follow_days||0);fs.disabled=!own||(g.status!=='idle'&&g.status!=='open');
-  fs.addEventListener('change',()=>{B.give.follow_days=Number(fs.value)||0;giveSave({follow_days:B.give.follow_days}).then(r=>{if(r.error)toast(r.error)})});
-  fl.append(fs);filters.append(fl);
-  card.append(filters);
-  card.append(el('p','bt-hint','Зритель пишет слово в чат — с «!» или без. Фильтр по фоллоу работает после повторного входа через Twitch: сайт запросит право «Читать фолловеров».'));
-  if(!own){
-    card.append(el('p','bt-hint','Управлять розыгрышем может только владелец канала. Здесь показано текущее состояние.'));
-  }
-  f.append(card);
+  if(!own)card.append(el('p','bt-gnote','Управлять розыгрышем может только владелец канала. Здесь показано текущее состояние.'));
+  const cols=el('div','gvx'),colL=el('section','gvx-p'),colC=el('section','gvx-p gvx-hero'),colR=el('section','gvx-p');
+  cols.append(colL,colC,colR);const wrap=el('div','gvx-w');wrap.append(cols);f.append(wrap);
+  colL.append(card);
 
-  const acts=el('div');acts.style.cssText='display:flex;gap:10px;flex-wrap:wrap';
+  const acts=el('div','bt-gacts');
   if(own){
-    if(g.status==='idle'||g.status==='winner')acts.append(btn('bp','Начать сбор','giveStart'));
-    if(g.status==='open'){acts.append(btn('bp','Крутить','giveSpin'),btn('bt-tb','Остановить сбор','giveStop'))}
-    if(g.status==='closed')acts.append(btn('bp','Крутить','giveSpin'));
-    if(g.status==='roll')acts.append(btn('bp','Крутить ещё раз','giveSpin'));
+    if(g.status==='idle'||g.status==='winner')acts.append(btn('bt-pri big','Начать сбор','giveStart'));
+    if(g.status==='open'){acts.append(btn('bt-pri big','Крутить','giveSpin'),btn('bt-tb','Остановить сбор','giveStop'))}
+    if(g.status==='closed')acts.append(btn('bt-pri big','Крутить','giveSpin'));
+    if(g.status==='roll')acts.append(btn('bt-pri big','Крутить ещё раз','giveSpin'));
     if(g.status!=='idle')acts.append(btn('bt-tb','Сбросить','giveReset'));
   }
-  f.append(acts);
 
-  const win=el('div','bt-fr');win.style.padding='14px 16px';
-  const wl=el('div');wl.append(el('small',0,'Победитель'));const wv=el('b',0,g.winner?(g.winner.name||g.winner.login):'—');wv.id='gvWinner';wl.append(wv);
-  win.append(wl);
-  if(g.winner&&own)win.append(btn('bt-tb','Крутить ещё раз','giveSpin'));
-  f.append(win);
+  const info=el('div','bt-fm bt-gsum');
+  const top=el('div','bt-gstate');
+  const dot=el('span','bt-dot');dot.id='gvDot';dot.style.background=g.status==='open'?'#3fb950':g.status==='roll'?'#e0b64a':g.status==='winner'?'#b8a7f0':'#6f6c7a';
+  const state=el('span',0,GIVE_ST[g.status]||g.status);state.id='gvState';
+  top.append(dot,state);
+  const cnt=el('div','bt-gcount');cnt.append(el('span',0,'Участников'),el('b',0,String((g.participants||[]).length)));cnt.lastChild.id='gvCount';
+  info.append(top,cnt);
+  if(g.winner){
+    const w=el('div','bt-winner');
+    const wl=el('div','bt-glabel','Забрал приз');const wn=el('div','bt-wname',g.winner.name||g.winner.login);wn.id='gvWinner';
+    w.append(wl,wn);info.append(w);
+  }
+  colC.append(info,acts);
 
-  const listBox=el('div','bt-fm');listBox.style.padding='16px';
-  const lh=el('div');lh.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px';
-  lh.append(el('b',0,'Участники'));
-  const cnt2=el('span','bt-cnt');cnt2.id='gvCount2';cnt2.textContent=String((g.participants||[]).length);lh.append(cnt2);
-  const chips=el('div');chips.id='gvNames';chips.style.cssText='display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto';
+  const listBox=el('div','bt-fm bt-people');
+  const lh=el('div','bt-gh');lh.append(el('span',0,'Участники'),el('span','sp'),el('span','bt-cnt',String((g.participants||[]).length)));lh.lastChild.id='gvCount2';
+  const chips=el('div');chips.id='gvNames';chips.className='bt-pchips';
   giveChips(chips);
-  listBox.append(lh,chips);f.append(listBox);
+  listBox.append(lh,chips);colR.append(listBox);
 
   if(B.giveTimer)clearInterval(B.giveTimer);
   B.giveTimer=setInterval(giveRefresh,2200);
