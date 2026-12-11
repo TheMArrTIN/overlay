@@ -1075,7 +1075,7 @@ function ttsIrcMsg(tags,login,text){
   const cd=Math.max(0,Number(c.tts.cooldown)||0)*1000,now=Date.now();
   if(now-ttsLast<cd)return;
   ttsLast=now;
-  ttsSay({text:args.slice(0,300),voice:String(c.tts.voice||''),vol:Math.max(0,Math.min(100,Number(c.tts.volume??80))),rate:Number(c.tts.rate)||0,d:now});
+  ttsSay({text:args.slice(0,300),voice:String(c.tts.voice||''),vol:Math.max(0,Math.min(100,Number(c.tts.volume!=null?c.tts.volume:80))),rate:Number(c.tts.rate)||0,d:now});
 }
 let SB=null;
 // ---- запоминание входа: копия refresh-токена и восстановление, если штатная сессия пропала ----
@@ -1287,7 +1287,7 @@ function giveFill(n,it){
   n.style.width=it.w+'px';n.style.height=it.h+'px';n.style.whiteSpace='normal';
   n._gd=d;n._gph=phase;
   if(n._gsig===sig)return;
-  n._gsig=sig;n.replaceChildren();
+  n._gsig=sig;while(n.firstChild)n.removeChild(n.firstChild);
   if(phase==='idle'&&ov)return;
   let stage=null;
   if(phase==='roll')stage=giveStrip(n,it,d);
@@ -1667,7 +1667,7 @@ if(ov){
   function panelUpdate(){
     const it=cur(),p=$('#panel');p.classList.toggle('on',!!it);p.inert=!it;if(!it)return;
     $('#pT').textContent=TNAME[it.type]||'Элемент';
-    F.forEach(f=>{if(document.activeElement!==f.el)f.el.value=it[f.k]??'';if(f.out)f.out.textContent=fmtN(it[f.k]);f.lab.style.display=(!f.only||f.only.split(' ').includes(it.type))?'':'none'});
+    F.forEach(f=>{if(document.activeElement!==f.el)f.el.value=it[f.k]!=null?it[f.k]:'';if(f.out)f.out.textContent=fmtN(it[f.k]);f.lab.style.display=(!f.only||f.only.split(' ').includes(it.type))?'':'none'});
     Object.keys(GRP).forEach(k=>{GRP[k].sec.style.display=[...GRP[k].grid.children].some(l=>l.style.display!=='none')?'':'none'});
     alSec.style.display=it.type==='alert'?'':'none';if(it.type==='alert')alState();
     setBtn($('#fEye'),it.visible?'eyeOff':'eye',it.visible?'Скрыть':'Показать');
