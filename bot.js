@@ -442,6 +442,7 @@ async function giveSave(patch){
     const r=await sb.from('bot_give').upsert(row,{onConflict:'owner,channel'});
     if(r.error)return{error:/bot_give|does not exist|schema cache/i.test(r.error.message)?'Выполните supabase/bot-give.sql в SQL Editor':'Не удалось сохранить розыгрыш'};
     B.give=Object.assign({},B.give||{},patch,{owner});
+    giveListen();
     return{ok:true};
   }catch(e){return{error:'Нет соединения с базой'}}
 }
@@ -452,6 +453,59 @@ function givePick(){
   const p=list[Math.floor(Math.random()*list.length)];
   return {login:p.login,name:p.name||p.login,color:p.color||''};
 }
+// Участников регистрирует сама панель: читает чат Twitch анонимно, бот не нужен.
+// Фоллоу анонимно не проверить — с этим фильтром записывает только бот-сервис.
+let GL=null;
+function giveUnlisten(){
+  const l=GL;GL=null;
+  if(l){clearInterval(l.timer);if(l.ws)l.ws.close()}
+}
+function giveListen(){
+  const g=B.give;
+  if(!g||g.status!=='open'||g.follow_days||(B.own&&B.channel!==B.own)){giveUnlisten();return}
+  if(GL&&GL.ch===B.channel){GL.word=g.word;GL.subs=!!g.subs_only;return}
+  giveUnlisten();
+  const l=GL={ch:B.channel,word:g.word,subs:!!g.subs_only,owner:g.owner||B.uid,pending:new Map(),ws:null,timer:0};
+  const connect=()=>{
+    const ws=l.ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+    ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags');ws.send('NICK justinfan'+Math.floor(10000+Math.random()*80000));ws.send('JOIN #'+l.ch)};
+    ws.onmessage=e=>String(e.data).split('\r\n').forEach(line=>{
+      if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return}
+      const m=line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\w+ :(.*)$/);
+      if(!m)return;
+      if((m[3].trim().split(/\s+/)[0]||'').replace(/^!+/,'').toLowerCase()!==l.word)return;
+      const t={};(m[1]||'').split(';').forEach(x=>{const i=x.indexOf('=');t[x.slice(0,i)]=x.slice(i+1)});
+      if(l.subs&&t.subscriber!=='1'&&!/(subscriber|founder|broadcaster|moderator)\//.test(t.badges||''))return;
+      l.pending.set(m[2],{login:m[2],name:t['display-name']||m[2],color:t.color||'',at:Date.now()});
+    });
+    ws.onclose=()=>{if(GL===l)setTimeout(()=>{if(GL===l)connect()},3000)};
+  };
+  connect();
+  l.timer=setInterval(giveFlush,1500);
+}
+async function giveFlush(){
+  const l=GL;
+  if(!l||l.busy)return;
+  l.busy=true;
+  try{
+    const {sb}=P();
+    const r=await sb.from('bot_give').select('status,participants,ends_at').eq('owner',l.owner).eq('channel',l.ch).maybeSingle();
+    if(r.error||!r.data)return;
+    if(r.data.status!=='open'||(r.data.ends_at&&Date.parse(r.data.ends_at)<Date.now())){if(GL===l)giveUnlisten();return}
+    const list=Array.isArray(r.data.participants)?r.data.participants:[];
+    const have=new Set(list.map(p=>String(p.login).toLowerCase()));
+    const sent=[...l.pending.keys()];
+    const add=[...l.pending.values()].filter(p=>!have.has(p.login));
+    if(add.length){
+      const all=list.concat(add).slice(0,5000);
+      const u=await sb.from('bot_give').update({participants:all,updated_at:new Date().toISOString()}).eq('owner',l.owner).eq('channel',l.ch).eq('status','open');
+      if(u.error)return;
+      if(B.give&&B.channel===l.ch){B.give.participants=all;if(B.tab==='give')givePaintLive()}
+    }
+    sent.forEach(k=>l.pending.delete(k));
+  }catch(e){}finally{l.busy=false}
+}
+
 async function giveAction(a){
   if(!B.give||B.busy)return;
   const {toast}=P();
@@ -466,6 +520,7 @@ async function giveAction(a){
     toast('Сбор участников начат: пишите «'+w+'» в чат');
     refresh();return;
   }
+  if(a==='stop'||a==='spin')await giveFlush();
   if(a==='stop'){
     B.busy=true;const r=await giveSave({status:'closed',ends_at:null});B.busy=false;
     if(r.error){toast(r.error);return}
@@ -550,6 +605,7 @@ function renderGive(f){
   wi.addEventListener('change',()=>{const w=giveWord(wi.value);wi.value=w;if(w!==g.word)giveSave({word:w}).then(r=>{if(r.error)toast(r.error)});else B.give.word=w});
   s1.append(field(wi,true));
   s1.append(el('p','bt-gnote','Зритель пишет это слово в чат — с «!» или без.'));
+  s1.append(el('p','bt-gnote',g.follow_days?'С фильтром по фоллоу участников записывает только бот-сервис.':'Держите панель открытой: она сама записывает участников из чата.'));
   card.append(s1);
 
   const s2=el('div','bt-gsect');s2.append(gh('Кто участвует'));
@@ -619,6 +675,7 @@ function renderGive(f){
 
   if(B.giveTimer)clearInterval(B.giveTimer);
   B.giveTimer=setInterval(giveRefresh,2200);
+  giveListen();
 }
 
 
@@ -1195,7 +1252,8 @@ function openForm(id){
 function page(f){
   css();
   if(B.giveTimer){clearInterval(B.giveTimer);B.giveTimer=0}
-  f.append(el('h1',0,'Чат-бот'),el('p','bt-sub','Команды, модули и уведомления для чата.'));
+  const give=B.tab==='give';
+  if(!give)f.append(el('h1',0,'Чат-бот'),el('p','bt-sub','Команды, модули и уведомления для чата.'));
   if(B.state==='idle')load();
   if(B.state==='idle'||B.state==='loading'){
     const a=el('div','sk');a.style.height='88px';a.style.borderRadius='20px';f.append(a);return}
@@ -1206,6 +1264,12 @@ function page(f){
 
   // команда модераторов ещё грузится — не показываем неполный список каналов
   if(B.state==='ok'&&!buildChannels()){const a=el('div','sk');a.style.height='88px';a.style.borderRadius='20px';f.append(a);return}
+
+  // розыгрыш — без настроек бота и только для своего канала
+  if(give){
+    if(B.own&&B.channel!==B.own){switchChannel(B.own);return}
+    renderGive(f);return;
+  }
 
   const chb=el('div','bt-ch');
   const chh=el('div','bt-chh');chh.append(el('span',0,'Каналы'),el('span','sp'),btn('bt-tb','Обновить','sync',0,'refresh'));
@@ -1236,7 +1300,6 @@ function page(f){
 
   // Переключение «Команды / Модули / Розыгрыш» — в левой панели.
   if(B.tab==='mods'){renderMods(f);return}
-  if(B.tab==='give'){renderGive(f);return}
 
   const hd=el('div','bt-head');
   hd.append(el('h3',0,B.cmdTab==='sys'?'Системные команды':'Команды чата'));
