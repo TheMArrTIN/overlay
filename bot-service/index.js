@@ -354,8 +354,8 @@ async function giveAnnounce() {
 const authCache = new Map(); // owner -> { access, refresh, exp }
 const idCache = new Map();   // channel -> twitch id
 
-async function streamerToken(owner) {
-  const hit = authCache.get(owner);
+async function streamerToken(owner, force = false) {
+  const hit = force ? null : authCache.get(owner);
   if (hit && hit.exp > Date.now() + 60000) return hit;
   let rows;
   try {
@@ -367,7 +367,7 @@ async function streamerToken(owner) {
   const row = rows?.[0];
   if (!row?.access_token) return null;
   const exp = Date.parse(row.expires_at || 0) || 0;
-  if (exp > Date.now() + 60000) {
+  if (!force && exp > Date.now() + 60000) {
     const rec = { access: row.access_token, refresh: row.refresh_token || "", exp };
     authCache.set(owner, rec);
     return rec;
@@ -440,7 +440,15 @@ async function findGameId(token, query) {
 
 // action: "title" | "game". Возвращает {ok} или {ok:false,error}.
 async function changeChannel(data, channel, action, value) {
-  const tok = await streamerToken(data.owner);
+  let tok = await streamerToken(data.owner);
+  // Срок в базе может быть неверным, поэтому спрашиваем Twitch и при отказе обновляем токен.
+  if (tok) {
+    const v = await fetch("https://id.twitch.tv/oauth2/validate", { headers: { Authorization: "OAuth " + tok.access } }).catch(() => null);
+    if (v && v.status === 401) {
+      authCache.delete(data.owner);
+      tok = await streamerToken(data.owner, true);
+    }
+  }
   if (!tok) return { ok: false, error: "нет доступа стримера — войдите через Twitch на сайте" };
   const id = await broadcasterId(data, channel);
   if (!id) return { ok: false, error: "не удалось определить канал" };
@@ -767,25 +775,31 @@ async function onPrivmsg(tags, channel, login, text) {
 
   // Переменные в ответе: [game]/[title] — аргумент зрителя, $(setgame)/$(settitle)
   // — действие с каналом (игра/название). Действия выполняются до ответа.
+  // $(setgame Standoff 2) берёт значение из самой команды, $(setgame) из текста зрителя.
   let msg = String(cmd.response || "");
   const acts = [];
-  msg = msg.replace(/\$\((setgame|settitle)\)/gi, (_, a) => { acts.push(a.toLowerCase()); return ""; });
+  const vals = { game: args, title: args };
+  msg = msg.replace(/\$\((setgame|settitle)(?:\s+([^)]*))?\)/gi, (_, a, fixed) => {
+    const action = a.toLowerCase() === "settitle" ? "title" : "game";
+    vals[action] = String(fixed || "").trim() || args;
+    acts.push(action);
+    return "";
+  });
   msg = msg
     .split("{user}").join(user)
     .split("{text}").join(args)
-    .split("[game]").join(args)
-    .split("[title]").join(args)
+    .split("[game]").join(vals.game)
+    .split("[title]").join(vals.title)
     .replace(/\s{2,}/g, " ")
     .trim()
     .slice(0, 500);
-  if (acts.length) {
-    for (const a of acts) {
-      const action = a === "settitle" ? "title" : "game";
-      const r = await changeChannel(data, channel, action, args);
-      if (!r.ok) {
-        log("действие " + a + ": " + r.error);
-        remember(channel, login, t, "действие " + a + ": " + r.error);
-      }
+  for (const action of acts) {
+    const r = vals[action]
+      ? await changeChannel(data, channel, action, vals[action])
+      : { ok: false, error: "напишите значение после команды" };
+    if (!r.ok) {
+      log("действие " + action + ": " + r.error);
+      msg = "Не получилось: " + r.error;
     }
   }
   log("команда #" + channel + " !" + name + " от " + login);
