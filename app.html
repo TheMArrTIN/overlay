@@ -294,6 +294,8 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
 <script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* replaceChildren нет в Chromium 75 (OBS 27): заменяем содержимое вручную */
+const rc=(el,n)=>{while(el.firstChild)el.removeChild(el.firstChild);if(n)el.appendChild(n);return el};
 const SB_URL='https://ycqczfrphjhsnelivact.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljcWN6ZnJwaGpoc25lbGl2YWN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3Njc5ODAsImV4cCI6MjEwODM0Mzk4MH0.9GCUHuAi_g0MZWtH4DaH2Rp5iLkdelowwl3TkaTTnB4';
 /*PURE-START*/
@@ -520,7 +522,7 @@ function renderSel(){
   S.list.forEach(n=>{const w=mk('div','pi'+(n===S.sel?' on':''));w.dataset.n=n;
     const x=mk('button','pk');x.type='button';x.dataset.act='pick';x.dataset.n=n;x.append(chAv(n),mk('span',0,n));w.append(x);const d=delBtn(n);if(d)w.append(d);f.append(w)});
   const a=mk('button');a.type='button';a.dataset.act='add';a.innerHTML=ico('plus');a.append(mk('span',0,'Добавить стримера'));f.append(a);
-  $('#selM').replaceChildren(f);
+  rc($('#selM'),f);
 }
 function delBtn(n){if(isMod(n))return null;const b=mk('button','ib'),own=n===S.own,l=own?'Скрыть канал '+n:'Удалить стримера '+n;b.type='button';b.dataset.act='del';b.dataset.n=n;b.title=l;b.setAttribute('aria-label',l);b.innerHTML=ico('trash',16);return b}
 function actBtn(cls,txt,act,n,ic){const b=mk('button',cls);b.type='button';b.dataset.act=act;if(n)b.dataset.n=n;if(ic)b.innerHTML=ico(ic,16);b.append(txt);return b}
@@ -687,13 +689,13 @@ function skeleton(){
   const f=document.createDocumentFragment(),a=mk('div','sk h1');f.append(a);
   const g=mk('div','g2');g.append(mk('div','sk cd'),mk('div','sk cd'));f.append(g,mk('div','sk hh'));
   const sg=mk('div','sg');for(let i=0;i<3;i++)sg.append(mk('div','sk sc2'));f.append(sg);
-  const p=$('#pg');p.classList.add('still');p.setAttribute('aria-busy','true');p.replaceChildren(f);
+  const p=$('#pg');p.classList.add('still');p.setAttribute('aria-busy','true');rc(p,f);
 }
 function showFail(o){
   S.ready=false;const p=$('#pg');p.classList.remove('still');p.removeAttribute('aria-busy');
   const b=mk('div','stb'),ic=mk('span','ic');ic.innerHTML=ico('alert',22);b.setAttribute('role','alert');
   const r=mk('div','rw');(o.actions||[]).forEach(a=>r.append(actBtn(a.cls||'bs',a.t,a.act,0,a.ic)));
-  b.append(ic,mk('h2',0,o.title),mk('p',0,o.text),r);p.replaceChildren(b);
+  b.append(ic,mk('h2',0,o.title),mk('p',0,o.text),r);rc(p,b);
   $('#selN').textContent='Нет данных';$('#selS').textContent='Панель не загрузилась';
 }
 function setNv(o){
@@ -735,7 +737,7 @@ function route(still){
   else if(k==='bot'&&window.PanelBot){window.PanelBot.setTab(sub==='mods'?'mods':sub==='give'?'give':'cmds');window.PanelBot.page(f)}
   else if(k==='settings')pageSettings(f);
   else pageHome(f);
-  p.replaceChildren(f);
+  rc(p,f);
   if(document.body.classList.contains('nv'))setNv(false);
   if(!still&&!RM.matches&&p.animate)p.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:T.base+10,easing:EASE});
 }

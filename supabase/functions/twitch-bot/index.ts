@@ -334,6 +334,7 @@ async function onMessage(ev: any) {
           voice: String(tts.voice || ""),
           vol: Math.max(0, Math.min(100, Number(tts.volume ?? 80))),
           rate: Number(tts.rate) || 0.62,
+          author: String(ev.chatter_user_login || ""),
           // время получения вебхука: оверлей пишет в консоль, сколько шло
           // сообщение от Twitch до момента воспроизведения
           d: now,

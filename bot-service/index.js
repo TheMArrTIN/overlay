@@ -730,6 +730,7 @@ async function onPrivmsg(tags, channel, login, text) {
       voice: String(tts.voice || ""),
       vol: Math.max(0, Math.min(100, num(tts.volume, 80))),
       rate: num(tts.rate, 0.62),
+      author: login,
       d: now,
     });
     const res = r.ok ? "отправлено в оверлей" : "ошибка отправки: " + (r.error || r.status);

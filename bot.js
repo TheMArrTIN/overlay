@@ -30,8 +30,8 @@ const TPL=[
   {name:'donate',response:'Поддержать стрим: https://...'}];
 const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
 const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
-const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Гоблин Б',volume:80,rate:0.62};
-const VOICES=['Гоблин Б','Алиса','Махмут','Jane','Олег'];
+const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Геральт из Ривии',volume:80,rate:0.62,repeatSeconds:5,bannedWords:[]};
+const VOICES=['Геральт из Ривии','Гоблин Б','Алиса','Махмут','Jane','Олег'];
 // Системные команды меняют сам канал (нужен токен стримера с правом
 // «Управление каналом»). Настройки можно менять: имя, права, кулдаун, синонимы.
 const SYS_DEFAULT={
@@ -545,7 +545,7 @@ async function giveAction(a){
 }
 function giveChips(w){
   const list=(B.give&&B.give.participants)||[];
-  w.replaceChildren();
+  w.textContent='';
   if(!list.length){w.append(el('span','bt-hint','Пока никого. Участники появятся, когда начнётся сбор.'));return}
   list.slice(-60).reverse().forEach(p=>{
     const c=el('span','bt-pchip',p.name||p.login);
@@ -945,7 +945,7 @@ const rowBtn=(label,act,id,ic,del)=>{
 function fill(w){
   const q=B.q.trim().toLowerCase();
   const items=B.cmds.filter(c=>!q||c.name.includes(q)||c.response.toLowerCase().includes(q)||(Array.isArray(c.aliases)&&c.aliases.some(a=>normAlias(a).includes(q))));
-  w.replaceChildren();
+  w.textContent='';
   if(!B.cmds.length){
     const e=el('div','bt-em'),ic=el('span','bt-ic');ic.innerHTML=ico('chat',22);
     e.append(ic,el('b',0,'Команд пока нет'),el('span',0,'Создайте первую команду — она сразу появится в чате.'),btn('bp','Создать команду','new',0,'plus'));
@@ -1047,7 +1047,7 @@ function openSysForm(key){
   const achips=el('div','bt-chips');achips.style.marginTop='10px';
   if(!Array.isArray(c.aliases))c.aliases=[];
   const drawAliases=()=>{
-    achips.replaceChildren();
+    achips.textContent='';
     if(!c.aliases.length){achips.append(el('p','bt-hint','Пока нет синонимов.'));return}
     c.aliases.forEach(a=>{
       const ch=el('span','bt-chip');ch.style.display='inline-flex';ch.style.alignItems='center';ch.style.gap='6px';ch.append(el('span',0,'!'+a));
@@ -1161,7 +1161,7 @@ function openForm(id){
   ar.append(addA);
   const achips=el('div','bt-chips');achips.style.marginTop='10px';
   const drawAliases=()=>{
-    achips.replaceChildren();
+    achips.textContent='';
     if(!d.aliases.length){achips.append(el('p','bt-hint','Пока нет синонимов. Синоним вызывает ту же команду с тем же ответом и кулдауном.'));return}
     d.aliases.forEach(a=>{
       const c=el('span','bt-chip');c.style.display='inline-flex';c.style.alignItems='center';c.style.gap='6px';c.append(el('span',0,'!'+a));
@@ -1384,7 +1384,7 @@ function renderMods(f){
 }
 
 function renderNotif(w){
-  w.replaceChildren();
+  w.textContent='';
   Object.keys(NOTIF_KEYS).forEach(k=>{
     const row=el('div','bt-fr');row.style.padding='12px 14px';row.style.flexDirection='column';row.style.alignItems='stretch';row.style.gap='8px';
     row.append(el('span',0,NOTIF_KEYS[k]));
@@ -1398,6 +1398,7 @@ function renderNotif(w){
 // Тот же mp3-движок, что и в оверлее: проверка в панели звучит ровно так же,
 // как в OBS. Темп задаётся playbackRate (высота голоса сохраняется).
 const TTS_VOICE_CFG={
+  'Геральт из Ривии':{tl:'ru-RU',pitch:1},
   'Гоблин Б':{tl:'ru-RU',pitch:0.3},
   'Алиса':{tl:'ru-RU',pitch:0.7},
   'Махмут':{tl:'ru-RU',pitch:0.2},
@@ -1409,7 +1410,7 @@ function speakTts(text,voice,vol,rate){
   const n=Number(vol);
   const v=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));
   const rr=Number(rate);
-  const sp=Number.isFinite(rr)&&rr>=0.3&&rr<=1.5?rr:0.62;
+  const sp=voice==='Геральт из Ривии'?1:(Number.isFinite(rr)&&rr>=0.3&&rr<=1.5?rr:0.62);
   const speakFallback=()=>{
     if(!('speechSynthesis' in window)){P().toast('Не удалось воспроизвести голос');return}
     try{
@@ -1446,7 +1447,7 @@ function speakTts(text,voice,vol,rate){
 }
 
 function renderTts(w){
-  w.replaceChildren();
+  w.textContent='';
   const t=B.mods.tts;
 
   const cf=el('label','bt-f');cf.append(el('span',0,'Команда'));
@@ -1462,15 +1463,15 @@ function renderTts(w){
 
   const rr=el('div','bt-row');rr.style.gap='16px';rr.style.alignItems='flex-end';
   const cdf=el('label','bt-f');cdf.append(el('span',0,'Кулдаун, секунд'));
-  const cdi=el('input','bt-in bt-cd');cdi.type='number';cdi.min=0;cdi.max=3600;cdi.value=t.cooldown??15;
+  const cdi=el('input','bt-in bt-cd');cdi.type='number';cdi.min=0;cdi.max=3600;cdi.value=t.cooldown!=null?t.cooldown:15;
   cdi.addEventListener('input',()=>{t.cooldown=Math.max(0,Math.min(3600,Math.round(Number(cdi.value)||0)));saveModules()});
   cdf.append(cdi);
   const vf=el('label','bt-f');vf.append(el('span',0,'Громкость, %'));
-  const vi=el('input','bt-in bt-cd');vi.type='number';vi.min=0;vi.max=100;vi.value=t.volume??80;
+  const vi=el('input','bt-in bt-cd');vi.type='number';vi.min=0;vi.max=100;vi.value=t.volume!=null?t.volume:80;
   vi.addEventListener('input',()=>{t.volume=Math.max(0,Math.min(100,Math.round(Number(vi.value)||0)));saveModules()});
   vf.append(vi);
   const sf=el('label','bt-f');sf.append(el('span',0,'Скорость речи'));
-  const si=el('input','bt-in bt-cd');si.type='number';si.min=0.4;si.max=1.2;si.step=0.05;si.value=t.rate??0.62;
+  const si=el('input','bt-in bt-cd');si.type='number';si.min=0.4;si.max=1.2;si.step=0.05;si.value=t.rate!=null?t.rate:0.62;
   si.addEventListener('input',()=>{t.rate=Math.max(0.4,Math.min(1.2,Number(si.value)||0.62));saveModules()});
   sf.append(si);
   rr.append(cdf,vf,sf);
@@ -1480,10 +1481,20 @@ function renderTts(w){
   vs.value=t.voice||'Гоблин Б';vs.onchange=()=>{t.voice=vs.value;saveModules()};
   vof.append(vs);
 
+  const rf=el('label','bt-f');rf.append(el('span',0,'Защита от повтора, секунд'));
+  const ri=el('input','bt-in bt-cd');ri.type='number';ri.min=0;ri.max=3600;ri.value=t.repeatSeconds!=null?t.repeatSeconds:5;
+  ri.addEventListener('input',()=>{t.repeatSeconds=Math.max(0,Math.min(3600,Math.round(Number(ri.value)||0)));saveModules()});
+  rf.append(ri);
+
+  const bf=el('label','bt-f');bf.append(el('span',0,'Запрещённые слова (через запятую)'));
+  const bi=el('input','bt-in');bi.placeholder='например: спойлер, ссылка';bi.value=Array.isArray(t.bannedWords)?t.bannedWords.join(', '):'';
+  bi.addEventListener('input',()=>{t.bannedWords=bi.value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean).slice(0,100);saveModules()});
+  bf.append(bi);
+
   const test=el('button','bt-tb','Проверить голос');test.type='button';
   test.onclick=()=>speakTts('Привет! Так звучит выбранный голос.',t.voice,t.volume,t.rate);
 
-  w.append(cf,pf,rr,vof,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Ответ в чат не отправляется, права и кулдаун проверяет бот.'));
+  w.append(cf,pf,rr,vof,rf,bf,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Ответ в чат не отправляется, права и кулдаун проверяет бот. Одинаковый текст повторно не звучит заданное число секунд (0 — выключено), сообщения с запрещёнными словами пропускаются.'));
   w.append(test);
 }
 
