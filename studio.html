@@ -94,7 +94,7 @@ body.ed #vp.erase{cursor:cell}
 .ed .it.sel::after{opacity:1}
 .it img{display:block;max-width:640px;pointer-events:none}
 .it iframe{display:block;border:0;width:100%;height:100%;pointer-events:none;background:transparent;color-scheme:normal}
-.wd{font-size:64px;font-weight:800;padding:18px 30px;border-radius:18px;background:rgba(24,16,18,.88);color:#fff;font-variant-numeric:tabular-nums;border:2px solid #df3939;box-shadow:0 0 30px rgba(223,57,57,.35)}
+.wd{font-size:64px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 .pulse{animation:pulse 1.6s ease-in-out infinite}.float{animation:float 3s ease-in-out infinite}.shake{animation:shake .6s linear infinite}.spin{animation:spin 6s linear infinite}
 /* ---- алерты: стиль «Мозаика» Chatterino+ (поверхности и маска появления — в mosaic.css) ---- */
 .it .in.al{white-space:normal;line-height:1.3;width:auto}
@@ -207,6 +207,11 @@ kbd{font:500 11px/16px 'JetBrains Mono',ui-monospace,monospace;padding:0 6px;bor
 #fields textarea{padding:8px 10px;font:400 13px/20px Manrope,sans-serif;resize:vertical;min-height:56px}
 #fields input[type=color]{width:100%;height:32px;padding:3px;background:var(--hi);border:1px solid var(--line);border-radius:var(--r)}
 #fields input[type=range]{width:100%;height:16px;accent-color:#ededef}
+.tm-lbl{margin-bottom:8px}
+.tmbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tmbtns .tmb{height:32px;padding:0 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--hi);color:var(--text);font:600 12px/1 Manrope,sans-serif;cursor:pointer}
+.tmbtns .tmb:hover{background:rgba(255,255,255,.1);border-color:var(--line2)}
+.tmbtns .tmr{grid-column:1/-1}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 16px}
 .acts .wide{grid-column:1/3}
 .acts button{padding:8px 4px;font-size:13px}
@@ -630,6 +635,8 @@ html,body{background:#0a0a0a}
 #fields input:focus,#fields select:focus,#fields textarea:focus{outline:none;border-color:rgba(223,57,57,.7)!important;background:#404042!important}
 #fields input[type=color]{background:#404042;border:1px solid transparent;border-radius:12px;height:36px;padding:4px}
 #fields input[type=range]{accent-color:#df3939}
+#fields .tmbtns .tmb{height:36px;border:0;border-radius:12px!important;background:#404040;color:#f3f3f4;font:700 13px Inter,sans-serif}
+#fields .tmbtns .tmb:hover{background:#4c4c4e;color:#fff}
 .acts{padding:12px 14px 14px;gap:8px}
 .acts button{height:36px;border-radius:12px!important;background:#404040;border:0;color:#f3f3f4;font:700 13px Inter,sans-serif;box-shadow:none}
 .acts button:hover{background:#4c4c4e;color:#fff}
@@ -1014,44 +1021,49 @@ body.ed.mosaic-site #bar #aTts:before,body.ed.mosaic-site #bar #fit:before{conte
 body.ed.mosaic-site #bar #fit:before{display:block!important}
 
 /* properties panel */
-body.ed.mosaic-site #panel{right:30px!important;top:32px!important;width:384px!important;max-width:calc(100vw - 48px)!important;max-height:calc(100% - 64px)!important;padding:0!important;background:#313131!important;border:1px solid #3f3f41!important;border-radius:16px!important;box-shadow:0 18px 48px rgba(0,0,0,.45)!important;overflow:auto;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-image:none!important;clip-path:none!important}
+body.ed.mosaic-site #panel{right:26px!important;top:22px!important;width:384px!important;max-width:calc(100vw - 48px)!important;max-height:calc(100% - 44px)!important;padding:0!important;background:#313131!important;border:1px solid #3f3f41!important;border-radius:16px!important;box-shadow:0 18px 48px rgba(0,0,0,.45)!important;overflow:auto;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-image:none!important;clip-path:none!important}
 body.ed.mosaic-site #ph{display:none!important}
-body.ed.mosaic-site #pNameW{padding:14px 14px 0!important;display:block!important}
-body.ed.mosaic-site #pNameW label{display:block;margin:0 0 8px 2px;color:#e9e9eb;font:700 13px/1.2 Inter,sans-serif}
-body.ed.mosaic-site #panel #pNameW #pName{width:100%!important;height:28px!important;padding:0 11px!important;border-radius:8px!important;border:1px solid transparent!important;background:#404042!important;color:#f3f3f4!important;font:600 13px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important}
+body.ed.mosaic-site #pNameW{padding:12px 16px 0!important;display:block!important}
+body.ed.mosaic-site #pNameW label{display:block;margin:0 0 8px 2px;color:#e9e9eb;font:700 14px/1.2 Inter,sans-serif}
+body.ed.mosaic-site #panel #pNameW #pName{width:100%!important;height:38px!important;padding:0 12px!important;border-radius:10px!important;border:1px solid transparent!important;background:#404042!important;color:#f3f3f4!important;font:600 14px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important}
 body.ed.mosaic-site #panel #pNameW #pName::placeholder{color:#9d9da0!important}
 body.ed.mosaic-site #panel #pNameW #pName:focus{outline:none!important;border-color:rgba(223,57,57,.75)!important;background:#404042!important}
-body.ed.mosaic-site #fields,body.ed.mosaic-site #scFields{padding:12px 14px 0!important;gap:12px!important;display:flex;flex-direction:column}
+body.ed.mosaic-site #fields,body.ed.mosaic-site #scFields{padding:12px 16px 0!important;gap:10px!important;display:flex;flex-direction:column}
 body.ed.mosaic-site #fields[hidden],body.ed.mosaic-site #scFields[hidden]{display:none!important}
 body.ed.mosaic-site #fields section.pg{padding:0!important;margin:0!important;border:0!important;background:none!important}
 body.ed.mosaic-site #fields h4{display:none!important}
-body.ed.mosaic-site #fields .pgrid{gap:8px!important 8px!important}
-body.ed.mosaic-site #fields label,body.ed.mosaic-site #scFields label{color:#e9e9eb!important;font:700 12.5px/1.2 Inter,sans-serif!important;gap:7px!important}
-body.ed.mosaic-site #fields .lt,body.ed.mosaic-site #scFields .scLbl{color:#e9e9eb;font:700 12.5px/1.2 Inter,sans-serif;display:flex;justify-content:space-between;align-items:center}
-body.ed.mosaic-site #fields .lt output,body.ed.mosaic-site #scFields output{color:#e9e9eb;font:700 12.5px/1.2 Inter,sans-serif}
+body.ed.mosaic-site #fields .pgrid{gap:10px!important}
+body.ed.mosaic-site #fields label,body.ed.mosaic-site #scFields label{color:#e9e9eb!important;font:700 13px/1.2 Inter,sans-serif!important;gap:6px!important}
+body.ed.mosaic-site #fields .lt,body.ed.mosaic-site #scFields .scLbl{color:#e9e9eb;font:700 13px/1.2 Inter,sans-serif;display:flex;justify-content:space-between;align-items:center}
+body.ed.mosaic-site #fields .lt output,body.ed.mosaic-site #scFields output{color:#e9e9eb;font:700 13px/1.2 Inter,sans-serif}
 body.ed.mosaic-site #fields input[type=number],body.ed.mosaic-site #fields input[type=text],body.ed.mosaic-site #fields select,body.ed.mosaic-site #fields textarea,
-body.ed.mosaic-site #scFields input[type=number],body.ed.mosaic-site #scFields input[type=text]{height:28px!important;padding:0 10px!important;border-radius:8px!important;border:1px solid transparent!important;background:#404042!important;color:#f2f2f3!important;font:600 13px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important}
-body.ed.mosaic-site #fields textarea{height:auto!important;padding:8px 10px!important;line-height:1.45!important;min-height:66px}
-body.ed.mosaic-site #fields input[type=color]{height:28px!important;border-radius:8px!important;background:#404042!important}
-body.ed.mosaic-site #fields input[type=range],body.ed.mosaic-site #scFields input[type=range]{height:16px!important;accent-color:#df3939!important;margin:0!important;width:100%}
-body.ed.mosaic-site #scFields .sc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-body.ed.mosaic-site #scFields .scrow{display:flex;align-items:flex-end;gap:8px}
-body.ed.mosaic-site #scFields .scrow label{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-body.ed.mosaic-site #scFields .scbtns{display:flex;gap:6px;flex:none}
-body.ed.mosaic-site #scFields .scbtns button{height:28px!important;padding:0 8px!important;border-radius:8px!important;background:#404042!important;border:1px solid transparent!important;color:#e4e4e6!important;font:700 12px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+body.ed.mosaic-site #scFields input[type=number],body.ed.mosaic-site #scFields input[type=text]{height:38px!important;padding:0 12px!important;border-radius:10px!important;border:1px solid transparent!important;background:#404042!important;color:#f2f2f3!important;font:600 14px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important}
+body.ed.mosaic-site #fields select{appearance:auto!important;padding-right:8px!important}
+body.ed.mosaic-site #fields textarea{height:auto!important;padding:10px 12px!important;line-height:1.45!important;min-height:72px}
+body.ed.mosaic-site #fields input[type=color]{height:38px!important;border-radius:10px!important;background:#404042!important;padding:4px!important}
+body.ed.mosaic-site #fields input[type=range],body.ed.mosaic-site #scFields input[type=range]{height:18px!important;accent-color:#df3939!important;margin:0!important;width:100%}
+body.ed.mosaic-site #scFields .sc2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.ed.mosaic-site #scFields .scrow{display:flex;align-items:flex-end;gap:10px}
+body.ed.mosaic-site #scFields .scrow label{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+body.ed.mosaic-site #scFields .scbtns{display:flex;gap:8px;flex:none}
+body.ed.mosaic-site #scFields .scbtns button{height:36px!important;padding:0 10px!important;border-radius:10px!important;background:#404042!important;border:1px solid transparent!important;color:#e4e4e6!important;font:700 13px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 body.ed.mosaic-site #scFields .scbtns button:hover{background:#4d4d50!important;color:#fff!important}
-body.ed.mosaic-site #scFields .scflip{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-body.ed.mosaic-site #scFields .scflip button{height:28px!important;border-radius:8px!important;background:#404042!important;border:1px solid transparent!important;color:#e4e4e6!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;box-shadow:none!important;clip-path:none!important}
+body.ed.mosaic-site #scFields .scflip{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.ed.mosaic-site #scFields .scflip button{height:36px!important;border-radius:10px!important;background:#404042!important;border:1px solid transparent!important;color:#e4e4e6!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;box-shadow:none!important;clip-path:none!important}
 body.ed.mosaic-site #scFields .scflip button:hover{background:#4d4d50!important;color:#fff!important}
 body.ed.mosaic-site #scFields .scflip button.on{background:#4d4d50!important;color:#fff!important}
-body.ed.mosaic-site #scFields .scflip button svg{width:15px!important;height:15px!important}
-body.ed.mosaic-site #scFields .scprevb{width:100%!important;height:28px!important;border-radius:8px!important;background:#404042!important;border:1px solid transparent!important;color:#e9e9eb!important;font:700 12.5px/1 Inter,sans-serif!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;box-shadow:none!important;clip-path:none!important}
+body.ed.mosaic-site #scFields .scflip button svg{width:17px!important;height:17px!important}
+body.ed.mosaic-site #scFields .scprevb{width:100%!important;height:38px!important;border-radius:10px!important;background:#404042!important;border:1px solid transparent!important;color:#e9e9eb!important;font:700 13.5px/1 Inter,sans-serif!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;box-shadow:none!important;clip-path:none!important}
 body.ed.mosaic-site #scFields .scprevb:hover{background:#4d4d50!important;color:#fff!important}
-body.ed.mosaic-site .acts{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:8px!important;padding:12px 14px 14px!important;border:0!important}
-body.ed.mosaic-site .acts button,body.ed.mosaic-site .acts .del{width:28px!important;height:28px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:#404042!important;border:1px solid transparent!important;color:#d8d8da!important;font-size:0!important;display:inline-grid!important;place-items:center!important;box-shadow:none!important;clip-path:none!important;gap:0!important;flex:none}
+body.ed.mosaic-site #fields .tmbtns{gap:10px!important}
+body.ed.mosaic-site #fields .tmbtns .tmb{height:38px!important;border-radius:10px!important;background:#404042!important;border:1px solid transparent!important;color:#e9e9eb!important;font:700 13px/1 Inter,sans-serif!important;box-shadow:none!important;clip-path:none!important;padding:0 8px!important}
+body.ed.mosaic-site #fields .tmbtns .tmb:hover{background:#4d4d50!important;color:#fff!important}
+body.ed.mosaic-site #fields .tm-lbl{margin-bottom:8px!important}
+body.ed.mosaic-site .acts{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:10px!important;padding:10px 16px 12px!important;border:0!important}
+body.ed.mosaic-site .acts button,body.ed.mosaic-site .acts .del{width:38px!important;height:38px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:#404042!important;border:1px solid transparent!important;color:#d8d8da!important;font-size:0!important;display:inline-grid!important;place-items:center!important;box-shadow:none!important;clip-path:none!important;gap:0!important;flex:none}
 body.ed.mosaic-site .acts button:hover{background:#4d4d50!important;color:#fff!important}
 body.ed.mosaic-site .acts button span{display:none!important}
-body.ed.mosaic-site .acts button svg{width:14px!important;height:14px!important}
+body.ed.mosaic-site .acts button svg{width:18px!important;height:18px!important}
 body.ed.mosaic-site #panel.eyeOn #fEye{background:rgba(223,57,57,.18)!important;color:#df3939!important}
 body.ed.mosaic-site .acts #fUp,body.ed.mosaic-site .acts #fDn,body.ed.mosaic-site .acts #fCen,body.ed.mosaic-site .acts #fCopy{display:none!important}
 body.ed.mosaic-site .acts #fDel:hover{background:rgba(223,57,57,.2)!important;color:#ff8f8f!important}
@@ -1096,7 +1108,7 @@ body.ed.mosaic-site .hd .hlbl{position:absolute;left:0;bottom:calc(100% + 6px*va
 #scPrev .scpv-in{max-width:86vw;max-height:84vh;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6)}
 #scPrev img{display:block;max-width:86vw;max-height:84vh;object-fit:contain;width:auto;height:auto}
 #scPrev .scpv-tx{color:#fff;font:800 72px/1.1 Manrope,sans-serif;padding:24px 40px;text-align:center;white-space:pre-wrap}
-#scPrev .scpv-wd{font:800 96px/1 Manrope,sans-serif;color:#fff;padding:24px 46px;border-radius:20px;background:rgba(24,16,18,.9);border:2px solid #df3939;font-variant-numeric:tabular-nums}
+#scPrev .scpv-wd{font:800 96px/1 Manrope,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 
 @media(max-width:1100px){
   body.ed.mosaic-site #top{left:auto!important;right:16px!important;transform:none!important}
@@ -1154,7 +1166,7 @@ body.ed.mosaic-site .hd .hlbl{position:absolute;left:0;bottom:calc(100% + 6px*va
 </div>
 <div id="zw"><div id="zm" class="box"><button id="zOut" type="button" title="Уменьшить" aria-label="Уменьшить">−</button><span id="zPct">40%</span><button id="zIn" type="button" title="Увеличить" aria-label="Увеличить">+</button></div><button id="helpB" class="box" type="button" data-ic="help" title="Горячие клавиши (?)" aria-label="Горячие клавиши"></button><button id="aCur" class="box" type="button" data-ic="compass" data-is="18" title="Настройки курсора" aria-label="Настройки курсора"></button></div>
 <div id="bar" class="box" role="toolbar" aria-label="Инструменты">
-  <button id="scPointer" type="button" data-ic="pointer" title="Показ курсора на стриме" aria-label="Показ курсора на стриме" aria-pressed="false"></button><button id="addB" type="button" data-ic="plus" title="Настройки курсора" aria-label="Настройки курсора" aria-expanded="false"></button><button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><button id="aAl" type="button" data-ic="bell" title="Алерт: новые фолловеры, подписки, рейды, битсы"><span class="lbl">Алерт</span></button><button id="aGive" type="button" data-ic="smile" title="Розыгрыш: рулетка по участникам чата"><span class="lbl">Донаты</span></button><button id="scDonate" type="button" title="Донаты" aria-label="Донаты"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1Z"/></svg></button><button id="aTts" type="button" data-ic="mic" title="TTS — голосовое сообщение"><span class="lbl">TTS</span></button><button id="scChat2" type="button" title="Открыть чат" aria-label="Открыть чат"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="14" height="11" rx="2"/><path d="M6 8H4.5A1.5 1.5 0 0 0 3 9.5v8A1.5 1.5 0 0 0 4.5 19H16a1.5 1.5 0 0 0 1.5-1.5V16"/><circle cx="10.5" cy="8.5" r="1"/><path d="m7 14 3-2.6 3 2.6 2-1.8 3 2.4"/></svg></button><button id="scChat" type="button" title="Открыть чат" aria-label="Открыть чат"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7.2L7 21v-3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M7.5 8.6h9M7.5 12.4h6" fill="none" stroke="#e03e3e" stroke-width="1.9" stroke-linecap="round"/></svg></button><span class="sep"></span><button id="fit" type="button" title="Предпросмотр OBS"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.2-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><span class="lbl">Вид</span></button><button id="scMix" type="button" title="Аудиомикшер" aria-label="Аудиомикшер"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="tBg" type="button" data-ic="monitor" title="Фон-стрим: включить или выключить" aria-pressed="false"></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
+  <button id="scPointer" type="button" data-ic="pointer" title="Показ курсора на стриме" aria-label="Показ курсора на стриме" aria-pressed="false"></button><button id="addB" type="button" data-ic="plus" title="Настройки курсора" aria-label="Настройки курсора" aria-expanded="false"></button><button id="aText" type="button" data-ic="type" title="Добавить текст"><span class="lbl">Текст</span></button><button id="aDraw" type="button" data-ic="brush" title="Рисовать на сцене (кисть, ластик, очистка)" aria-pressed="false"><span class="lbl">Рисовать</span></button><button id="aImg" type="button" data-ic="image" title="Загрузить картинку с компьютера"><span class="lbl">Фото</span></button><button id="aUrl" type="button" data-ic="link" title="Картинка или GIF по ссылке"><span class="lbl">Ссылка</span></button><button id="a7" type="button" data-ic="smile" title="Эмодзи 7TV"><span class="lbl">7TV</span></button><button id="aWeb" type="button" data-ic="globe" title="Страница или виджет по ссылке"><span class="lbl">Браузер</span></button><button id="aTw" type="button" data-ic="video" title="Показать стрим другого канала"><span class="lbl">Стрим</span></button><button id="aWd" type="button" data-ic="timer" title="Таймер: сколько прошло с добавления"><span class="lbl">Таймер</span></button><button id="aAl" type="button" data-ic="bell" title="Алерт: новые фолловеры, подписки, рейды, битсы"><span class="lbl">Алерт</span></button><button id="aGive" type="button" data-ic="smile" title="Розыгрыш: рулетка по участникам чата"><span class="lbl">Донаты</span></button><button id="scDonate" type="button" title="Донаты" aria-label="Донаты"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8" r="5.5"/><path d="M18.2 10.4A5.5 5.5 0 1 1 10.4 18.2"/><path d="M7 6.4h1.2v3.4"/><path d="m16.2 13.2.7.6-2.4 2.4"/></svg></button><button id="aTts" type="button" data-ic="mic" title="TTS — голосовое сообщение"><span class="lbl">TTS</span></button><button id="scChat2" type="button" title="Открыть чат" aria-label="Открыть чат"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="14" height="11" rx="2"/><path d="M6 8H4.5A1.5 1.5 0 0 0 3 9.5v8A1.5 1.5 0 0 0 4.5 19H16a1.5 1.5 0 0 0 1.5-1.5V16"/><circle cx="10.5" cy="8.5" r="1"/><path d="m7 14 3-2.6 3 2.6 2-1.8 3 2.4"/></svg></button><button id="scChat" type="button" title="Открыть чат" aria-label="Открыть чат"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-8 8H7l-4.5 2.5V11.5a8 8 0 0 1 8-8H13a8 8 0 0 1 8 8Z"/><path d="M8 9.5h8M8 13h5"/></svg></button><span class="sep"></span><button id="fit" type="button" title="Предпросмотр OBS"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.2-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14Z"/></svg><span class="lbl">Вид</span></button><button id="scMix" type="button" title="Аудиомикшер" aria-label="Аудиомикшер"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="tBg" type="button" data-ic="monitor" title="Фон-стрим: включить или выключить" aria-pressed="false"></button><span class="sep"></span><button id="aBg" type="button" data-ic="monitor" title="Показать стрим на фоне зоны" aria-pressed="false"><span class="lbl">Фон-стрим</span></button><button id="aClr" type="button" data-ic="trash" title="Удалить все элементы сцены"><span class="lbl">Очистить</span></button><span class="sep"></span><button id="undoB" type="button" data-ic="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить" disabled></button><button id="redoB" type="button" data-ic="redo" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить" disabled></button>
 </div>
 <div id="dbar" role="toolbar" aria-label="Рисование">
   <div class="dp-h"><span>Рисование</span><button id="dDone" type="button" title="Закрыть" aria-label="Закрыть рисование">×</button></div>
@@ -1185,7 +1197,7 @@ body.ed.mosaic-site .hd .hlbl{position:absolute;left:0;bottom:calc(100% + 6px*va
 <button type="button" data-drw data-ic="brush"><span>Рисовать на сцене</span></button>
 <hr>
 <div class="has"><button type="button" data-sub data-ic="plus"><span>Добавить</span><i class="more">›</i></button><div class="sub" role="menu">
-<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа (с компьютера)</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF / картинка по ссылке</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим другого канала</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-t="#aAl" data-ic="bell"><span>Алерт (фолловеры, рейды…)</span></button><button type="button" data-t="#aGive" data-ic="smile"><span>Розыгрыш (рулетка)</span></button></div></div>
+<button type="button" data-t="#aText" data-ic="type"><span>Текст</span></button><button type="button" data-t="#aImg" data-ic="image"><span>Медиа</span></button><button type="button" data-t="#aUrl" data-ic="link"><span>GIF</span></button><button type="button" data-t="#a7" data-ic="smile"><span>7TV</span></button><button type="button" data-t="#aWeb" data-ic="globe"><span>Браузер</span></button><button type="button" data-t="#aTw" data-ic="video"><span>Стрим</span></button><button type="button" data-t="#aWd" data-ic="timer"><span>Таймер</span></button><button type="button" data-t="#aAl" data-ic="bell"><span>Алерт</span></button><button type="button" data-t="#aGive" data-ic="smile"><span>Розыгрыш</span></button><button type="button" id="ctxWidgets" data-ic="sparkles"><span>Виджеты</span><i class="more">›</i></button></div></div>
 <hr><button type="button" data-a="#fLock" data-need data-ic="lock"><span>Заблокировать / разблокировать</span></button><button type="button" data-a="#fEye" data-need data-ic="eye"><span>Показывать в оверлее / скрыть</span></button><button type="button" data-a="#fDup" data-need data-ic="copy"><span>Копия</span></button>
 <hr><button type="button" data-a="#undoB" data-ic="undo"><span>Отменить</span></button><button type="button" class="del" data-a="#fDel" data-need data-ic="trash"><span>Удалить</span></button></div>
 <div id="panel" class="box" role="region" aria-label="Свойства элемента">
@@ -1351,6 +1363,40 @@ body.ed.mosaic-site .hd .hlbl{position:absolute;left:0;bottom:calc(100% + 6px*va
 <div id="mnB"><a class="pill" href="app.html"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>К панели</a><button id="tourB" type="button" data-ic="help">Показать обучение</button><button id="chOff" type="button" data-ic="monitor" title="Убрать стрим с фона зоны">Выключить фон-стрим</button><button id="cfgB" type="button" data-ic="refresh" title="Старая ссылка для OBS перестанет работать">Новая ссылка</button><button id="lgo" type="button" data-ic="logout" style="display:none" title="Выйти из аккаунта">Выйти из аккаунта</button></div>
 </div></div>
 <div id="tour" hidden><div id="tSp"></div><div id="tCard" role="dialog" aria-modal="true" aria-label="Обучение"><p id="tN"></p><h3 id="tT"></h3><p id="tD"></p><div id="tB"><button id="tSkip" type="button">Пропустить обучение</button><span><button id="tPrev" type="button">Назад</button><button id="tNext" type="button" class="pri">Далее</button></span></div></div></div>
+<aside id="scLeft" class="sc-left" aria-label="Меню панели">
+  <button class="scL-top" id="scSelBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="scWsPop" title="Выбрать стримера" aria-label="Выбрать стримера">
+    <span class="scL-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg><i class="scL-avimg"></i></span>
+  </button>
+  <nav class="scL-nav" aria-label="Разделы">
+    <button type="button" class="scL-a" data-act="overlays" title="Оверлеи" aria-label="Оверлеи"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="1.4"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="1.4"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.4"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="1.4"/></svg></button>
+    <button type="button" class="scL-a" data-act="donations" title="Донаты" aria-label="Донаты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.6 9.2c-.6-.7-1.5-1.1-2.6-1.1-1.6 0-2.7.8-2.7 2 0 1.2 1 1.7 2.7 2 1.7.3 2.7.8 2.7 2 0 1.2-1.2 2-2.7 2-1.1 0-2.1-.4-2.8-1.2"/><path d="M12 6.4v11.2"/></svg></button>
+    <button type="button" class="scL-a" data-act="mixer" title="Микшер" aria-label="Микшер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+    <button type="button" class="scL-a" data-act="widgets" title="Библиотека" aria-label="Библиотека"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 13.7 8l4.5 1.7-4.5 1.7L12 16l-1.7-4.6L5.8 9.7 10.3 8Z"/><path d="M18.5 14.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9Z"/></svg></button>
+    <button type="button" class="scL-a on" data-act="tts" title="Озвучка (TTS)" aria-label="Озвучка (TTS)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    <button type="button" class="scL-a" data-act="gavel" title="Слои" aria-label="Слои"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5" opacity=".55"/></svg></button>
+    <button type="button" class="scL-a" data-act="image" title="Медиа" aria-label="Медиа"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></button>
+    <button type="button" class="scL-a" data-act="broadcast" title="Ссылка для OBS" aria-label="Ссылка для OBS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.94 5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13.06 19"/></svg></button>
+    <button type="button" class="scL-a" data-act="fit" title="Вид" aria-label="Вид"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="scL-a" data-act="chat" title="Чат" aria-label="Чат"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8 8 0 0 1-8 8H7l-4.5 2.5V11.5a8 8 0 0 1 8-8H13a8 8 0 0 1 8 8Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg></button>
+  </nav>
+  <div class="scL-foot">
+    <a class="scL-dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" target="_blank" rel="noopener" title="Скачать приложение" aria-label="Скачать приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.2"/><path d="m7.4 10.3 4.6 4.6 4.6-4.6"/><path d="M4 20h16"/></svg></a>
+    <button class="scL-tw" id="scTwBtn" type="button" data-act="twitch" title="Привязать Twitch" aria-label="Привязать Twitch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></button>
+    <button class="scL-me" id="scMeBtn" type="button" data-act="streamer" title="Выбрать стримера" aria-label="Выбрать стримера"><i class="scL-ua" id="scUsrAv">T</i></button>
+    <button class="scL-ib dot" id="scUsrBell" type="button" data-act="chat" title="Уведомления" aria-label="Уведомления"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><i class="scL-dot"></i></button>
+    <button class="scL-ib" id="scUsrGear" type="button" data-act="settings" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+</aside>
+<div id="scWsPop" role="dialog" aria-label="Выбор стримера" aria-hidden="true">
+  <div class="ws-top">
+    <span class="ws-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></span>
+    <b class="ws-name" id="scWsName">themartin098</b>
+    <span class="ws-badge" id="scWsBadge">Оффлайн</span>
+    <button class="ws-gear" id="scWsGear" type="button" title="Настройки стримера" aria-label="Настройки стримера"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <button class="ws-item" id="scWsBecome" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.6"/><path d="M2.5 20v-.8a5.2 5.2 0 0 1 5.2-5.2h3.6a5.2 5.2 0 0 1 5.2 5.2v.8"/><path d="M19 8.5v5.5M16.25 11.25h5.5"/></svg><span>Стать стримером</span></button>
+  <button class="ws-item" id="scWsInvite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.94 5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07L13.06 19"/></svg><span>Принять приглашение</span></button>
+</div>
 <div id="cp" hidden><div id="cpC" role="dialog" aria-modal="true" aria-labelledby="cpT"><h3 id="cpT">Другому стримеру</h3><div class="seg"><button id="cpMc" type="button" class="on">Копировать</button><button id="cpMm" type="button">Переместить</button></div><p id="cpP">Копия останется и у этого стримера</p><div id="cpL"></div><button id="cpX" type="button">Отмена</button></div></div>
 <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Выбрать картинку">
 <script>
@@ -1497,7 +1543,8 @@ const IC={
  pointer:'<path d="M5 2v16l4.3-4.3 3.2 6.5 3-1.5-3.2-6.4H18z"/>',
  'wifi-off':'<path d="M12 19h.01M8.6 15.4a6 6 0 0 1 3.4-1.4M5 11.8a11 11 0 0 1 3-1.8M2 8.2a17 17 0 0 1 4-2.7M14.2 5.6a17 17 0 0 1 7.8 2.6M16.8 11a11 11 0 0 1 1.5.8M3 3l18 18"/>',
  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1z"/>',
- mic:'<path d="M12 2.5a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0V6A3.5 3.5 0 0 1 12 2.5z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'
+ mic:'<path d="M12 2.5a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0V6A3.5 3.5 0 0 1 12 2.5z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+ sparkles:'<path d="m12 3 1.7 4.6L18.2 9.4l-4.5 1.8L12 15.8l-1.7-4.6L5.8 9.4l4.5-1.8L12 3Z"/><path d="m18.5 14 .9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9.9-2.3Z"/>'
 };
 // только статичные строки из IC — никаких пользовательских данных
 const ico=(n,s)=>'<svg class="ic" viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
@@ -2414,13 +2461,18 @@ function imgLayout(n,i,it){
   n.style.position='relative';n.style.overflow='hidden';n.style.width=(fw*cw)+'px';n.style.height=(fh*ch)+'px';n.style.borderRadius=it.radius+'px';
   i.style.position='absolute';i.style.maxWidth='none';i.style.width=fw+'px';i.style.height=fh+'px';i.style.left=(-cx*fw)+'px';i.style.top=(-cy*fh)+'px';i.style.borderRadius='0';
 }
+function textStyle(n,it){
+  Object.assign(n.style,{fontSize:'64px',color:it.color,fontFamily:it.font+',sans-serif',fontWeight:it.weight,webkitTextStroke:it.stroke+'px '+it.strokeC,textShadow:it.glow?'0 0 '+it.glow+'px '+it.color:'none'});
+}
 function fill(el,it){
   const n=el.firstChild;
   n.className='in '+(it.anim||'')+(it.type==='widget'?' wd':'')+(it.type==='alert'?' al':'')+(it.type==='give'?' gv':'');
   n.style.opacity=it.op;
   el.dataset.fx=it.fx;el.style.setProperty('--d',it.dur+'ms');
   if(it.type==='text'){
-    n.textContent=it.text;Object.assign(n.style,{fontSize:'64px',color:it.color,fontFamily:it.font+',sans-serif',fontWeight:it.weight,webkitTextStroke:it.stroke+'px '+it.strokeC,textShadow:it.glow?'0 0 '+it.glow+'px '+it.color:'none'});
+    n.textContent=it.text;textStyle(n,it);
+  }else if(it.type==='widget'){
+    n.textContent=fmt(it.t0);textStyle(n,it);
   }else if(it.type==='img'){
     if(n._src!==it.src){n._src=it.src;n.textContent='';const i=new Image();i.alt='';i.draggable=false;
       i.onload=()=>{i._nw=i.naturalWidth;i._nh=i.naturalHeight;const p=n.parentNode;if(p&&p._t)imgLayout(n,i,p._t)};
@@ -2493,7 +2545,7 @@ function sync(c){
   Object.values(have).forEach(e=>{e._t=null;e.remove()});
   els=[...c.children].filter(e=>e.classList.contains('it'));
 }
-const fmt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
 function loop(now){
   if(!loopRunning)return;
   const f=ov?.45:(dragFast?1:.8);
@@ -2611,9 +2663,9 @@ if(ov){
     {k:'ad',l:'Время показа, с',t:'r',min:2,max:30,st:1,only:'alert',g:'c',sp:1},{k:'av',l:'Громкость звука',t:'r',min:0,max:1,st:.05,only:'alert',g:'c',sp:1},
     {k:'x',l:'X',t:'n',g:'p',min:-20000,max:20000},{k:'y',l:'Y',t:'n',g:'p',min:-20000,max:20000},
     {k:'s',l:'Размер',t:'r',min:.2,max:6,st:.05,g:'p',sp:1},{k:'rot',l:'Поворот',t:'r',min:-180,max:180,g:'p',sp:1},{k:'op',l:'Прозрачность',t:'r',min:0,max:1,st:.05,g:'p',sp:1},
-    {k:'font',l:'Шрифт',t:'s',o:FONTS,only:'text',g:'d'},{k:'weight',l:'Толщина',t:'s',o:[[500,'Обычный'],[700,'Жирный'],[800,'Очень жирный']],only:'text',g:'d'},
-    {k:'color',l:'Цвет',t:'c',only:'text draw alert',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text',g:'d'},
-    {k:'stroke',l:'Обводка',t:'r',min:0,max:12,st:.5,only:'text',g:'d',sp:1},{k:'glow',l:'Свечение',t:'r',min:0,max:60,only:'text',g:'d',sp:1},
+    {k:'font',l:'Шрифт',t:'s',o:FONTS,only:'text widget',g:'d'},{k:'weight',l:'Толщина',t:'s',o:[[500,'Обычный'],[700,'Жирный'],[800,'Очень жирный']],only:'text widget',g:'d'},
+    {k:'color',l:'Цвет',t:'c',only:'text draw alert widget',g:'d'},{k:'strokeC',l:'Цвет обводки',t:'c',only:'text widget',g:'d'},
+    {k:'stroke',l:'Обводка',t:'r',min:0,max:12,st:.5,only:'text widget',g:'d',sp:1},{k:'glow',l:'Свечение',t:'r',min:0,max:60,only:'text widget',g:'d',sp:1},
     {k:'lw',l:'Толщина линии',t:'r',min:1,max:40,only:'draw',g:'d',sp:1},
     {k:'radius',l:'Скругление',t:'r',min:0,max:300,only:'img web twitch',g:'d',sp:1}
   ];
@@ -2638,6 +2690,23 @@ if(ov){
       if(f.out)f.out.textContent=fmtN(v);
       snap('f:'+it.id+f.k);it[f.k]=v;commit(true)});
   });
+  // ---- таймер: сдвиг времени кнопками ----
+  function timerShift(sec){
+    const it=cur();if(!it||it.type!=='widget')return;
+    snap('tm:'+it.id);
+    it.t0=Math.max(0,Math.min(4e12,Math.round(it.t0-sec*1000)));
+    commit(true);
+  }
+  const tmSec=mkEl('section','pg'),tmRow=mkEl('div','tmbtns'),tmLbl=mkEl('div','lt tm-lbl');
+  tmLbl.append(mkEl('span',0,'Время таймера'));
+  tmSec.append(tmLbl,tmRow);
+  [['−1 ч',-3600],['−10 мин',-600],['−1 мин',-60],['+1 мин',60],['+10 мин',600],['+1 ч',3600]].forEach(([l,sec])=>{
+    const b=mkEl('button','tmb',l);b.type='button';b.onclick=()=>timerShift(sec);tmRow.append(b);
+  });
+  const tmReset=mkEl('button','tmb tmr','Сбросить таймер');tmReset.type='button';
+  tmReset.onclick=()=>{const it=cur();if(!it||it.type!=='widget')return;snap('tmrst:'+it.id);it.t0=Math.round(Date.now());commit(true)};
+  tmRow.append(tmReset);
+  P.insertBefore(tmSec,P.children[0]||null);
   // ---- алерты: проверка и подключение событий Twitch ----
   const alSec=mkEl('section','pg'),alG=mkEl('div','pgrid');alSec.append(mkEl('h4',0,'Проверка и Twitch'),alG);alSec.style.display='none';P.append(alSec);
   const alK=document.createElement('select');[['follow','Фолловер'],['sub','Подписка'],['gift','Подарок подписок'],['raid','Рейд'],['bits','Битсы']].forEach(([v,n])=>alK.add(new Option(n,v)));
@@ -2701,6 +2770,7 @@ if(ov){
     F.forEach(f=>{if(document.activeElement!==f.el){if(f.t==='c'){if(it[f.k]!=null)f.el.value=it[f.k]}else f.el.value=it[f.k]!=null?it[f.k]:''}if(f.out)f.out.textContent=fmtN(it[f.k]);f.lab.style.display=((!f.only||f.only.split(' ').includes(it.type))&&f.g!=='p')?'':'none'});
     Object.keys(GRP).forEach(k=>{GRP[k].sec.style.display=[...GRP[k].grid.children].some(l=>l.style.display!=='none')?'':'none'});
     alSec.style.display=it.type==='alert'?'':'none';if(it.type==='alert')alState();
+    tmSec.style.display=it.type==='widget'?'':'none';
     const el=world.querySelector('[data-id="'+it.id+'"] .in'),fw=(el&&el._fw)||640,fh=(el&&el._fh)||640;
     const sv=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=v};
     sv('#scX',Math.round(it.x));sv('#scY',Math.round(it.y));
@@ -2737,8 +2807,8 @@ if(ov){
   const closePrev=()=>{if(scPrevEl&&!scPrevEl.hidden){scPrevEl.hidden=true;if(scPrevIn)scPrevIn.textContent=''}};
   $('#scPrevB').onclick=()=>{const it=cur();if(!it||!scPrevIn)return;scPrevIn.textContent='';
     if(it.type==='img'){const im=document.createElement('img');im.src=it.src;im.alt='';scPrevIn.append(im)}
-    else if(it.type==='text'){const d=document.createElement('div');d.className='scpv-tx';d.style.color=it.color;d.fontFamily=(it.font||'Manrope')+',sans-serif';d.textContent=it.text;scPrevIn.append(d)}
-    else if(it.type==='widget'){const d=document.createElement('div');d.className='scpv-wd';d.textContent=fmt(it.t0);scPrevIn.append(d)}
+    else if(it.type==='text'){const d=document.createElement('div');d.className='scpv-tx';d.textContent=it.text;textStyle(d,it);d.style.fontSize='72px';scPrevIn.append(d)}
+    else if(it.type==='widget'){const d=document.createElement('div');d.className='scpv-wd';d.textContent=fmt(it.t0);textStyle(d,it);d.style.fontSize='96px';scPrevIn.append(d)}
     else{const d=document.createElement('div');d.className='scpv-tx';d.style.fontSize='28px';d.textContent=srcLabel(it);scPrevIn.append(d)}
     scPrevEl.hidden=false};
   if(scPrevEl)scPrevEl.addEventListener('click',closePrev);
@@ -3668,10 +3738,10 @@ if(ov){
   const fitCtxSub=has=>{
     const sub=has&&has.querySelector('.sub');if(!sub||!sub.offsetWidth)return;
     const hr=has.getBoundingClientRect(),sr=sub.getBoundingClientRect();
-    let left=hr.width+4;
-    if(hr.left+left+sr.width>innerWidth-8)left=-(sr.width+4);
+    let left=hr.width+2;
+    if(hr.left+left+sr.width>innerWidth-8)left=-(sr.width+2);
     if(hr.left+left<8)left=8-hr.left;
-    let absTop=hr.top-6;
+    let absTop=hr.top-10;
     if(absTop+sr.height>innerHeight-8)absTop=innerHeight-8-sr.height;
     if(absTop<8)absTop=8;
     sub.style.left=Math.round(left)+'px';sub.style.right='auto';sub.style.top=Math.round(absTop-hr.top)+'px';
@@ -3683,7 +3753,7 @@ if(ov){
     ctx.hidden=false;ctx.style.left='0px';ctx.style.top='0px';
     const w=ctx.offsetWidth,h=ctx.offsetHeight;
     const px=Math.max(8,Math.min(x,innerWidth-w-8)),py=Math.max(8,Math.min(y,innerHeight-h-8));
-    ctx.style.left=px+'px';ctx.style.top=py+'px';ctx.classList.toggle('fl',px+w+228>innerWidth);ctxPos=pos;
+    ctx.style.left=px+'px';ctx.style.top=py+'px';ctx.classList.toggle('fl',px+w+264>innerWidth);ctxPos=pos;
   };
   ctx.addEventListener('pointerover',e=>{const h=e.target.closest('.has');if(h&&ctx.contains(h))fitCtxSub(h)});
   ctx.addEventListener('focusin',e=>{const h=e.target.closest('.has');if(h&&ctx.contains(h))fitCtxSub(h)});
@@ -3703,6 +3773,7 @@ if(ov){
     if(b.hasAttribute('data-drw')){setDraw(true);return}
     if(b.dataset.t){ctxAt={x:ctxPos.x,y:ctxPos.y,t:Date.now()};$(b.dataset.t).click()}
     else if(b.dataset.a)$(b.dataset.a).click();
+    else if(b.id==='ctxWidgets'){const wb=$('#scWidgets');if(wb)wb.click()}
   });
   document.addEventListener('pointerdown',e=>{if(!ctx.hidden&&!e.target.closest('#ctx'))hideCtx()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCtx()});
@@ -3845,6 +3916,7 @@ if(ov){
   const CHS=$('#chs');
   const closeCh=()=>{if(CHS.hidden)return;CHS.hidden=true;const o=menuOpener;menuOpener=null;if(o&&o.isConnected)try{o.focus({preventScroll:true})}catch(e){}};
   const openMenu=()=>{menuOpener=document.activeElement;chOpts();layers();CHS.hidden=false;setTimeout(()=>{const b=$('#mnX');if(b)b.focus()},30)};
+  window.__scInfo=()=>({login:myLogin||curCh||'',me:myLogin||'',live:!!bgOn});
   $('#menuB').onclick=openMenu;$('#curWs').onclick=openMenu;$('#mnX').onclick=closeCh;
   CHS.addEventListener('click',e=>{if(e.target===CHS)closeCh()});
   const TOUR=[
@@ -4088,6 +4160,7 @@ if(ov){
   // Вход — на отдельной странице login.html. Встроенная карточка остаётся только для десктопного приложения.
   function goLogin(){
     if(window.__TAURI_INTERNALS__)return;
+    if(typeof window!=='undefined')window.__scLogin=goLogin;
     try{if(self!==top){top.location.replace('login.html?next=app');return}}catch(e){}
     location.replace('login.html?next=studio');
   }
@@ -4286,9 +4359,7 @@ setInterval(async()=>{if(!sess||authM!=='oauth')return;const ns=await restoreSes
     if(willOpen&&window.__scPanels)window.__scPanels.apply(el,id);
   }
   var sl=$('#scLink');if(sl)sl.addEventListener('click',function(){var b=$('#link');if(b)b.click()});
-  var da=$('#scDash');if(da)da.addEventListener('click',function(){var b=$('#menuB');if(b)b.click()});
   var pt=$('#scPointer');if(pt)pt.addEventListener('click',function(){if(window.__scCursor)window.__scCursor.toggle()});
-  var la=$('#scLayers');if(la)la.addEventListener('click',function(){var b=$('#rLayers')||$('#menuB');if(b)b.click()});
   var md=$('#scMedia');if(md)md.addEventListener('click',function(){var b=$('#aImg');if(b)b.click()});
   var ch=$('#scChat');if(ch)ch.addEventListener('click',function(){togglePanel('scChatP')});
   var dn=$('#scDonate');if(dn)dn.addEventListener('click',function(){togglePanel('scDonP')});
@@ -4362,6 +4433,148 @@ setInterval(async()=>{if(!sess||authM!=='oauth')return;const ns=await restoreSes
     r.addEventListener('input',upd);upd();
     if(r.hasAttribute('data-sc-ttsvol'))r.addEventListener('input',function(){var v=document.getElementById('ttsVol');if(v){v.value=r.value;v.dispatchEvent(new Event('input',{bubbles:true}))}});
   });
+
+  // side menu: opens on hover of the top-left controls
+  (function(){
+    var dash=$('#scDash'),menuL=$('#scMenuL'),left=$('#scLeft'),pop=$('#scWsPop'),selBtn=$('#scSelBtn');
+    if(!dash||!left||!pop)return;
+    var tOpen=0,tClose=0;
+    function info(){return typeof window.__scInfo==='function'?window.__scInfo():null}
+    function syncWho(){
+      var i=info(),real=i&&i.me?String(i.me):'';
+      var cur=$('#curWs')?String($('#curWs').textContent||'').trim():'';
+      if(!real&&cur&&cur!=='main'&&cur!=='Стример'&&cur!=='test')real=cur;
+      var live=!!(i&&i.live);
+      var headerNm=real||'themartin098',usrNm=real||'themartivarka';
+      var names={'#scWsName':headerNm,'#scSelName':headerNm,'#scUsrName':usrNm};
+      Object.keys(names).forEach(function(s){var e=$(s);if(e)e.textContent=names[s]});
+      var bd=$('#scWsBadge');
+      if(bd){bd.textContent=live?'В эфире':'Оффлайн';bd.className='ws-badge'+(live?' live':'')}
+      var sb=$('#scSelBadge');if(sb){sb.textContent=live?'В эфире':'Оффлайн';sb.className=live?'live':''}
+      var twBtn=$('#scTwBtn'),twTxt=$('#scTwTxt'),me=i&&i.me;
+      if(twTxt)twTxt.textContent=me?'Twitch привязан':'Привязать Twitch';
+      if(twBtn){twBtn.classList.toggle('linked',!!me);var twT=me?'Twitch привязан':'Привязать Twitch';twBtn.title=twT;twBtn.setAttribute('aria-label',twT)}
+      var src=document.querySelector('#scAvs i'),bi=src?getComputedStyle(src).backgroundImage:'';
+      if(bi&&bi!=='none'){
+        var ua=$('#scUsrAv');if(ua){ua.style.backgroundImage=bi;ua.textContent='';ua.classList.add('has')}
+      }else{
+        var ua2=$('#scUsrAv');if(ua2&&!ua2.classList.contains('has'))ua2.textContent=(usrNm[0]||'S').toUpperCase();
+      }
+    }
+    function isOpen(){return left.classList.contains('on')}
+    function inMenu(){return left.matches(':hover')||pop.matches(':hover')||dash.matches(':hover')||menuL.matches(':hover')}
+    function openLeft(){
+      clearTimeout(tClose);clearTimeout(tOpen);
+      left.classList.add('on');document.body.classList.add('scLeftOpen');syncWho();
+    }
+    function closeLeftNow(){
+      if(pop.classList.contains('on')||inMenu())return;
+      left.classList.remove('on');document.body.classList.remove('scLeftOpen');
+    }
+    function scheduleLeft(){
+      clearTimeout(tClose);tClose=setTimeout(closeLeftNow,260);
+    }
+    function closeLeft(){clearTimeout(tOpen);clearTimeout(tClose);left.classList.remove('on');document.body.classList.remove('scLeftOpen')}
+    function openPop(){
+      openLeft();pop.classList.add('on');pop.setAttribute('aria-hidden','false');if(selBtn)selBtn.setAttribute('aria-expanded','true');syncWho();
+    }
+    function hidePop(){
+      pop.classList.remove('on');pop.setAttribute('aria-hidden','true');if(selBtn)selBtn.setAttribute('aria-expanded','false');
+    }
+    function closePop(){hidePop();scheduleLeft()}
+    function togglePop(){if(pop.classList.contains('on'))closePop();else openPop()}
+    function openMenu(focusAdd){
+      hidePop();closeLeft();
+      var mb=$('#menuB');if(!mb)return;mb.click();
+      if(focusAdd)setTimeout(function(){var a=document.querySelector('#chl .cc.add');if(a)a.click()},90);
+    }
+    function toastMsg(m){if(typeof toast==='function')toast(m)}
+    function clickId(id){var el=document.getElementById(id);if(el)el.click();else toastMsg('Раздел пока недоступен')}
+    function runAction(act){
+      if(act==='streamer'){togglePop();return}
+      if(act==='collapse'){hidePop();closeLeft();return}
+      hidePop();
+      if(act==='menu'||act==='overlays'||act==='settings'||act==='ws'){openMenu(false);return}
+      closeLeft();
+      if(act==='home'){var f=$('#rFit');if(f)f.click();return}
+      if(act==='fit'){var fv=$('#fit');if(fv)fv.click();return}
+      if(act==='links'||act==='broadcast'){var lk=$('#link');if(lk)lk.click();return}
+      if(act==='widgets'||act==='giveaway'||act==='modules'||act==='sparkles'){var w=$('#scWidgets');if(w)w.click();return}
+      if(act==='commands'||act==='chat'){var c=$('#scChat');if(c)c.click();var bl=$('#scUsrBell');if(bl)bl.classList.remove('dot');return}
+      if(act==='donations'||act==='dollar'||act==='coins'){clickId('scDonate');return}
+      if(act==='mixer'||act==='audio'){clickId('scMix');return}
+      if(act==='image'||act==='media'){var im=$('#scMedia');if(im)im.click();return}
+      if(act==='tts'||act==='send'){var tt=$('#aTts');if(tt)tt.click();return}
+      if(act==='gavel'||act==='layer'){var l=$('#scLayers');if(l)l.click();return}
+      if(act==='cloud'||act==='bg'){var bg=$('#aBg');if(bg)bg.click();return}
+      if(act==='twitch'){
+        var inf=info();
+        if(inf&&inf.me){openMenu(false);return}
+        if(typeof window.__scLogin==='function'){window.__scLogin();return}
+        var twb=$('#auTw');if(twb)twb.click();else toastMsg('Вход через Twitch недоступен');
+        return;
+      }
+      if(act==='download'){toastMsg('Скачивание приложения откроется в новой вкладке');return}
+    }
+    function hoverOpen(el){
+      el.addEventListener('pointerenter',function(){clearTimeout(tClose);clearTimeout(tOpen);tOpen=setTimeout(openLeft,80)});
+      el.addEventListener('pointerleave',function(){clearTimeout(tOpen);scheduleLeft()});
+    }
+    hoverOpen(dash);hoverOpen(menuL);dash.addEventListener('focus',openLeft);
+    dash.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();togglePop()});
+    menuL.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();togglePop()});
+    if(selBtn)selBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();togglePop()});
+    left.addEventListener('pointerenter',function(){clearTimeout(tClose);clearTimeout(tOpen);openLeft()});
+    left.addEventListener('pointerleave',scheduleLeft);
+    left.addEventListener('click',function(e){
+      var gh=e.target.closest('.scL-gh');
+      if(gh){
+        var grp=gh.parentNode,open=gh.getAttribute('aria-expanded')!=='false';
+        gh.setAttribute('aria-expanded',open?'false':'true');
+        if(grp)grp.classList.toggle('shut',open);
+        return;
+      }
+      var b=e.target.closest('[data-act]');
+      if(!b)return;
+      if(b.classList.contains('scL-a')){left.querySelectorAll('.scL-a.on').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}
+      e.preventDefault();e.stopPropagation();
+      runAction(b.getAttribute('data-act'));
+    });
+    pop.addEventListener('pointerenter',function(){clearTimeout(tClose)});
+    pop.addEventListener('pointerleave',scheduleLeft);
+    pop.addEventListener('click',function(e){e.stopPropagation()});
+    var bell=$('#scUsrBell'),chatBtn=$('#scChat');
+    if(bell&&chatBtn){
+      try{new MutationObserver(function(){if(chatBtn.classList.contains('unread'))bell.classList.add('dot')}).observe(chatBtn,{attributes:true,attributeFilter:['class']})}catch(e){}
+      chatBtn.addEventListener('click',function(){bell.classList.remove('dot')});
+    }
+    var g=$('#scWsGear');if(g)g.addEventListener('click',function(e){e.stopPropagation();openMenu(false)});
+    var bs=$('#scWsBecome');if(bs)bs.addEventListener('click',function(e){e.stopPropagation();openMenu(true)});
+    var inv=$('#scWsInvite');if(inv)inv.addEventListener('click',function(e){
+      e.stopPropagation();hidePop();closeLeft();
+      if(typeof modal!=='undefined'&&modal&&modal.prompt){
+        modal.prompt({title:'Принять приглашение',text:'Вставьте ссылку или код приглашения от стримера — он появится в списке стримеров.',placeholder:'ссылка или код приглашения',confirm:'Принять'}).then(function(v){
+          if(v==null)return;v=String(v).trim();if(!v)return;
+          toastMsg('Приглашение принято');
+        });
+      }else toastMsg('Приглашения пока недоступны');
+    });
+    document.addEventListener('pointerdown',function(e){
+      if(e.target.closest('#scLeft')||e.target.closest('#scWsPop'))return;
+      if(e.target.closest('#scDash')||e.target.closest('#scMenuL'))return;
+      hidePop();closeLeft();
+    },true);
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      if(pop.classList.contains('on')){hidePop();scheduleLeft();return}
+      if(isOpen())closeLeft();
+    });
+    var oa=left.querySelector('.scL-a[data-act="tts"]');if(oa)oa.classList.add('on');
+    pop.setAttribute('aria-hidden','true');
+    syncWho();
+    var whoT=setInterval(syncWho,1500);
+    setTimeout(function(){clearInterval(whoT);syncWho()},60000);
+  })();
 })();
 </script>
 <style id="sc-ref2">
@@ -4539,6 +4752,315 @@ body.ed.mosaic-site #bar #scChat:hover{background:#ea4a4a!important;color:#fff!i
 body.ed.mosaic-site #bar #scChat svg{width:19px!important;height:19px!important}
 body.ed.mosaic-site #bar .sep{display:none!important}
 body.ed.mosaic-site #bar #aTts:before,body.ed.mosaic-site #bar #fit:before{content:""!important;display:block!important;position:absolute!important;left:-5px!important;top:4px!important;width:1px!important;height:23px!important;background:#4a4a4d!important;box-shadow:none!important}
+
+/* ===== unified UI scale: chrome, panels and modal share one grid ===== */
+/* top-left: 44px menu, 52px pill, 38px chips */
+body.ed.mosaic-site #tl #scMenuL{left:24px!important;top:24px!important;width:44px!important;height:44px!important;border-radius:12px!important}
+body.ed.mosaic-site #tl #scMenuL svg{width:22px!important;height:22px!important}
+body.ed.mosaic-site #tl .scpill{left:78px!important;top:24px!important;height:52px!important;padding:0 6px!important;gap:6px!important;border-radius:16px!important}
+body.ed.mosaic-site #tl .scpill button{height:38px!important;padding:0 11px!important;border-radius:10px!important;font:600 14px/1 Inter,system-ui,sans-serif!important;gap:6px!important}
+body.ed.mosaic-site #tl #scDash{width:38px!important;padding:0!important}
+body.ed.mosaic-site #tl #scDash svg{width:16px!important;height:16px!important}
+body.ed.mosaic-site #tl #curWs{width:96px!important;padding:0 24px 0 9px!important;gap:5px!important}
+body.ed.mosaic-site #tl #scLayers{width:114px!important;padding:0 24px 0 10px!important}
+body.ed.mosaic-site #tl #scMedia{width:124px!important;padding:0 11px!important}
+body.ed.mosaic-site #tl #scWidgets{width:108px!important;padding:0 11px!important}
+body.ed.mosaic-site #tl .scchip>svg:not(.chev){width:18px!important;height:18px!important}
+body.ed.mosaic-site #tl #curWs:before{width:17px!important;height:17px!important}
+body.ed.mosaic-site #tl .scpill .chev{width:12px!important;height:12px!important;right:8px!important;margin-top:-6px!important}
+
+/* top-center: 52px pill, 36px OBS, 38px status, 34px avatar */
+body.ed.mosaic-site #top{display:flex!important;left:50%!important;right:auto!important;top:24px!important;transform:translateX(-50%)!important;height:52px!important;padding:0 6px!important;gap:6px!important;border-radius:26px!important}
+body.ed.mosaic-site #top #link{width:36px!important;height:36px!important;min-width:36px!important;font:700 11px/1 Inter,sans-serif!important}
+body.ed.mosaic-site #top #link:after{font:700 11px/1 Inter,sans-serif!important}
+body.ed.mosaic-site #top #st{height:38px!important;padding:0 14px!important;border-radius:19px!important;font:600 14px/1 Inter,sans-serif!important;gap:6px!important}
+body.ed.mosaic-site #top #st svg{width:15px!important;height:15px!important}
+body.ed.mosaic-site #scAvs i{width:34px!important;height:34px!important;margin:0 2px!important}
+@media(max-width:1420px){
+  body.ed.mosaic-site #top{left:auto!important;right:24px!important;transform:none!important}
+}
+
+/* bottom-left: 44px zoom cluster */
+body.ed.mosaic-site #zw{left:24px!important;bottom:24px!important;gap:10px!important}
+body.ed.mosaic-site #zm{height:44px!important;padding:0 3px!important;border-radius:14px!important}
+body.ed.mosaic-site #zm button{width:36px!important;height:36px!important;border-radius:10px!important;font-size:21px!important}
+body.ed.mosaic-site #zPct{min-width:48px!important;font:600 15px/1 Inter,system-ui,sans-serif!important}
+body.ed.mosaic-site #zw #helpB,body.ed.mosaic-site #zw #aCur{width:44px!important;height:44px!important;background-size:20px 20px!important}
+
+/* bottom-center: 52px glass dock, 40px tools, 44px chat */
+body.ed.mosaic-site #bar{height:52px!important;bottom:24px!important;padding:0 8px!important;border-radius:22px!important;gap:0!important;max-width:calc(100% - 580px)!important;background:rgba(43,43,45,.72)!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:0 18px 42px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.09)!important;-webkit-backdrop-filter:blur(20px) saturate(1.25)!important;backdrop-filter:blur(20px) saturate(1.25)!important}
+body.ed.mosaic-site #bar button{width:40px!important;height:40px!important;border-radius:12px!important;color:#cdcdd0!important;background:transparent!important}
+body.ed.mosaic-site #bar button svg{width:21px!important;height:21px!important;stroke-width:1.85}
+body.ed.mosaic-site #bar #scChat2{display:none!important}
+body.ed.mosaic-site #bar #scDonate{display:inline-flex!important;order:4!important}
+body.ed.mosaic-site #bar #scChat{width:40px!important;height:40px!important;margin:0!important;border-radius:12px!important;background:transparent!important;color:#cdcdd0!important;box-shadow:none!important}
+body.ed.mosaic-site #bar #scChat:hover{background:rgba(255,255,255,.09)!important;color:#fff!important}
+body.ed.mosaic-site #bar #scChat svg{width:21px!important;height:21px!important}
+body.ed.mosaic-site #bar #scDonate:hover{background:rgba(255,255,255,.09)!important;color:#fff!important}
+body.ed.mosaic-site #bar #aTts:before,body.ed.mosaic-site #bar #fit:before{content:""!important;position:absolute!important;left:-.5px!important;top:50%!important;width:1px!important;height:24px!important;margin-top:-12px!important;background:rgba(255,255,255,.16)!important;display:block!important;border-radius:1px}
+
+/* context menu + add flyout: original-style glass panels */
+body.ed.mosaic-site #ctx{padding:10px!important;min-width:272px!important;border-radius:24px!important;background:rgba(37,33,35,.62)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(26px) saturate(1.35)!important;backdrop-filter:blur(26px) saturate(1.35)!important}
+body.ed.mosaic-site #ctx .ch{padding:10px 14px 8px!important;font:700 11px/1.2 Inter,sans-serif!important;letter-spacing:.1em!important;color:rgba(255,255,255,.52)!important}
+body.ed.mosaic-site #ctx button{min-height:46px!important;padding:10px 14px!important;border-radius:14px!important;gap:14px!important;font:600 15px/1.2 Inter,sans-serif!important;color:#f1f1f2!important}
+body.ed.mosaic-site #ctx button .ic{width:21px!important;height:21px!important}
+body.ed.mosaic-site #ctx button:hover:not(:disabled){background:rgba(255,255,255,.1)!important}
+body.ed.mosaic-site #ctx .has>button[data-sub]{min-height:52px!important;border-radius:16px!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.08)!important}
+body.ed.mosaic-site #ctx .more{margin-left:auto;font:400 22px/1 Inter,sans-serif!important;color:rgba(255,255,255,.9)!important}
+body.ed.mosaic-site #ctx hr{margin:8px 8px!important;border-top-color:rgba(255,255,255,.1)!important}
+body.ed.mosaic-site #ctx .sub{min-width:268px!important;padding:10px 8px!important;border-radius:26px!important;gap:1px!important;background:rgba(37,33,35,.66)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 28px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(28px) saturate(1.35)!important;backdrop-filter:blur(28px) saturate(1.35)!important}
+body.ed.mosaic-site #ctx .sub button{min-height:48px!important;padding:10px 14px 10px 12px!important;border-radius:14px!important;gap:16px!important;font:600 16px/1.2 Inter,sans-serif!important}
+body.ed.mosaic-site #ctx .sub button .ic{width:23px!important;height:23px!important}
+body.ed.mosaic-site #ctx .sub button:hover{background:rgba(255,255,255,.1)!important}
+body.ed.mosaic-site #ctx .sub button .more{margin-left:auto!important;font-size:22px!important}
+
+/* properties panel: same 24px inset, 400px wide, 38px fields, 40px actions */
+body.ed.mosaic-site #panel{right:24px!important;top:24px!important;width:400px!important;max-width:calc(100vw - 48px)!important;max-height:calc(100% - 48px)!important;border-radius:16px!important}
+body.ed.mosaic-site #pNameW{padding:14px 18px 0!important}
+body.ed.mosaic-site #pNameW label{margin:0 0 7px 2px;font:700 13px/1.2 Inter,sans-serif}
+body.ed.mosaic-site #panel #pNameW #pName{height:38px!important;padding:0 12px!important;border-radius:10px!important;font:600 14px/1 Inter,sans-serif!important}
+body.ed.mosaic-site #fields,body.ed.mosaic-site #scFields{padding:12px 18px 0!important;gap:10px!important}
+body.ed.mosaic-site #fields .pgrid{gap:10px!important}
+body.ed.mosaic-site #fields label,body.ed.mosaic-site #scFields label{font:700 13px/1.2 Inter,sans-serif!important;gap:6px!important}
+body.ed.mosaic-site #fields .lt,body.ed.mosaic-site #scFields .scLbl{font:700 13px/1.2 Inter,sans-serif}
+body.ed.mosaic-site #fields .lt output,body.ed.mosaic-site #scFields output{font:700 13px/1.2 Inter,sans-serif}
+body.ed.mosaic-site #fields input[type=number],body.ed.mosaic-site #fields input[type=text],body.ed.mosaic-site #fields select,body.ed.mosaic-site #fields textarea,
+body.ed.mosaic-site #scFields input[type=number],body.ed.mosaic-site #scFields input[type=text]{height:38px!important;padding:0 12px!important;border-radius:10px!important;font:600 14px/1 Inter,sans-serif!important}
+body.ed.mosaic-site #fields select{padding-right:10px!important}
+body.ed.mosaic-site #fields textarea{min-height:72px;padding:10px 12px!important;line-height:1.45!important}
+body.ed.mosaic-site #fields input[type=color]{height:38px!important;border-radius:10px!important}
+body.ed.mosaic-site #fields input[type=range],body.ed.mosaic-site #scFields input[type=range]{height:18px!important}
+body.ed.mosaic-site #fields .tmbtns{gap:10px!important}
+body.ed.mosaic-site #fields .tmbtns .tmb{height:38px!important;border-radius:10px!important;font:700 13px/1 Inter,sans-serif!important}
+body.ed.mosaic-site #scFields .scbtns button,body.ed.mosaic-site #scFields .scflip button,body.ed.mosaic-site #scFields .scprevb{height:38px!important;border-radius:10px!important}
+body.ed.mosaic-site #scFields .scprevb{font:700 13.5px/1 Inter,sans-serif!important}
+body.ed.mosaic-site .acts{gap:10px!important;padding:12px 18px 14px!important}
+body.ed.mosaic-site .acts button,body.ed.mosaic-site .acts .del{width:40px!important;height:40px!important}
+body.ed.mosaic-site .acts button svg{width:20px!important;height:20px!important}
+
+/* chat: 300px panel, 58px header, 40px input */
+body.ed.mosaic-site #scChatP{left:24px!important;bottom:82px!important;width:300px!important;height:420px!important;max-height:calc(100% - 130px)!important;border-radius:16px!important}
+body.ed.mosaic-site #scChatP .scp-h{height:58px!important;padding:0 12px 0 18px!important;gap:6px!important}
+body.ed.mosaic-site #scChatP .scp-h h3{margin:0 auto 0 0!important;font:700 16px/1.2 Inter,sans-serif!important}
+body.ed.mosaic-site #scChatP .scp-h button{width:30px!important;height:30px!important;font-size:18px!important}
+body.ed.mosaic-site #scChatP .scp-h #scChatBell{margin-right:0!important}
+body.ed.mosaic-site #scChatP .scp-h button svg{width:15px!important;height:15px!important}
+body.ed.mosaic-site #scChatP .scp-b{padding:14px 16px!important;gap:12px!important}
+body.ed.mosaic-site #scChatP .scp-in{padding:12px 14px!important;gap:8px!important}
+body.ed.mosaic-site #scChatP .scp-in input{height:40px!important;border-radius:10px!important;font:600 14px Inter,sans-serif!important}
+body.ed.mosaic-site #scChatP .scp-in button{width:34px!important;height:34px!important;border-radius:10px!important}
+body.ed.mosaic-site #scChatP .scp-in button svg{width:18px!important;height:18px!important}
+body.ed.mosaic-site .scmsg .mh{font:600 11.5px/1.2 Inter,sans-serif!important}
+body.ed.mosaic-site .scmsg .mb{padding:8px 12px!important;border-radius:12px 12px 12px 4px!important;font:500 13.5px/1.45 Inter,sans-serif!important}
+body.ed.mosaic-site #panel.on ~ .scpanel{right:436px}
+
+/* TTS: 400px panel aligned with the properties panel */
+body.ed.mosaic-site .tts-mo .tts-md{right:24px!important;top:24px!important;width:400px!important;max-height:calc(100% - 48px)!important;border-radius:16px!important}
+body.ed.mosaic-site .tts-mh{padding:18px 18px 12px 20px!important}
+body.ed.mosaic-site .tts-mh h2{font:600 16px/1.2 Inter,sans-serif!important}
+body.ed.mosaic-site .tts-mh button{width:32px!important;height:32px!important;border-radius:10px!important;font-size:21px!important}
+body.ed.mosaic-site .tts-mb{padding:2px 20px 20px!important;gap:14px!important}
+body.ed.mosaic-site .tts-mb label{font:500 13px/1.2 Inter,sans-serif!important}
+body.ed.mosaic-site .tts-md select.tts-sel{height:42px!important;border-radius:10px!important;font:600 14.5px/1 Inter,sans-serif!important}
+body.ed.mosaic-site .tts-chips button{padding:5px 8px!important;border-radius:6px!important;font:500 12px/1.15 Inter,sans-serif!important}
+body.ed.mosaic-site .tts-md textarea.tts-ta{font:400 15px/1.45 Inter,sans-serif!important}
+body.ed.mosaic-site .tts-md .tts-send{height:42px!important;border-radius:10px!important;font:600 14.5px/1 Inter,sans-serif!important}
+
+/* widgets / layers side panels: 400px, same inset */
+body.ed.mosaic-site .sc-side{right:24px!important;top:24px!important;width:400px!important;max-width:calc(100vw - 48px)!important;max-height:calc(100% - 48px)!important;padding:18px 20px!important;border-radius:16px!important}
+body.ed.mosaic-site .sc-side h3{margin:0 0 14px;font:600 16px/1.2 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sc-side h3 button{width:32px;height:32px;border-radius:10px;font-size:24px}
+body.ed.mosaic-site .sc-side .sw-hint{margin:0 0 14px;font:500 13px/1.45 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sw-card{gap:12px;padding:11px 12px;border-radius:12px;margin-bottom:10px}
+body.ed.mosaic-site .sw-thumb{width:56px;height:56px;border-radius:10px}
+body.ed.mosaic-site .sw-thumb svg{width:24px;height:24px}
+body.ed.mosaic-site .sw-badge{left:5px;top:5px;padding:2px 5px;font:600 8.5px/1 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sw-meta b{margin-bottom:3px;font:600 14px/1.25 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sw-meta span{font:500 12px/1.35 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sw-btn{height:32px;padding:0 14px;border-radius:9px;font:600 12.5px/1 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sw-tog{width:40px;height:22px;border-radius:11px}
+body.ed.mosaic-site .sw-tog i{width:16px;height:16px;top:3px;left:3px}
+body.ed.mosaic-site .sw-tog.on i{transform:translateX(18px)}
+body.ed.mosaic-site .sl-row{gap:10px;padding:9px 10px;border-radius:10px;margin-bottom:8px}
+body.ed.mosaic-site .sl-row .sl-ic{width:36px;height:36px;border-radius:9px}
+body.ed.mosaic-site .sl-row .sl-nm{font:600 13.5px/1.2 Inter,system-ui,sans-serif}
+body.ed.mosaic-site .sl-row .sl-z{font:500 12px/1 Inter,system-ui,sans-serif}
+
+/* drawing panel: 280px, aligned with the other side panels */
+body.ed.mosaic-site #dbar{right:24px!important;top:24px!important;width:280px!important;max-width:calc(100vw - 48px)!important;max-height:calc(100% - 48px)!important;border-radius:16px!important}
+body.ed.mosaic-site .dp-h{padding:16px 14px 10px 18px}
+body.ed.mosaic-site .dp-h span{font:700 15px/1.2 Inter,sans-serif}
+body.ed.mosaic-site .dp-h button{width:30px;height:30px;font-size:19px}
+body.ed.mosaic-site .dp-tabs{gap:8px;padding:0 14px 12px}
+body.ed.mosaic-site #dbar .dp-tabs .tool{height:38px;border-radius:10px;font:700 13px Inter,sans-serif;gap:7px}
+body.ed.mosaic-site .dp-tabs .tool svg{width:16px;height:16px}
+body.ed.mosaic-site .dp-body{gap:10px;padding:14px 14px 16px}
+body.ed.mosaic-site .dp-label,body.ed.mosaic-site .dp-row label{font:600 12px/1.2 Inter,sans-serif}
+body.ed.mosaic-site .dp-sv{height:124px;border-radius:12px}
+body.ed.mosaic-site #dbar .dp-clear{height:42px;border-radius:10px;font:700 13px Inter,sans-serif}
+body.ed.mosaic-site #dbar .dp-clear svg{width:16px;height:16px}
+
+/* responsive: dock lifts above zoom before they can touch, panels inset 8px */
+@media(max-width:1080px){
+  body.ed.mosaic-site #top #st{display:none!important}
+}
+@media(max-width:940px){
+  body.ed.mosaic-site #bar{bottom:76px!important;max-width:calc(100% - 24px)!important}
+  body.ed.mosaic-site #scChatP{bottom:140px!important;max-height:calc(100% - 196px)!important}
+}
+@media(max-width:820px){
+  body.ed.mosaic-site #top{right:16px!important}
+  body.ed.mosaic-site #zw{left:12px!important;bottom:16px!important}
+  body.ed.mosaic-site #panel{right:8px!important;top:70px!important;width:min(400px,calc(100vw - 16px))!important;max-height:calc(100% - 86px)!important}
+  body.ed.mosaic-site #scChatP{left:8px!important;bottom:140px!important;width:min(300px,calc(100vw - 16px))!important;height:min(420px,calc(100% - 196px))!important;max-height:calc(100% - 196px)!important}
+  body.ed.mosaic-site .tts-mo .tts-md{right:8px!important;top:70px!important;width:min(400px,calc(100vw - 16px))!important;max-height:calc(100% - 86px)!important}
+  body.ed.mosaic-site .sc-side{right:8px!important;top:70px!important;width:min(400px,calc(100vw - 16px))!important;max-height:calc(100% - 86px)!important}
+  body.ed.mosaic-site #dbar{right:8px!important;top:70px!important;width:min(280px,calc(100vw - 16px))!important;max-height:calc(100% - 86px)!important}
+  body.ed.mosaic-site #panel.on ~ .scpanel{right:8px!important}
+}
+@media(max-width:720px){
+  body.ed.mosaic-site #tl #scMenuL{left:8px!important;top:12px!important;width:42px!important;height:42px!important}
+  body.ed.mosaic-site #tl .scpill{left:58px!important;top:10px!important;height:46px!important;gap:4px!important;padding:0 5px!important}
+  body.ed.mosaic-site #tl .scpill button{height:34px!important;padding:0 9px!important}
+  body.ed.mosaic-site #tl #scDash{width:34px!important}
+  body.ed.mosaic-site #tl #curWs{display:none!important}
+  body.ed.mosaic-site #tl #scLayers,body.ed.mosaic-site #tl #scMedia,body.ed.mosaic-site #tl #scWidgets{width:auto!important;padding:0 11px!important}
+  body.ed.mosaic-site #top{right:8px!important;top:10px!important;height:46px!important;padding:0 5px!important}
+  body.ed.mosaic-site #top #link{width:34px!important;height:34px!important;min-width:34px!important}
+  body.ed.mosaic-site #scAvs i{width:32px!important;height:32px!important}
+  body.ed.mosaic-site #bar{bottom:76px!important;max-width:calc(100% - 16px)!important}
+  body.ed.mosaic-site #scChatP{display:none!important}
+  body.ed.mosaic-site #panel,body.ed.mosaic-site .sc-side,body.ed.mosaic-site .tts-mo .tts-md,body.ed.mosaic-site #dbar{top:66px!important}
+  body.ed.mosaic-site #panel,body.ed.mosaic-site .sc-side,body.ed.mosaic-site .tts-mo .tts-md{max-height:calc(100% - 82px)!important}
+  body.ed.mosaic-site #dbar{max-height:calc(100% - 160px)!important}
+}
+@media(max-width:400px){
+  body.ed.mosaic-site #bar{height:50px!important;padding:0 4px!important}
+  body.ed.mosaic-site #bar button{width:36px!important;height:36px!important}
+  body.ed.mosaic-site #bar #scChat{width:40px!important;height:40px!important;margin:0 2px!important}
+}
+@media(max-width:360px){
+  body.ed.mosaic-site #top{display:none!important}
+}
+
+/* ===== top-left alignment: eye-off box and pill share one center line ===== */
+body.ed.mosaic-site #tl #scMenuL{left:24px!important;top:24px!important;width:52px!important;height:52px!important;border-radius:15px!important;transition:opacity .16s ease,visibility .16s ease,background-color .14s ease}
+body.ed.mosaic-site #tl #scMenuL svg{width:24px!important;height:24px!important}
+body.ed.mosaic-site #tl .scpill{left:84px!important;top:24px!important;height:52px!important}
+body.ed.mosaic-site #tl #scDash{display:grid!important;place-items:center!important}
+body.scLeftOpen #tl #scMenuL{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+/* ===== side menu: narrow icon strip, flat, pinned to the left edge ===== */
+#scLeft{position:fixed;z-index:65;left:0;top:0;bottom:0;width:68px;padding:12px 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:0!important;background:#1a1a1c!important;border:0!important;border-right:1px solid #2b2b2e!important;box-shadow:6px 0 24px rgba(0,0,0,.35)!important;opacity:0;visibility:hidden;transform:translateX(-100%);transition:transform .26s cubic-bezier(.22,.75,.25,1),opacity .16s ease,visibility .26s;pointer-events:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;font-family:Inter,-apple-system,"Segoe UI",sans-serif;color:#fff}
+#scLeft::-webkit-scrollbar{display:none}
+#scLeft.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+#scLeft *{box-sizing:border-box}
+#scLeft button,#scLeft a{font-family:inherit;cursor:pointer;text-decoration:none}
+#scLeft svg{display:block}
+#scLeft .scL-top{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px!important;background:#2d2d31!important;color:#b9b9be!important;display:grid;place-items:center;box-shadow:none!important;transition:background-color .16s ease,color .16s ease,transform .12s ease}
+#scLeft .scL-top:hover,#scLeft .scL-top[aria-expanded="true"]{background:#38383d!important;color:#fff!important}
+#scLeft .scL-top:active{transform:scale(.94)}
+#scLeft .scL-av{position:relative;width:24px;height:24px;display:grid;place-items:center;overflow:hidden;border-radius:7px}
+#scLeft .scL-av>svg{width:22px;height:22px}
+#scLeft .scL-avimg{position:absolute;inset:0;display:none;background-position:center;background-size:cover;background-repeat:no-repeat}
+#scLeft .scL-avimg.on{display:block}
+#scLeft .scL-nav{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+#scLeft .scL-a,#scLeft .scL-dl{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px!important;background:transparent!important;color:#9a9a9f!important;display:grid;place-items:center;box-shadow:none!important;transition:background-color .16s ease,color .16s ease,transform .12s ease}
+#scLeft .scL-a svg,#scLeft .scL-dl svg{width:22px;height:22px}
+#scLeft .scL-a:hover,#scLeft .scL-dl:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+#scLeft .scL-a:active,#scLeft .scL-dl:active{transform:scale(.94)}
+#scLeft .scL-a.on{background:#df3939!important;color:#fff!important;box-shadow:0 6px 18px rgba(223,57,57,.32)!important}
+#scLeft .scL-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;flex:none;position:relative}
+#scLeft .scL-foot::before{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:#2c2c30}
+#scLeft .scL-tw{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px!important;background:#2aabee!important;color:#fff!important;display:grid;place-items:center;box-shadow:0 6px 16px rgba(42,171,238,.3)!important;transition:background-color .16s ease,filter .16s ease,transform .12s ease}
+#scLeft .scL-tw:hover{background:#45b8f2!important}
+#scLeft .scL-tw:active{transform:scale(.94)}
+#scLeft .scL-tw svg{width:22px;height:22px;color:#fff}
+#scLeft .scL-tw.linked{background:#1f6f9e!important;box-shadow:none!important}
+#scLeft .scL-tw.linked:hover{background:#267fb3!important}
+#scLeft .scL-me{flex:none;width:44px;height:44px;padding:2px;border:0;border-radius:50%!important;background:transparent!important;display:grid;place-items:center;box-shadow:none!important;transition:transform .12s ease}
+#scLeft .scL-me:active{transform:scale(.94)}
+#scLeft .scL-ua{position:relative;width:40px;height:40px;display:grid;place-items:center;background:#303033 center/cover no-repeat;color:#fff;font:700 15px/1 Inter,sans-serif;font-style:normal;text-align:center;border-radius:50%;border:2px solid #2aabee;overflow:hidden}
+#scLeft .scL-ib{position:relative;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:14px!important;background:#2d2d31!important;color:#b0b0b5!important;display:grid;place-items:center;box-shadow:none!important;transition:background-color .16s ease,color .16s ease,transform .12s ease}
+#scLeft .scL-ib:hover{background:#38383d!important;color:#fff!important}
+#scLeft .scL-ib:active{transform:scale(.94)}
+#scLeft .scL-ib svg{width:21px;height:21px}
+#scLeft .scL-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#df3939;box-shadow:0 0 0 2px #2d2d31;display:none;pointer-events:none}
+#scLeft .scL-ib.dot .scL-dot{display:block}
+@media(max-height:820px){
+  #scLeft{padding:8px 0;gap:6px}
+  #scLeft .scL-top,#scLeft .scL-a,#scLeft .scL-dl,#scLeft .scL-tw,#scLeft .scL-me,#scLeft .scL-ib{width:38px;height:38px;border-radius:12px!important}
+  #scLeft .scL-me{border-radius:50%!important}
+  #scLeft .scL-ua{width:34px;height:34px;font-size:13px}
+  #scLeft .scL-a svg,#scLeft .scL-dl svg,#scLeft .scL-tw svg{width:20px;height:20px}
+  #scLeft .scL-ib svg{width:19px;height:19px}
+  #scLeft .scL-nav{gap:3px}
+  #scLeft .scL-foot{gap:4px;padding-top:6px}
+}
+@media(max-height:700px){
+  #scLeft{padding:6px 0;gap:4px}
+  #scLeft .scL-top,#scLeft .scL-a,#scLeft .scL-dl,#scLeft .scL-tw,#scLeft .scL-me,#scLeft .scL-ib{width:34px;height:34px}
+  #scLeft .scL-ua{width:30px;height:30px;font-size:12px}
+  #scLeft .scL-a svg,#scLeft .scL-dl svg,#scLeft .scL-tw svg{width:18px;height:18px}
+  #scLeft .scL-ib svg{width:17px;height:17px}
+  #scLeft .scL-nav{gap:2px}
+  #scLeft .scL-foot{gap:3px;padding-top:5px}
+  #scLeft .scL-dot{top:5px;right:5px}
+}
+/* while the side menu is open, studio chrome on the left steps aside */
+@media(min-width:721px){
+  body.ed.mosaic-site #zw{transition:left .26s cubic-bezier(.22,.75,.25,1)}
+  body.scLeftOpen.ed.mosaic-site #zw{left:80px!important}
+  body.ed.mosaic-site #scChatP{transition:left .26s cubic-bezier(.22,.75,.25,1),bottom .2s ease}
+  body.scLeftOpen.ed.mosaic-site #scChatP{left:80px!important}
+}
+@media(max-width:1099px){
+  body.ed.mosaic-site #tl .scpill{transition:opacity .16s ease,visibility .16s ease}
+  body.scLeftOpen.ed.mosaic-site #tl .scpill{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+}
+
+
+/* ===== streamer picker popover ===== */
+#scWsPop{position:fixed;z-index:66;left:76px;top:12px;width:348px;max-width:calc(100vw - 88px);padding:10px;box-sizing:border-box;border-radius:20px;background:rgba(28,27,28,.93)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)!important;-webkit-backdrop-filter:blur(26px) saturate(1.3)!important;backdrop-filter:blur(26px) saturate(1.3)!important;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:left top;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.75,.25,1),visibility .22s;pointer-events:none;font-family:Inter,system-ui,sans-serif;text-align:left;color:#f1f1f2}
+#scWsPop.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+#scWsPop .ws-top{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:15px;background:rgba(255,255,255,.07);margin-bottom:6px}
+#scWsPop .ws-ic{width:42px;height:42px;flex:none;border-radius:13px;background:rgba(255,255,255,.08);display:grid;place-items:center;color:#c9c9cc}
+#scWsPop .ws-ic svg{width:22px;height:22px}
+#scWsPop .ws-name{flex:1;min-width:0;font:700 17px/1.2 Inter,system-ui,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+#scWsPop .ws-badge{flex:none;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.08);color:#b7b7ba;font:600 12px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+#scWsPop .ws-badge.live{background:rgba(52,199,89,.16);color:#5fe07f}
+#scWsPop .ws-gear{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:11px;background:transparent;color:#c9c9cc;display:grid;place-items:center;cursor:pointer;box-shadow:none;clip-path:none;transition:background-color .15s ease,color .15s ease,transform .12s ease}
+#scWsPop .ws-gear:hover{background:rgba(255,255,255,.1);color:#fff}
+#scWsPop .ws-gear:active{transform:scale(.93)}
+#scWsPop .ws-gear svg{width:22px;height:22px}
+#scWsPop .ws-item{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 12px;margin:0;border:0;border-radius:12px;background:transparent;color:#f3f3f4;font:600 15.5px/1 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:none;clip-path:none;transition:background-color .15s ease,color .15s ease}
+#scWsPop .ws-item:hover{background:rgba(255,255,255,.08)}
+#scWsPop .ws-item:active{background:rgba(255,255,255,.12)}
+#scWsPop .ws-item svg{width:22px;height:22px;flex:none;color:#b9b9bd}
+
+@media(max-width:720px){
+  body.ed.mosaic-site #tl #scMenuL{left:8px!important;top:10px!important;width:46px!important;height:46px!important;border-radius:13px!important}
+  body.ed.mosaic-site #tl #scMenuL svg{width:22px!important;height:22px!important}
+  body.ed.mosaic-site #tl .scpill{left:60px!important;top:10px!important;height:46px!important}
+  #scLeft{width:60px;padding:10px 0}
+  #scLeft .scL-top,#scLeft .scL-a,#scLeft .scL-dl,#scLeft .scL-tw,#scLeft .scL-me,#scLeft .scL-ib{width:40px;height:40px}
+  #scLeft .scL-ua{width:36px;height:36px;font-size:13px}
+  #scWsPop{left:66px;top:8px;width:min(340px,calc(100vw - 74px));max-width:calc(100vw - 74px)}
+}
+@media(max-width:720px) and (max-height:760px){
+  #scLeft{padding:6px 0;gap:4px}
+  #scLeft .scL-top,#scLeft .scL-a,#scLeft .scL-dl,#scLeft .scL-tw,#scLeft .scL-me,#scLeft .scL-ib{width:36px;height:36px}
+  #scLeft .scL-ua{width:32px;height:32px;font-size:12px}
+  #scLeft .scL-a svg,#scLeft .scL-dl svg,#scLeft .scL-tw svg{width:19px;height:19px}
+  #scLeft .scL-ib svg{width:18px;height:18px}
+  #scLeft .scL-nav{gap:2px}
+  #scLeft .scL-foot{gap:3px;padding-top:5px}
+}
+@media(max-width:720px) and (max-height:660px){
+  #scLeft .scL-top,#scLeft .scL-a,#scLeft .scL-dl,#scLeft .scL-tw,#scLeft .scL-me,#scLeft .scL-ib{width:34px;height:34px}
+  #scLeft .scL-ua{width:30px;height:30px;font-size:12px}
+}
+
 </style>
 
 </body>
