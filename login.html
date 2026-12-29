@@ -12,8 +12,11 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{colors:{accent:{400:'#e56060',500:'#df3939'}},fontFamily:{manrope:['Manrope','sans-serif'],sans:['Inter','system-ui','sans-serif']},borderRadius:{14:'14px'}}}}</script>
 <style>
-html,body{height:100%}
-body{margin:0;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif}
+html{height:100%}
+body{margin:0;height:100%;min-height:100dvh;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh}
+button:focus-visible,input:focus-visible{outline:2px solid #e56060;outline-offset:2px}
+@supports not selector(:focus-visible){button:focus,input:focus{outline:2px solid #e56060;outline-offset:2px}}
 .bg{background:radial-gradient(ellipse 55% 70% at 72% 105%,rgba(229,96,96,.95) 0%,rgba(170,60,60,.6) 35%,rgba(90,30,30,.3) 60%,transparent 80%),linear-gradient(110deg,#000 0%,#000 30%,#140b0b 60%,#1c0f0f 100%)}
 .grain{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch' type='fractalNoise'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");background-size:160px 160px;mix-blend-mode:overlay;pointer-events:none;opacity:.06}
 [hidden]{display:none!important}
@@ -37,6 +40,7 @@ body.mosaic-site #bTg:hover:not(:disabled){background:rgba(34,158,217,.16)!impor
 <button id="bKick" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M3 2h5v6h2l4-6h6l-6 8 6 12h-6l-4-8h-2v8H3z"/></svg>Войти через Kick</button>
 <button id="bYt" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M23 7.5a3 3 0 0 0-2.1-2.1C19 5 12 5 12 5s-7 0-8.9.4A3 3 0 0 0 1 7.5C.6 9.4.6 12 .6 12s0 2.6.4 4.5a3 3 0 0 0 2.1 2.1C5 19 12 19 12 19s7 0 8.9-.4a3 3 0 0 0 2.1-2.1c.4-1.9.4-4.5.4-4.5s0-2.6-.4-4.5zM9.7 15V9l5.2 3-5.2 3z"/></svg>Войти через YouTube</button>
 <button id="bTg" type="button" class="flex w-full items-center justify-center gap-2.5 rounded-14 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white/80 transition hover:bg-white/10 hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.9 6.8-1.7 7.8c-.1.6-.5.7-1 .4l-2.6-1.9-1.2 1.2c-.1.1-.3.3-.6.3l.2-2.7 4.9-4.4c.2-.2 0-.3-.3-.1l-6.1 3.8-2.6-.8c-.6-.2-.6-.6.1-.8l10.2-3.9c.5-.2.9.1.7.8z"/></svg>Войти через Telegram</button>
+<button id="bTest" type="button" class="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-14 border border-white/10 bg-white/[0.04] px-4 py-2.5 text-[13px] font-semibold leading-5 text-white/70 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"><svg viewBox="0 0 24 24" class="h-[16px] w-[16px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span id="bTestTxt">Войти с тестового аккаунта</span></button>
 </div>
 <p class="mt-3 text-center text-[12px] font-medium leading-4 text-white/70">Или войти по email</p>
 <div id="stMail" class="mt-4">
@@ -45,13 +49,13 @@ body.mosaic-site #bTg:hover:not(:disabled){background:rgba(34,158,217,.16)!impor
 <button id="bSend" type="button" class="mt-3 flex w-full items-center justify-center rounded-14 bg-accent-500 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white transition hover:bg-accent-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60">Отправить код</button>
 </div>
 <div id="stCode" class="mt-4" hidden>
-<p id="sent" class="mb-3 text-center text-[13px] leading-5 text-white/70"></p>
+<p id="sent" role="status" aria-live="polite" class="mb-3 text-center text-[13px] leading-5 text-white/70"></p>
 <label for="code" class="mb-1.5 block text-[13px] font-medium leading-4 text-white/80">Код из письма</label>
-<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" class="w-full rounded-14 border border-white/10 bg-white/10 px-3 py-2.5 text-[14px] leading-5 text-white placeholder-white/40 outline-none transition focus:border-white/30 focus:bg-white/[0.14] text-center tracking-[0.3em]">
+<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="123456" class="w-full rounded-14 border border-white/10 bg-white/10 px-3 py-2.5 text-[14px] leading-5 text-white placeholder-white/40 outline-none transition focus:border-white/30 focus:bg-white/[0.14] text-center tracking-[0.3em]">
 <button id="bVerify" type="button" class="mt-3 flex w-full items-center justify-center rounded-14 bg-accent-500 px-4 py-2.5 text-[14px] font-semibold leading-5 text-white transition hover:bg-accent-400 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60">Войти</button>
-<div class="mt-3 flex items-center justify-between text-[12px] leading-4 text-white/60">
-<button id="bBack" type="button" class="hover:text-white">Изменить email</button>
-<button id="bResend" type="button" class="hover:text-white disabled:pointer-events-none disabled:opacity-50">Отправить ещё раз</button>
+<div class="mt-3 flex items-center justify-between gap-3 text-[13px] leading-5 text-white/75">
+<button id="bBack" type="button" class="min-h-[40px] px-1 hover:text-white">Изменить email</button>
+<button id="bResend" type="button" class="min-h-[40px] px-1 hover:text-white disabled:pointer-events-none disabled:opacity-50">Отправить ещё раз</button>
 </div>
 </div>
 <p id="err" role="alert" aria-live="assertive" class="mt-3 min-h-[16px] text-center text-[13px] leading-4 text-accent-400"></p>
@@ -65,33 +69,60 @@ const $=s=>document.querySelector(s);
 const SB_URL='https://ycqczfrphjhsnelivact.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InljcWN6ZnJwaGpoc25lbGl2YWN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3Njc5ODAsImV4cCI6MjEwODM0Mzk4MH0.9GCUHuAi_g0MZWtH4DaH2Rp5iLkdelowwl3TkaTTnB4';
 const q=new URLSearchParams(location.search);
-try{if(q.get('next'))sessionStorage.setItem('hs-next',q.get('next'))}catch(e){}
+const NEXT={app:'app.html',studio:'studio.html'};
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 let nx=q.get('next');
-if(!nx){try{nx=sessionStorage.getItem('hs-next')}catch(e){}}
-const NEXT={app:'app.html',studio:'studio.html'}[nx]||'app.html';
+if(nx&&own(NEXT,nx)){try{sessionStorage.setItem('hs-next',nx)}catch(e){}}
+else{nx=null;try{nx=sessionStorage.getItem('hs-next')}catch(e){}}
+if(!nx||!own(NEXT,nx)){nx='app';try{sessionStorage.removeItem('hs-next')}catch(e){}}
+const NEXT_URL=NEXT[nx];
 let sb=null,busy=false,email='',cd=null;
 const say=t=>{$('#err').textContent=t||''};
-const nice=m=>{m=String(m||'');
+const nice=(m,ctx)=>{m=String(m||'');
+  if(/timeout|timed out/i.test(m))return'Сервер не отвечает. Проверьте соединение и попробуйте ещё раз.';
+  if(/failed to fetch|network|load failed|fetch/i.test(m))return'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.';
   if(/rate|too many|seconds|after/i.test(m))return'Слишком часто. Попробуйте через минуту.';
-  if(/expired|invalid|token/i.test(m))return'Неверный или просроченный код.';
+  if(/valid email|invalid format|invalid email/i.test(m))return'Введите корректный email.';
+  if(ctx==='password'){
+    if(/invalid login credentials|invalid credentials|wrong password/i.test(m))return'Неверный email или пароль.';
+    if(/confirm/i.test(m))return'Аккаунт не подтверждён.';
+  }
+  if(/expired|invalid|token|otp/i.test(m))return'Неверный или просроченный код.';
   if(/provider|unsupported|not enabled/i.test(m))return'Этот способ входа пока не подключён.';
-  if(/valid email|invalid format/i.test(m))return'Введите корректный email.';
-  return m||'Не удалось выполнить вход.'};
-const lock=on=>{busy=on;document.querySelectorAll('button').forEach(b=>{if(b.id!=='bResend')b.disabled=on})};
-const go=()=>{try{sessionStorage.removeItem('hs-next')}catch(e){}location.replace(NEXT)};
+  if(/captcha/i.test(m))return'Не удалось пройти проверку. Обновите страницу и попробуйте снова.';
+  return'Не удалось выполнить вход. Попробуйте ещё раз.'};
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms||15000))]);
+const lock=on=>{busy=on;const card=document.querySelector('section');if(card)card.setAttribute('aria-busy',on?'true':'false');
+  document.querySelectorAll('button').forEach(b=>{if(b.id!=='bResend')b.disabled=on})};
+const TEST_EMAIL='ylmjbfgl@guerrillamailblock.com';
+const TEST_PASS='TestOverlay2026!';
+let going=false;
+const go=()=>{if(going)return;going=true;try{sessionStorage.removeItem('hs-next')}catch(e){}location.replace(NEXT_URL)};
 /* redirect_to без query: Supabase иногда не матчит allow-list с параметрами и уходит на Site URL */
 const back=location.origin+location.pathname;
 async function oauth(provider,scopes){
   if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
   say('');lock(true);
   try{const o={redirectTo:back};if(scopes)o.scopes=scopes;
-    const r=await sb.auth.signInWithOAuth({provider,options:o});
-    if(r&&r.error){say(nice(r.error.message));lock(false)}}
-  catch(e){say(nice(e&&e.message));lock(false)}}
+    const r=await tmo(sb.auth.signInWithOAuth({provider,options:o}),15000);
+    if(r&&r.error){say(nice(r.error.message,'oauth'));lock(false);return}
+    setTimeout(()=>{if(!going)lock(false)},10000)}
+  catch(e){say(nice(e&&e.message,'oauth'));lock(false)}}
 $('#bTw').onclick=()=>oauth('twitch','user:read:email user:read:moderated_channels channel:manage:broadcast moderator:read:followers');
 $('#bKick').onclick=()=>oauth('kick');
 $('#bYt').onclick=()=>oauth('google','https://www.googleapis.com/auth/youtube.readonly');
 $('#bTg').onclick=()=>say('Вход через Telegram пока не подключён. Используйте другой способ.');
+$('#bTest').onclick=async()=>{
+  if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
+  say('');lock(true);const tx=$('#bTestTxt');if(tx)tx.textContent='Вхожу…';let ok=false;
+  try{const r=await tmo(sb.auth.signInWithPassword({email:TEST_EMAIL,password:TEST_PASS}),15000);
+    if(r.error){say(/confirm/i.test(r.error.message||'')?'Тестовый аккаунт не подтверждён.':nice(r.error.message,'password'));return}
+    /* тестовый аккаунт открывается без обучающего окна */
+    try{localStorage.setItem('hs-tour','1')}catch(e){}
+    ok=true;go()}
+  catch(e){say(nice(e&&e.message,'password'))}
+  finally{if(ok)setTimeout(()=>{if(tx)tx.textContent='Войти с тестового аккаунта';lock(false)},8000)
+    else{if(tx)tx.textContent='Войти с тестового аккаунта';lock(false)}}};
 function cool(){const b=$('#bResend');let n=30;b.disabled=true;clearInterval(cd);
   const t=()=>{b.textContent=n>0?'Отправить ещё раз ('+n+')':'Отправить ещё раз';if(n--<=0){clearInterval(cd);b.disabled=false}};t();cd=setInterval(t,1000)}
 async function send(again){
@@ -99,19 +130,20 @@ async function send(again){
   const v=(again?email:$('#email').value).trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){say('Введите корректный email.');return}
   say('');lock(true);
-  try{const r=await sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}});
-    if(r.error){say(nice(r.error.message));return}
+  try{const r=await tmo(sb.auth.signInWithOtp({email:v,options:{shouldCreateUser:true}}),15000);
+    if(r.error){say(nice(r.error.message,'email'));return}
     email=v;$('#sent').textContent='Код отправлен на '+v;
     $('#stMail').hidden=true;$('#stCode').hidden=false;$('#code').value='';$('#code').focus();cool()}
-  catch(e){say(nice(e&&e.message))}finally{lock(false);if(!$('#stCode').hidden)$('#bResend').disabled=!!cd&&$('#bResend').textContent.indexOf('(')>0}}
+  catch(e){say(nice(e&&e.message,'email'))}finally{lock(false);if(!$('#stCode').hidden)$('#bResend').disabled=!!cd&&$('#bResend').textContent.indexOf('(')>0}}
 async function verify(){
-  if(busy)return;const t=$('#code').value.replace(/\s/g,'');
-  if(t.length<6){say('Введите код из письма.');return}
+  if(busy)return;if(!sb){say('Не загрузился модуль входа. Проверьте интернет.');return}
+  const t=$('#code').value.replace(/\s/g,'');
+  if(!/^\d{6}$/.test(t)){say('Введите 6 цифр из письма.');return}
   say('');lock(true);
-  try{const r=await sb.auth.verifyOtp({email,token:t,type:'email'});
-    if(r.error){say(nice(r.error.message));return}
+  try{const r=await tmo(sb.auth.verifyOtp({email,token:t,type:'email'}),15000);
+    if(r.error){say(nice(r.error.message,'otp'));return}
     go()}
-  catch(e){say(nice(e&&e.message))}finally{lock(false)}}
+  catch(e){say(nice(e&&e.message,'otp'))}finally{lock(false)}}
 $('#bSend').onclick=()=>send(false);
 $('#bResend').onclick=()=>send(true);
 $('#bVerify').onclick=verify;
@@ -120,11 +152,13 @@ $('#email').addEventListener('keydown',e=>{if(e.key==='Enter')send(false)});
 $('#code').addEventListener('keydown',e=>{if(e.key==='Enter')verify()});
 function initSb(){
   try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}})}catch(e){}
-  const ed=q.get('error_description')||new URLSearchParams(location.hash.slice(1)).get('error_description');if(ed)say(nice(ed.replace(/\+/g,' ')));
-  if(!sb)return;
+  const h=new URLSearchParams(location.hash.slice(1));
+  const ed=q.get('error_description')||h.get('error_description')||q.get('error')||h.get('error');if(ed)say(nice(ed.replace(/\+/g,' '),'oauth'));
+  if(!sb){say('Не загрузился модуль входа. Проверьте интернет и обновите страницу.');return}
   sb.auth.getSession().then(r=>{if(r.data&&r.data.session)go()}).catch(()=>{});
   sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))go()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSb);else initSb();
+addEventListener('pageshow',e=>{if(e.persisted){going=false;busy=false;lock(false)}});
 })();
 </script>
 </body>

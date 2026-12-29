@@ -1,4 +1,4 @@
-/* StreamControl UI clone — logic, routing, pages, animations */
+/* Stream Overlay — SPA-панель: логика, роутинг, страницы, анимации */
 (() => {
   'use strict';
 
@@ -90,8 +90,39 @@
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     flipH: '<path d="M12 3v18"/><path d="M9 7 4 17h5z"/><path d="M15 7l5 10h-5z"/>',
     flipV: '<path d="M3 12h18"/><path d="M7 9l10-5v5z"/><path d="M7 15l10 5v-5z"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    edit: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m13.5 7.5 3 3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor"/>',
   };
   const icon = (n, s = 20, cls = '') => `<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+
+  /* Иконки Tabler из разметки streamcontrol/index/index.html (папка index).
+     Залитые (*-filled) рендерятся через fill, контурные — через stroke. */
+  const TABLER = {
+    'microphone-filled': '<path d="M19 9a1 1 0 0 1 1 1a8 8 0 0 1 -6.999 7.938l-.001 2.062h3a1 1 0 0 1 0 2h-8a1 1 0 0 1 0 -2h3v-2.062a8 8 0 0 1 -7 -7.938a1 1 0 1 1 2 0a6 6 0 0 0 12 0a1 1 0 0 1 1 -1m-7 -8a4 4 0 0 1 4 4v5a4 4 0 1 1 -8 0v-5a4 4 0 0 1 4 -4"/>',
+    'volume': '<path d="M15 8a5 5 0 0 1 0 8 M17.7 5a9 9 0 0 1 0 14 M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/>',
+    'pencil-filled': '<path d="M12.085 6.5l5.415 5.415l-8.793 8.792a1 1 0 0 1 -.707 .293h-4a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 .293 -.707zm5.406 -2.698a3.828 3.828 0 0 1 1.716 6.405l-.292 .293l-5.415 -5.415l.293 -.292a3.83 3.83 0 0 1 3.698 -.991"/>',
+    'trash-filled': '<path d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007zm-10 4a1 1 0 0 0 -1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0 -1 -1m4 0a1 1 0 0 0 -1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0 -1 -1 M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005z"/>',
+    'settings-filled': '<path d="M14.647 4.081a.724 .724 0 0 0 1.08 .448c2.439 -1.485 5.23 1.305 3.745 3.744a.724 .724 0 0 0 .447 1.08c2.775 .673 2.775 4.62 0 5.294a.724 .724 0 0 0 -.448 1.08c1.485 2.439 -1.305 5.23 -3.744 3.745a.724 .724 0 0 0 -1.08 .447c-.673 2.775 -4.62 2.775 -5.294 0a.724 .724 0 0 0 -1.08 -.448c-2.439 1.485 -5.23 -1.305 -3.745 -3.744a.724 .724 0 0 0 -.447 -1.08c-2.775 -.673 -2.775 -4.62 0 -5.294a.724 .724 0 0 0 .448 -1.08c-1.485 -2.439 1.305 -5.23 3.744 -3.745a.722 .722 0 0 0 1.08 -.447c.673 -2.775 4.62 -2.775 5.294 0zm-2.647 4.919a3 3 0 1 0 0 6a3 3 0 0 0 0 -6"/>',
+    'plus-filled': '<path d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 0 1 0 2h-6v6a1 1 0 0 1 -2 0v-6h-6a1 1 0 0 1 0 -2h6v-6a1 1 0 0 1 1 -1"/>',
+    'search-filled': '<path d="M14 3.072a8 8 0 0 1 2.32 11.834l5.387 5.387a1 1 0 0 1 -1.414 1.414l-5.388 -5.387a8 8 0 1 1 -.905 -13.249"/>',
+    'selector': '<path d="M8 9l4 -4l4 4 M16 15l-4 4l-4 -4"/>',
+    'check-filled': '<path d="M20.707 6.293a1 1 0 0 1 0 1.414l-10 10a1 1 0 0 1 -1.414 0l-5 -5a1 1 0 0 1 1.414 -1.414l4.293 4.293l9.293 -9.293a1 1 0 0 1 1.414 0"/>',
+    'info-circle-filled': '<path d="M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z"/>',
+    'shield-check-filled': '<path d="M11.998 2l.118 .007l.059 .008l.061 .013l.111 .034a.993 .993 0 0 1 .217 .112l.104 .082l.255 .218a11 11 0 0 0 7.189 2.537l.342 -.01a1 1 0 0 1 1.005 .717a13 13 0 0 1 -9.208 16.25a1 1 0 0 1 -.502 0a13 13 0 0 1 -9.209 -16.25a1 1 0 0 1 1.005 -.717a11 11 0 0 0 7.531 -2.527l.263 -.225l.096 -.075a.993 .993 0 0 1 .217 -.112l.112 -.034a.97 .97 0 0 1 .119 -.021l.115 -.007zm3.71 7.293a1 1 0 0 0 -1.415 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z"/>',
+    'user-x': '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M6 21v-2a4 4 0 0 1 4 -4h3.5 M22 22l-5 -5 M17 22l5 -5"/>',
+    'forbid-2-filled': '<path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 4.953a1 1 0 0 0 -1.414 0l-6 6l-.083 .094a1 1 0 0 0 1.497 1.32l6 -6l.083 -.094a1 1 0 0 0 -.083 -1.32z"/>',
+    'language': '<path d="M9 6.371c0 4.418 -2.239 6.629 -5 6.629 M4 6.371h7 M5 9c0 2.144 2.252 3.908 6 4 M12 20l4 -9l4 9 M19.1 18h-6.2 M6.694 3l.793 .582"/>',
+    'arrow-right': '<path d="M5 12l14 0 M13 18l6 -6 M13 6l6 6"/>',
+    'chevrons-left': '<path d="M11 7l-5 5l5 5 M17 7l-5 5l5 5"/>',
+    'chevron-left': '<path d="M15 6l-6 6l6 6"/>',
+    'chevron-right-filled': '<path d="M9.707 5.293l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 1 1 -1.414 -1.414l5.293 -5.293l-5.293 -5.293a1 1 0 0 1 1.414 -1.414"/>',
+    'chevrons-right': '<path d="M7 7l5 5l-5 5 M13 7l5 5l-5 5"/>',
+  };
+  const iconT = (n, s = 20, cls = '') => {
+    const filled = /-filled$/.test(n);
+    return `<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="${filled ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABLER[n] || ''}</svg>`;
+  };
 
   /* ---------------- state ---------------- */
   const store = {
@@ -109,9 +140,16 @@
   const NAV = [
     { id: 'main', label: 'Главная', items: [
       { path: '/home', label: 'Дашборд', icon: 'home' },
-      { path: '/overlays', label: 'Оверлеи', icon: 'grid' },
+      { path: '/studio', label: 'Оверлеи', icon: 'grid' },
       { path: '/donations', label: 'Донаты', icon: 'dollar' },
       { path: '/statistics', label: 'Статистика', icon: 'image' },
+    ]},
+    /* Команды встроенной студии (studio.html в iframe) — как группа «Сцена» в новом app.html */
+    { id: 'scene', label: 'Сцена', items: [
+      { studio: 'ws', label: 'Стримеры', icon: 'monitor' },
+      { studio: 'layers', label: 'Сцены и слои', icon: 'layersFill' },
+      { studio: 'link', label: 'Ссылка для OBS', icon: 'link' },
+      { studio: 'fit', label: 'Вид', icon: 'compass' },
     ]},
     { id: 'widgets', label: 'Виджеты', items: [
       { path: '/widgets/chat', label: 'Чат', icon: 'chat' },
@@ -140,7 +178,9 @@
           <span class="chev">${icon('chevronRight', 16)}</span>
         </button>
         <div class="nav-body">
-          ${g.items.map(i => `<a class="nav-link" href="#${i.path}" data-path="${i.path}">${icon(i.icon)}<span>${i.label}</span></a>`).join('')}
+          ${g.items.map(i => i.studio
+            ? `<button class="nav-link nav-cmd" type="button" data-studio-cmd="${i.studio}">${icon(i.icon)}<span>${i.label}</span></button>`
+            : `<a class="nav-link" href="#${i.path}" data-path="${i.path}">${icon(i.icon)}<span>${i.label}</span></a>`).join('')}
         </div>
       </div>`).join('');
 
@@ -185,7 +225,7 @@
     </div>`;
 
   const quickActions = [
-    ['Оверлеи', 'grid', '/overlays'],
+    ['Оверлеи', 'grid', '/studio'],
     ['Облачный OBS', 'cloud', '/cloud'],
     ['Донаты', 'dollar', '/donations'],
     ['Статистика', 'image', '/statistics'],
@@ -201,12 +241,12 @@
           <h1 class="page-title">${greeting()}, ${store.user}</h1>
         </div>
         <div class="dash-top">
-          <div class="card tariff">
+          <div class="card bento tariff">
             <span class="chip solid t-chip">Тариф ${store.tariff}</span>
             <h2 class="t-title">Вам доступен весь базовый функционал</h2>
             <button class="btn brand lg" data-toast="Переход к тарифам — демо-режим">${icon('zap', 18)}<span>Повысить тариф</span></button>
           </div>
-          <div class="card streamer-card">
+          <div class="card bento streamer-card">
             <div class="streamer-row">
               <span class="big-ava">${icon('radar', 22)}</span>
               <div class="grow">
@@ -229,13 +269,13 @@
         </div>
 
         <div class="dash-grid">
-          <div class="card pad panel-min">
+          <div class="card bento pad panel-min">
             <div class="card-h"><span class="card-t">${icon('zap', 18)} Быстрые действия</span><span class="card-actions"><button class="icon-plain" data-menu="quick">${icon('more')}</button></span></div>
             <div class="quick-grid">
               ${quickActions.map(([label, ic, path]) => `<a class="quick" href="#${path}">${icon(ic)}<span>${label}</span></a>`).join('')}
             </div>
           </div>
-          <div class="card pad panel-min">
+          <div class="card bento pad panel-min">
             <div class="card-h"><span class="card-t">${icon('radar', 18)} Каналы</span><span class="card-actions"><button class="icon-plain" data-menu="channels">${icon('more')}</button></span></div>
             <div class="empty" style="margin:auto">
               <span class="e-ico">${icon('radar', 22)}</span>
@@ -246,7 +286,7 @@
         </div>
 
         <div class="dash-grid mt-12">
-          <div class="card pad">
+          <div class="card bento pad">
             <div class="card-h">
               <span class="card-t">${icon('chart', 18)} Статистика</span>
               <span class="card-actions"><a class="chip solid" href="#/statistics">Подробнее ${icon('external', 12)}</a><button class="icon-plain" data-menu="stats">${icon('more')}</button></span>
@@ -254,7 +294,7 @@
             <div class="stat-bars" id="dashBars"></div>
             <div class="stat-row"><span>Последние 14 дней</span><span>0 зрителей</span></div>
           </div>
-          <div class="card pad">
+          <div class="card bento pad">
             <div class="card-h"><span class="card-t">${icon('dollar', 18)} Тариф и лимиты</span><span class="card-actions"><button class="icon-plain" data-menu="tariff">${icon('more')}</button></span></div>
             <div class="small muted">Тариф стримера</div>
             <div style="font:700 26px/32px var(--font-head);color:#fff">${store.tariff}</div>
@@ -272,8 +312,6 @@
         }
       },
     }),
-
-    '/studio': () => ({ editor: true }),
 
     '/donations': () => ({
       title: 'Донаты',
@@ -467,7 +505,7 @@
             <div style="display:grid;gap:8px;border-radius:24px;background:rgba(255,255,255,.04);padding:24px">
               <label style="font-size:16px;font-weight:500;line-height:24px;color:rgba(255,255,255,.8)" for="chat-widget-link">Ссылка на чат для OBS</label>
               <div style="display:flex;align-items:center;gap:8px">
-                <input class="sc-input" id="chat-widget-link" readonly value="https://widgets.streamcontrol.io/chat/overllayplus" spellcheck="false" style="flex:1;min-width:0">
+                <input class="sc-input" id="chat-widget-link" readonly value="https://widgets.streamoverlay.io/chat/overllayplus" spellcheck="false" style="flex:1;min-width:0">
                 <button id="copyChat" aria-label="Скопировать" style="display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;padding:12px;background:rgba(255,255,255,.04);color:rgba(255,255,255,.6);transition:background-color .12s,color .12s,scale .12s">${icon('copy', 20)}</button>
               </div>
             </div>
@@ -498,47 +536,9 @@
     }),
 
     '/widgets/tts': () => ({
-      title: 'TTS',
-      html: `
-        <h1 class="page-title">TTS</h1>
-        <div class="gcard" style="display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:192px;margin-top:8px;padding:24px">
-          <div class="tts-slider-head">
-            <span class="tsh-t">Уровень громкости</span>
-            <span class="tsh-v"><span id="ttsVolVal">${store.ttsVolume}</span> <span style="color:rgba(255,255,255,.4)">%</span></span>
-          </div>
-          <div class="range" id="ttsRange" style="--p:${Math.round(store.ttsVolume / 1.5)}%">
-            <input type="range" min="0" max="150" value="${store.ttsVolume}" aria-label="Уровень громкости">
-          </div>
-        </div>
-        <div class="gcard" style="display:flex;flex-direction:column;gap:24px;min-height:320px;margin-top:8px;padding:24px">
-          <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">
-            <p style="margin:0;font-size:16px;font-weight:600;color:rgba(255,255,255,.8)">Пользовательские голоса</p>
-            <div style="flex:1;min-height:0;overflow-y:auto">
-              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:100%;text-align:center">
-                <span style="font-size:38px;line-height:44px" aria-hidden="true">👾</span>
-                <p style="margin:0;font-size:16px;font-weight:500;color:#fff">Пользовательских голосов пока нет</p>
-                <p style="margin:0;font-size:14px;line-height:24px;font-weight:500;color:rgba(255,255,255,.6)">Создайте первый голос из короткого образца речи.</p>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px">
-            <span style="font-size:14px;color:rgba(255,255,255,.6)">overlays.editor.planLimits.available</span>
-            <button class="sc-btn-brand" id="createVoice"><span>Создать голос</span></button>
-          </div>
-        </div>`,
-      after: () => {
-        const r = $('#ttsRange input');
-        const wrap = $('#ttsRange');
-        const out = $('#ttsVolVal');
-        const upd = () => {
-          store.ttsVolume = +r.value;
-          wrap.style.setProperty('--p', (+r.value / 150 * 100) + '%');
-          out.textContent = r.value;
-        };
-        r.addEventListener('input', upd);
-        upd();
-        $('#createVoice')?.addEventListener('click', openVoiceModal);
-      },
+      title: '',
+      html: voiceLibraryHtml(),
+      after: bindVoiceLibrary,
     }),
 
     '/auction': () => ({
@@ -680,7 +680,7 @@
             <div>
               <h2>OBS-плагин <span class="v">v0.2.7</span></h2>
               <p>Для стрим-ПК</p>
-              <div class="muted-line">overlays.editor.planLimits.available</div>
+              <div class="muted-line">Доступно на вашем тарифе</div>
             </div>
             <button class="btn brand" id="dlPlugin">${icon('download', 18)}<span>Скачать</span></button>
           </div>
@@ -696,17 +696,17 @@
               <div class="cam-box">${icon('users', 26)}</div>
             </div>
             <div class="plugin-panel">
-              <h4>StreamControl</h4>
+              <h4>Stream Overlay</h4>
               <div class="pl-row"><span class="dot-live" style="background:#df3939"></span><span style="color:var(--muted)">Канал:</span><span style="color:#fff">nightowl</span></div>
               <div class="pl-row small" style="color:var(--dim)">Оверлей:</div>
               <div class="pl-row"><div class="kv">${icon('image', 14)} <span>Just Chatting</span></div></div>
               <div class="pl-row"><span class="dot-live"></span><span style="color:#fff">Превью: в эфире</span></div>
               <div class="pl-row"><span class="dot-live"></span><span style="color:#fff">Ninja: в эфире</span></div>
-              <div class="pl-row"><div class="kv">ninja.streamcontrol.io/v/7f3a… <span class="right">${icon('copy', 14)}</span></div></div>
+              <div class="pl-row"><div class="kv">ninja.streamoverlay.io/v/7f3a… <span class="right">${icon('copy', 14)}</span></div></div>
               <div class="pl-row small" style="color:var(--dim);margin:10px 0 6px">Сетевая камера</div>
               <button class="btn brand block" style="height:38px">${icon('camera', 16)}<span>Включить сетевую камеру</span></button>
             </div>
-            <div class="plugin-foot"><span>StreamControl</span><span class="dot-live"></span><span>1080p60</span></div>
+            <div class="plugin-foot"><span>Stream Overlay</span><span class="dot-live"></span><span>1080p60</span></div>
           </div>
           <div class="benefits">
             ${[
@@ -843,10 +843,921 @@
 
   const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
+  /* ---------------- voice library (/widgets/tts) ---------------- */
+  const VL_PAGE_SIZE = 15;
+  const VL_STORAGE_KEY = 'sc-voice-library-v1';
+  const VL_CACHE_KEY = 'sc-voice-library-catalog-v3';
+  const VL_API_URL = 'https://ntts.fdev.team/api/v1/tts/speakers';
+
+  const VOICE_CATS = [
+    { id: 'all', label: 'Все' },
+    { id: 'streamers', label: 'Стримеры' },
+    { id: 'bloggers', label: 'Блогеры' },
+    { id: 'people', label: 'Популярные люди' },
+    { id: 'games', label: 'Игровые персонажи' },
+    { id: 'neural', label: 'Нейросети' },
+  ];
+
+  /* Глобальные замены слов из разметки streamcontrol/index (data-section="wordMappings"). */
+  const VL_GLOBAL_WORD_MAPPINGS = [
+    ['42', 'сорак ДВА'],
+    ['67', 'сыкс севен'],
+    ['7tv', 'севен тиви'],
+    ['brff', 'БЭ ЭР эфэф'],
+    ['bttv', 'Бэ тэтэ вэ'],
+    ['ffz', 'фэфэзэ'],
+    ['rr', 'дабл-ар'],
+    ['ue.bot', 'уебо́т'],
+    ['vk', 'вкантакте'],
+    ['yep', 'йоп'],
+    ['брфф', 'БЭ ЭР эфэф'],
+    ['вк', 'вкантакте'],
+    ['рр', 'дабл-ар'],
+    ['тг', 'тэгэЭ'],
+  ];
+
+  /* Снимок ответа /api/v1/tts/speakers: [name, description, source, gender, voice_type, speaker].
+     Используется до ответа API и как офлайн-фолбэк; при загрузке список обновляется из API. */
+  const VL_API_SNAPSHOT = [["Папич","Голос популярного стримера Папича","Media","male","human","papich"],["Бэбэй","Голос популярного стримера Бэбэя","Media","male","human","bebey"],["Дмитрий Пучков","","Media","male","human","puchkow"],["Мориарти","","Media","male","human","moriarti"],["Шарлотта","Голос виртуального ютубера Charlotte Ch","Media","female","human","charlotte"],["Планя","Голос виртуального ютубера Planya Ch","Media","female","human","planya"],["Мана","Голос виртуального ютубера Mana Renewal","Media","female","human","mana"],["Амина","Голос виртуального ютубера St. Amina Renewal","Media","female","human","amina"],["Джо Байден","Голос американского президента Джо Байдена","Media","male","human","biden"],["Барак Обама","Голос американского президента Барака Обамы","Media","male","human","obama"],["Дональд Трамп","Голос американского президента Дональда Трампа","Media","male","human","trump"],["Добакин","Голос начинающего диктора Добакина","Media","male","human","dbkn2"],["Хреноид","Голос начинающего диктора Хреноида","Media","male","human","xrenoid"],["PlayBoyzTV","Голос канала PlayBoyzTV","Media","male","human","playboyztv"],["Уоллес Брин","Голос персонажа Уоллес Брин из игры Half-Life 2","Half-Life 2","male","human","briman"],["Отец Григорий","Голос персонажа Отец Григорий из игры Half-Life 2","Half-Life 2","male","human","father_grigori"],["Доктор Кляйнер","Голос персонажа Доктор Кляйнер из игры Half-Life 2","Half-Life 2","male","human","kleiner"],["Джудит Моссман","Голос персонажа Джудит Моссман из игры Half-Life 2","Half-Life 2","female","human","mossman"],["Илай Вэнс","Голос персонажа Илай Вэнс из игры Half-Life 2","Half-Life 2","male","human","vance"],["Аликс Вэнс","Голос персонажа Аликс Вэнс из игры Half-Life 2","Half-Life 2","female","human","alyx"],["G-Man","Голос персонажа G-Man из игры Half-Life 2","Half-Life 2","male","human","gman"],["Барни Калхун","Голос персонажа Барни Калхун из игры Half-Life 2","Half-Life 2","male","human","barni"],["Неко-Арк","Голос персонажа Неко-Арк из Fate","Fate","female","human","neco"],["Неко-Арк 2","Голос персонажа Неко-Арк из Fate","Fate","female","human","neco_arc_2"],["Злая Неко-Арк","Злой голос персонажа Неко-Арк из Fate","Fate","female","human","angry_neco_arc"],["Житель","Голос персонажа Житель из игры Minecraft","Minecraft","male","human","villager"],["Сквидвард","Голос персонажа Сквидвард из мультфильма Губка Боб","Sponge Bob","male","human","squidward"],["SentryBot","Голос персонажа SentryBot из Fallout 3","Fallout 3","male","silicon","sentrybot"],["Мойра Браун","Голос персонажа Мойра Браун из Fallout 3","Fallout 3","female","human","moira_brown"],["Робер МакКриди","Голос персонажа Робер МакКриди из Fallout 3","Fallout 3","male","human","robert_maccready"],["Тридогнайт","Голос персонажа Тридогнайт из Fallout 3","Fallout 3","male","human","threedog"],["Тридогнайт Радио","Голос персонажа Тридогнайт версия по радио из Fallout 3","Fallout 3","male","human","threedog_radio"],["Мистер Помощник","Голос персонажа Мистер Помощник из Fallout 3","Fallout 3","male","silicon","mister_handy_fl3"],["Мистер Храбрец","Голос персонажа Мистер Храбрец из Fallout 3","Fallout 3","male","silicon","mister_gutsy_fl3"],["Джерико","Голос персонажа Джерико из Fallout 3","Fallout 3","male","human","jericho_fl3"],["Старейшина Лайонс","Голос персонажа Старейшина Лайонс из Fallout 3","Fallout 3","male","human","elder_lyons_fl3"],["Сара Лайонс","Голос персонажа Сара Лайонс из Fallout 3","Fallout 3","female","human","sarah_lyons_fl3"],["Колин Мориарти","Голос персонажа Колин Мориарти из Fallout 3","Fallout 3","male","human","colin_moriarty_fl3"],["Джон Генри Эдем","Голос персонажа Джон Генри Эдем из Fallout 3","Fallout 3","male","human","john_henry_eden_fl3"],["Супер-Мутант","Голос персонажа Супер-Мутант из Fallout 3","Fallout 3","male","human","super_mutant_fl3"],["Полина Морозова","Голос персонажа Полина Морозова из игры Tiny Bunny","Tiny Bunny","female","human","polina"],["Рома Пятифанов","Голос персонажа Рома Пятифанов из игры Tiny Bunny","Tiny Bunny","male","human","romka"],["Борис Петров","Голос персонажа Борис Петров из игры Tiny Bunny","Tiny Bunny","male","human","boris_petrov_father_tb"],["Карина Петрова","Голос персонажа Карина Петрова из игры Tiny Bunny","Tiny Bunny","female","human","karina_petrova_tb"],["Катя Смирнова","Голос персонажа Катя Смирнова из игры Tiny Bunny","Tiny Bunny","female","human","kate_smirnova_tb"],["Семён Бабурин","Голос персонажа Семён Бабурин из игры Tiny Bunny","Tiny Bunny","male","human","semen_baburin_tb"],["Лейтенант Тихонов","Голос персонажа Лейтенант Тихонов из игры Tiny Bunny","Tiny Bunny","male","human","tihonov_tb"],["Цицерон","Голос персонажа Цицерон из игры TES 5 Skyrim","TES 5 Skyrim","male","human","cicero"],["Шеогорат","Голос персонажа Шеогорат из игры TES 5 Skyrim","TES 5 Skyrim","male","human","sheogorath"],["Кодлак Белая Грива","Голос персонажа Кодлак Белая Грива из игры TES 5 Skyrim","TES 5 Skyrim","male","human","kodlakwhitemane"],["Каджит","Голос персонажа Каджит из игры TES 5 Skyrim","TES 5 Skyrim","male","human","khajiit"],["Эленвен","Голос персонажа Эленвен из игры TES 5 Skyrim","TES 5 Skyrim","female","human","elenwen"],["Тит Мид II","Голос персонажа Тит Мид II из игры TES 5 Skyrim","TES 5 Skyrim","male","human","emperor"],["Стражник","Голос Стражников из игры TES 5 Skyrim","TES 5 Skyrim","male","human","guard"],["Ворожея","Голос Ворожей из игры TES 5 Skyrim","TES 5 Skyrim","male","human","hagraven"],["Хермеус Мора","Голос персонажа Хермеус Мора из игры TES 5 Skyrim","TES 5 Skyrim","male","human","hermaeus_mora"],["Норд","Голос Нордов из игры TES 5 Skyrim","TES 5 Skyrim","male","human","nord"],["Ульфрик Буревестник","Голос персонажа Ульфрик Буревестник из игры TES 5 Skyrim","TES 5 Skyrim","male","human","ulfric"],["Астрид","Голос персонажа Астрид из игры TES 5 Skyrim","TES 5 Skyrim","female","human","astrid"],["Мавен Чёрный Вереск","Голос персонажа Мавен Чёрный Вереск из игры TES 5 Skyrim","TES 5 Skyrim","female","human","maven"],["Назир","Голос персонажа Назир из игры TES 5 Skyrim","TES 5 Skyrim","male","human","nazir"],["Женщина командир","Голос женских персонажей командиров из игры TES 5 Skyrim","TES 5 Skyrim","female","human","female_commander"],["Лорд Харкон","Голос персонажа Лорд Харкон из игры TES 5 Skyrim","TES 5 Skyrim","male","human","lord_harkon"],["Серана","Голос персонажа Серана из игры TES 5 Skyrim","TES 5 Skyrim","female","human","serana"],["GLaDOS","Голос персонажа GLaDOS из игры Portal 2","Portal 2","female","silicon","glados"],["Модуль Приключений","Голос персонажа Модуль Приключений из игры Portal 2","Portal 2","male","silicon","adventure_core"],["Модуль Фактов","Голос персонажа Модуль Фактов из игры Portal 2","Portal 2","male","silicon","fact_core"],["Модуль Космоса","Голос персонажа Модуль Космоса из игры Portal 2","Portal 2","male","silicon","space_core"],["Турель","Голос персонажа Турель из игры Portal 2","Portal 2","female","silicon","turret_floor"],["Геральт из Ривии","Голос персонажа Геральт из Ривии из игры The Witcher 3","The Witcher 3","male","human","geralt"],["Цирилла","Голос персонажа Цирилла из игры The Witcher 3","The Witcher 3","female","human","cirilla"],["Керис ан Крайт","Голос персонажа Керис ан Крайт из игры The Witcher 3","The Witcher 3","female","human","cerys"],["Ламберт","Голос персонажа Ламберт из игры The Witcher 3","The Witcher 3","male","human","lambert"],["Трисс","Голос персонажа Трисс из игры The Witcher 3","The Witcher 3","female","human","triss"],["Ковир Ноблеман","Голос персонажа Ковир Ноблеман из игры The Witcher 3","The Witcher 3","male","human","kovir_nobleman"],["Золтан Хивай","Голос персонажа Золтан Хивай из игры The Witcher 3","The Witcher 3","male","human","zoltan_chivay"],["Весемир","Голос персонажа Весемир из игры The Witcher 3","The Witcher 3","male","human","vesemir"],["Гильом де Лонфаль","Голос персонажа Гильом де Лонфаль из игры The Witcher 3","The Witcher 3","male","human","guillaume_de_launfal"],["Филиппа Эйльхарт","Голос персонажа Филиппа Эйльхарт из игры The Witcher 3","The Witcher 3","female","human","philippa_eilhart"],["Эвальд Борсоди","Голос персонажа Эвальд Борсоди из игры The Witcher 3","The Witcher 3","male","human","ewald_borsodi"],["Лютик","Голос персонажа Лютик из игры The Witcher 3","The Witcher 3","male","human","dandelion"],["Шани","Голос персонажа Шани из игры The Witcher 3","The Witcher 3","female","human","shani"],["Азир","Голос персонажа Азир из игры League of Legends","League of Legends","male","human","azir"],["Экко","Голос персонажа Экко из игры League of Legends","League of Legends","male","human","ekko"],["Твич","Голос персонажа Твич из игры League of Legends","League of Legends","male","human","twitch"],["Зиггс","Голос персонажа Зиггс из игры League of Legends","League of Legends","male","human","ziggs"],["Кэйтлин","Голос персонажа Кэйтлин из игры League of Legends","League of Legends","female","human","caitlyn"],["Артас Менетил","Голос персонажа Артас Менетил из игры Warcraft 3","Warcraft 3","male","human","arthas"],["Иллидан Ярость Бури","Голос персонажа Иллидан Ярость Бури из игры Warcraft 3","Warcraft 3","male","human","illidan"],["Рексар","Голос персонажа Рексар из игры Warcraft 3","Warcraft 3","male","human","rexxar"],["Вол'джин","Голос персонажа Вол'джин из игры Warcraft 3","Warcraft 3","male","human","voljin"],["Бандит","Голос персонажа Бандита из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","bandit"],["Лесник","Голос персонажа Лесник из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","forester"],["Сидорович","Голос персонажа Сидорович из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","sidorovich"],["Стрелок","Голос персонажа Стрелок из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","strelok"],["Трэйсер","Голос персонажа Трэйсер из игры Overwatch","Overwatch","female","human","tracer"],["Солдат","Голос персонажа Солдат из Team Fortress 2 из английской озвучки","Team Fortress 2","male","human","soldier"],["Инженер","Голос персонажа Инженер из игры Team Fortress 2","Team Fortress 2","male","human","engineer"],["Хэви","Голос персонажа Хэви из игры Team Fortress 2","Team Fortress 2","male","human","heavy"],["Медик","Голос персонажа Медик из игры Team Fortress 2","Team Fortress 2","male","human","medic"],["Подрывник","Голос персонажа Подрывник из игры Team Fortress 2","Team Fortress 2","male","human","demoman"],["Снайпер","Голос персонажа Снайпер из игры Team Fortress 2","Team Fortress 2","male","human","sniper"],["Шпион","Голос персонажа Шпион из игры Team Fortress 2","Team Fortress 2","male","human","spy"],["Каратель","Голос персонажа Каратель из игры The Punisher","The Punisher","male","human","punisher"],["Джонни Сильверхенд","Голос персонажа Джонни Сильверхенд из игры Cyberpunk 2077","Cyberpunk 2077","male","human","johnny"],["Панам Палмер","Голос персонажа Панам Палмер из игры Cyberpunk 2077","Cyberpunk 2077","female","human","panam"],["Ви","Голос персонажа Ви из игры Cyberpunk 2077","Cyberpunk 2077","female","human","v_female"],["Джуди Альварес","Голос персонажа Джуди Альварес из игры Cyberpunk 2077","Cyberpunk 2077","female","human","judy"],["Митч Андерсон","Голос персонажа Митч Андерсон из игры Cyberpunk 2077","Cyberpunk 2077","male","human","mitch"],["Скиппи","Голос персонажа Скиппи из игры Cyberpunk 2077","Cyberpunk 2077","male","silicon","skippy"],["Джеки Уэллс","Голос персонажа Джеки Уэллс из игры Cyberpunk 2077","Cyberpunk 2077","male","human","jackie"],["Майко Маэда","Голос персонажа Майко Маэда из игры Cyberpunk 2077","Cyberpunk 2077","female","human","maiko"],["Брендан","Голос персонажа Брендан из игры Cyberpunk 2077","Cyberpunk 2077","male","silicon","brendan"],["Нэнси Хартли","Голос персонажа Нэнси Хартли из игры Cyberpunk 2077","Cyberpunk 2077","female","human","nancy_hartley"],["Освальд Форрест","Голос персонажа Освальд Форрест из игры Cyberpunk 2077","Cyberpunk 2077","male","human","oswald_forrest"],["Стив Санчес","Голос персонажа Стив Санчес из игры Cyberpunk 2077","Cyberpunk 2077","male","human","steve"],["Сержант Дорнан","Голос персонажа Сержант Дорнан из игры Fallout 2","Fallout 2","male","human","dornan"],["Офицер Анклава","Голос персонажа Офицер Анклава из игры Fallout 2","Fallout 2","male","human","officer_enclave"],["Дик Ричардсон","Голос персонажа Ричард «Дик» Ричардсон из игры Fallout 2","Fallout 2","male","human","richardson"],["Бутч Харрис","Голос персонажа Бутч Харрис из игры Fallout 2","Fallout 2","male","human","butch"],["Маркус","Голос персонажа Маркус из игры Fallout 2","Fallout 2","male","human","marcus"],["Сулик","Голос персонажа Сулик из игры Fallout 2","Fallout 2","male","human","sulik"],["Майрон","Голос персонажа Майрон из игры Fallout 2","Fallout 2","male","human","myron"],["Добрая Талия","Голос персонажа Добрая Талия из игры Dungeons 3","Dungeons 3","female","human","good_thalya"],["Злая Талия","Голос персонажа Злая Талия из игры Dungeons 3","Dungeons 3","female","human","evil_thalya"],["Рассказчик","Голос персонажа Рассказчик из игры Dungeons 3","Dungeons 3","male","human","narrator_d3"],["Чувак","Голос персонажа Чувак из игры Postal 2","Postal 2","male","human","dude"],["Андуин Ринн","Голос персонажа Андуин Ринн из игры Hearthstone","Hearthstone","male","human","anduin"],["Бру'кан","Голос персонажа Бру'кан из игры Hearthstone","Hearthstone","male","human","brukan"],["Гаррош Адский Крик","Голос персонажа Гаррош Адский Крик из игры Hearthstone","Hearthstone","male","human","garrosh"],["Джайна Праудмур","Голос персонажа Джайна Праудмур из игры Hearthstone","Hearthstone","female","human","jaina"],["Утер Светоносный","Голос персонажа Утер Светоносный из игры Hearthstone","Hearthstone","male","human","uther_hs"],["Адъютант","Голос персонажа Адъютант из игры StarCraft 2","StarCraft 2","female","silicon","adjutant"],["Ариэль Хэнсон","Голос персонажа Ариэль Хэнсон из игры StarCraft 2","StarCraft 2","female","human","hanson"],["Бралик","Голос персонажа Бралик из игры StarCraft 2","StarCraft 2","male","human","bralik"],["Мэтт Хорнер","Голос персонажа Мэтт Хорнер из игры StarCraft 2","StarCraft 2","male","human","horner"],["Габриэль Тош","Голос персонажа Габриэль Тош из игры StarCraft 2","StarCraft 2","male","human","tosh"],["Тайкус Финдли","Голос персонажа Тайкус Финдли из игры StarCraft 2","StarCraft 2","male","human","tychus"],["Амит Таккар","Голос персонажа Амит Таккар из игры Hogwarts Legacy","Hogwarts Legacy","male","human","amitkakkar"],["Элеазар Фиг","Голос персонажа Элеазар Фиг из игры Hogwarts Legacy","Hogwarts Legacy","male","human","eleazarfig"],["Эрни Ларк","Голос персонажа Эрни Ларк из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ernielark"],["Игнатия Уайлдсмит","Голос персонажа Игнатия Уайлдсмит из игры Hogwarts Legacy","Hogwarts Legacy","female","human","ignatiaflootravel"],["Лодгок","Голос персонажа Лодгок из игры Hogwarts Legacy","Hogwarts Legacy","male","human","lodgok"],["Финеас Найджелус Блэк","Голос персонажа Финеас Найджелус Блэк из игры Hogwarts Legacy","Hogwarts Legacy","male","human","phineasblack"],["Ранрок","Голос персонажа Ранрок из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ranrak"],["Виктор Руквуд","Голос персонажа Виктор Руквуд из игры Hogwarts Legacy","Hogwarts Legacy","male","human","victorrookwood"],["Зенобия Ноук","Голос персонажа Зенобия Ноук из игры Hogwarts Legacy","Hogwarts Legacy","female","human","zenobianoke"],["Глэдвин Мун","Голос персонажа Глэдвин Мун из игры Hogwarts Legacy","Hogwarts Legacy","male","human","gladwinmoon"],["Матильда Уизли","Голос персонажа Матильда Уизли из игры Hogwarts Legacy","Hogwarts Legacy","female","human","matildaweasley"],["Натсай Онай","Голос персонажа Натсай Онай из игры Hogwarts Legacy","Hogwarts Legacy","female","human","natsaionai"],["Оминис Мракс","Голос персонажа Оминис Мракс из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ominisgaunt"],["Поппи Добринг","Голос персонажа Поппи Добринг из игры Hogwarts Legacy","Hogwarts Legacy","female","human","poppysweeting"],["Гоблин В","Голос персонажа Гоблин В из игры Hogwarts Legacy","Hogwarts Legacy","male","human","generic_goblin_c"],["Дина Гекат","Голос персонажа Дина Гекат из игры Hogwarts Legacy","Hogwarts Legacy","female","human","dinah_hecat"],["Эзоп Шарп","Голос персонажа Эзоп Шарп из игры Hogwarts Legacy","Hogwarts Legacy","male","human","aesop_sharp"],["Абрахам Ронен","Голос персонажа Абрахам Ронен из игры Hogwarts Legacy","Hogwarts Legacy","male","human","abraham_ronen"],["Саманта Дейл","Голос персонажа Саманта Дейл из игры Hogwarts Legacy","Hogwarts Legacy","female","human","samantha_dale"],["Сирона Райан","Голос персонажа Сирона Райан из игры Hogwarts Legacy","Hogwarts Legacy","female","human","sirona_ryan"],["Софрония Франклин","Голос персонажа Софрония Франклин из игры Hogwarts Legacy","Hogwarts Legacy","female","human","sophronia_franklin"],["Эверетт Клоптон","Голос персонажа Эверетт Клоптон из игры Hogwarts Legacy","Hogwarts Legacy","male","human","everett_clopton"],["Гоблин Б","Голос персонажа Гоблин Б из игры Hogwarts Legacy","Hogwarts Legacy","male","human","generic_goblin_b"],["Домовой эльф из святилища","Голос персонажа Домовой эльф из святилища из игры Hogwarts Legacy","Hogwarts Legacy","male","human","sanctuary_house_elf"],["Abaddon","Голос персонажа Abaddon из игры Dota 2","Dota 2","male","human","abaddon_dota_2"],["Achemist","Голос персонажа Achemist из игры Dota 2","Dota 2","male","human","alchemist_dota_2"],["Anti-Mage","Голос персонажа Anti-Mage из игры Dota 2","Dota 2","male","human","anti-mage_dota_2"],["Arc Warden","Голос персонажа Arc Warden из игры Dota 2","Dota 2","male","human","arc_warden_dota_2"],["Batrider","Голос персонажа Batrider из игры Dota 2","Dota 2","male","human","batrider_dota_2"],["Bloodseeker","Голос персонажа Bloodseeker из игры Dota 2","Dota 2","male","human","bloodseeker_dota_2"],["Bounty Hunter","Голос персонажа Bounty Hunter из игры Dota 2","Dota 2","male","human","bounty_hunter_dota_2"],["Bristleback","Голос персонажа Bristleback из игры Dota 2","Dota 2","male","human","bristleback_dota_2"],["Broodmother","Голос персонажа Broodmother из игры Dota 2","Dota 2","female","human","broodmother_dota_2"],["Centaur Warrunner","Голос персонажа Centaur Warrunner из игры Dota 2","Dota 2","male","human","centaur_warrunner_dota_2"],["Clinkz","Голос персонажа Clinkz из игры Dota 2","Dota 2","male","human","clinkz_dota_2"],["Clockwerk","Голос персонажа Clockwerk из игры Dota 2","Dota 2","male","human","clockwerk_dota_2"],["Crystal Maiden","Голос персонажа Crystal Maiden из игры Dota 2","Dota 2","female","human","crystal_maiden_dota_2"],["Dazzle","Голос персонажа Dazzle из игры Dota 2","Dota 2","male","human","dazzle_dota_2"],["Disruptor","Голос персонажа Disruptor из игры Dota 2","Dota 2","male","human","disruptor_dota_2"],["Doom","Голос персонажа Doom из игры Dota 2","Dota 2","male","human","doom_dota_2"],["Dragon Knight","Голос персонажа Dragon Knight из игры Dota 2","Dota 2","male","human","dragon_knight_dota_2"],["Dragon Knight Dragon","Голос персонажа Dragon Knight Dragon из игры Dota 2","Dota 2","male","human","dragon_knight_dragon_dota_2"],["Drow Ranger","Голос персонажа Drow Ranger из игры Dota 2","Dota 2","female","human","drow_ranger_dota_2"],["Earthshaker","Голос персонажа Earthshaker из игры Dota 2","Dota 2","male","human","earthshaker_dota_2"],["Ember Spirit","Голос персонажа Ember Spirit из игры Dota 2","Dota 2","male","human","ember_spirit_dota_2"],["Enigma","Голос персонажа Enigma из игры Dota 2","Dota 2","male","human","enigma_dota_2"],["Gyrocopter","Голос персонажа Gyrocopter из игры Dota 2","Dota 2","male","human","gyrocopter_dota_2"],["Huskar","Голос персонажа Huskar из игры Dota 2","Dota 2","male","human","huskar_dota_2"],["Invoker","Голос персонажа Invoker из игры Dota 2","Dota 2","male","human","invoker_dota_2"],["Juggernaut","Голос персонажа Juggernaut из игры Dota 2","Dota 2","male","human","juggernaut_dota_2"],["Keeper Of The Light","Голос персонажа Keeper Of The Light из игры Dota 2","Dota 2","male","human","keeper_of_the_light_dota_2"],["Kunkka","Голос персонажа Kunkka из игры Dota 2","Dota 2","male","human","kunkka_dota_2"],["Legion Commander Demon","Голос персонажа Legion Commander Demon из игры Dota 2","Dota 2","female","human","legion_commander_demon_dota_2"],["Legion Commander","Голос персонажа Legion Commander из игры Dota 2","Dota 2","female","human","legion_commander_dota_2"],["Lich","Голос персонажа Lich из игры Dota 2","Dota 2","male","human","lich_dota_2"],["Lina","Голос персонажа Lina из игры Dota 2","Dota 2","female","human","lina_dota_2"],["Luna","Голос персонажа Luna из игры Dota 2","Dota 2","female","human","luna_dota_2"],["Lycan","Голос персонажа Lycan из игры Dota 2","Dota 2","male","human","lycan_dota_2"],["Lycan Wolf","Голос персонажа Lycan Wolf из игры Dota 2","Dota 2","male","human","lycan_wolf_dota_2"],["Meepo","Голос персонажа Meepo из игры Dota 2","Dota 2","male","human","meepo_dota_2"],["Mirana","Голос персонажа Mirana из игры Dota 2","Dota 2","female","human","mirana_dota_2"],["Monkey King Crown","Голос персонажа Monkey King Crown из игры Dota 2","Dota 2","male","human","monkey_king_crown_dota_2"],["Monkey King","Голос персонажа Monkey King из игры Dota 2","Dota 2","male","human","monkey_king_dota_2"],["Necrophos","Голос персонажа Necrophos из игры Dota 2","Dota 2","male","human","necrophos_dota_2"],["Nyx Assassin","Голос персонажа Nyx Assassin из игры Dota 2","Dota 2","male","human","nyx_assassin_dota_2"],["Omniknight","Голос персонажа Omniknight из игры Dota 2","Dota 2","male","human","omniknight_dota_2"],["Outworld Destroyer","Голос персонажа Outworld Destroyer из игры Dota 2","Dota 2","male","human","outworld_destroyer_dota_2"],["Phantom Assassin Arcana","Голос персонажа Phantom Assassin Arcana из игры Dota 2","Dota 2","female","human","phantom_assassin_arcana_dota_2"],["Phantom Assassin","Голос персонажа Phantom Assassin из игры Dota 2","Dota 2","female","human","phantom_assassin_dota_2"],["Phantom Lancer","Голос персонажа Phantom Lancer из игры Dota 2","Dota 2","male","human","phantom_lancer_dota_2"],["Pudge","Голос персонажа Pudge из игры Dota 2","Dota 2","male","human","pudge_dota_2"],["Queen Of Pain","Голос персонажа Queen Of Pain из игры Dota 2","Dota 2","female","human","queen_of_pain_dota_2"],["Razor","Голос персонажа Razor из игры Dota 2","Dota 2","male","human","razor_dota_2"],["Riki","Голос персонажа Riki из игры Dota 2","Dota 2","male","human","riki_dota_2"],["Rubick","Голос персонажа Rubick из игры Dota 2","Dota 2","male","human","rubick_dota_2"],["Sand King","Голос персонажа Sand King из игры Dota 2","Dota 2","male","human","sand_king_dota_2"],["Shadow Fiend","Голос персонажа Shadow Fiend из игры Dota 2","Dota 2","male","human","shadow_fiend_dota_2"],["Shadow Shaman","Голос персонажа Shadow Shaman из игры Dota 2","Dota 2","male","human","shadow_shaman_dota_2"],["Skywrath Mage","Голос персонажа Skywrath Mage из игры Dota 2","Dota 2","male","human","skywrath_mage_dota_2"],["Slardar","Голос персонажа Slardar из игры Dota 2","Dota 2","male","human","slardar_dota_2"],["Slark","Голос персонажа Slark из игры Dota 2","Dota 2","male","human","slark_dota_2"],["Spirit Breaker","Голос персонажа Spirit Breaker из игры Dota 2","Dota 2","male","human","spirit_breaker_dota_2"],["Storm Spirit","Голос персонажа Storm Spirit из игры Dota 2","Dota 2","male","human","storm_spirit_dota_2"],["Sven","Голос персонажа Sven из игры Dota 2","Dota 2","male","human","sven_dota_2"],["Templar Assassin","Голос персонажа Templar Assassin из игры Dota 2","Dota 2","female","human","templar_assassin_dota_2"],["Tidehunter","Голос персонажа Tidehunter из игры Dota 2","Dota 2","male","human","tidehunter_dota_2"],["Treant Protector","Голос персонажа Treant Protector из игры Dota 2","Dota 2","male","human","treant_protector_dota_2"],["Underlord","Голос персонажа Underlord из игры Dota 2","Dota 2","male","human","underlord_dota_2"],["Ursa","Голос персонажа Ursa из игры Dota 2","Dota 2","male","human","ursa_dota_2"],["Windranger","Голос персонажа Windranger из игры Dota 2","Dota 2","female","human","windranger_dota_2"],["Winter Wyvern","Голос персонажа Winter Wyvern из игры Dota 2","Dota 2","female","human","winter_wyvern_dota_2"],["Witch Doctor","Голос персонажа Witch Doctor из игры Dota 2","Dota 2","male","human","witch_doctor_dota_2"],["Wraith King","Голос персонажа Wraith King из игры Dota 2","Dota 2","male","human","wraith_king_dota_2"],["Zeus","Голос персонажа Zeus из игры Dota 2","Dota 2","male","human","zeus_dota_2"],["Мита","Голос персонажа Мита из игры MiSide","MiSide","female","human","mita"],["Сонная Мита","Голос персонажа Сонная Мита из игры MiSide","MiSide","female","human","mitadream"],["Мита Призрак","Голос персонажа Мита Призрак из игры MiSide","MiSide","female","human","mitaghost"],["Добрая Мита","Голос персонажа Добрая Мита из игры MiSide","MiSide","female","human","mitakind"],["Коротковолосая Мита","Голос персонажа Коротковолосая Мита из игры MiSide","MiSide","female","human","mitashorthairs"],["Культисты Хаоса","Голос юнита Культисты Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_cultists_dow"],["Космодесантники Хаоса","Голос юнита Космодесантники Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_dow"],["Лорд Хаоса","Голос юнита Лорд Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_lord_dow"],["Колдун Хаоса","Голос юнита Колдун Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_sorceror_dow"],["Архон Тёмных Эльдар","Голос юнита Архон Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_archon_dow"],["Мандрагор Тёмных Эльдар","Голос юнита Мандрагор Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_mandrake_dow"],["Воин Тёмных Эльдар","Голос юнита Воин Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_warrior_dow"],["Ведьма Тёмных Эльдар","Голос юнита Ведьма Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","dark_eldar_wych_dow"],["Стражи Эльдар","Голос юнита Стражи Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_dow"],["Провидец Эльдар","Голос юнита Провидец Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_farseer_dow"],["Огненный Дракон Эльдар","Голос юнита Огненный Дракон Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_fire_dragon_dow"],["Колдун Эльдар","Голос юнита Колдун Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_warlock_dow"],["Ассасин Имперской Гвардии","Голос юнита Ассасин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_assassin_dow"],["Капитан Имперской Гвардии","Голос юнита Капитан Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_captain_dow"],["Комиссар Имперской Гвардии","Голос юнита Комиссар Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_commissar_dow"],["Техножрец Имперской Гвардии","Голос юнита Техножрец Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_enginseer_dow"],["Сержант Имперской Гвардии","Голос юнита Сержант Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_guardsman_sergeant_dow"],["Команда тяжёлого оружия Имперской Гвардии","Голос юнита Команда тяжёлого оружия Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_heavy_weapons_platoon_dow"],["Касркин Имперской Гвардии","Голос юнита Касркин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_karskin_dow"],["Огрин Имперской Гвардии","Голос юнита Огрин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_ogryn_dow"],["Священник Имперской Гвардии","Голос юнита Священник Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_priest_dow"],["Псайкер Имперской Гвардии","Голос юнита Псайкер Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_psyker_dow"],["Бойзы Орков","Голос юнита Бойзы Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_dow"],["Флэш Гитз и Нобы Орков","Голос юнитов Флэш Гитз и Нобы Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_flashgitznobs_dow"],["Гретчины Орков","Голос юнита Гретчины Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_grots_dow"],["Варбосс Орков","Голос юнита Варбосс Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_warboss_dow"],["Сестры Битвы","Голос юнита Сестры Битвы из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","sisters_battle_sister_dow"],["Миссионер Сестёр Битвы","Голос юнита Миссионер Сестёр Битвы из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","sisters_missionary_dow"],["Космодесантники 2","Голос юнита Космодесантники 2 из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_2_dow"],["Капеллан Космодесантников","Голос юнита Капеллан Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_chaplain_dow"],["Космодесантники","Голос юнита Космодесантники из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_dow"],["Командир Сил Космодесантников","Голос юнита Командир Сил Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_force_commander_dow"],["Библиарий Космодесантников","Голос юнита Библиарий Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_librarian_dow"],["Эфирный Тау","Голос юнита Эфирный Тау из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tau_ethereal_dow"],["Крууты Тау","Голос юнита Крууты Тау из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tau_kroot_dow"],["Инструкторша DOW","Женский голос инструктора из туториала игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","tutorial_f_dow"],["Инструктор DOW","Мужской голос из туториала игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tutorial_m_dow"],["Кингпин","Голос Кингпина из игры Kingpin: Life of Crime","Kingpin: Life of Crime","male","human","kingpin"]];
+
+  /* Популярность для голосов, которые есть в эталонной библиотеке; остальные получают
+     порядковый вес по позиции в каталоге API. */
+  const VL_FEATURED_POP = {
+    kleiner: 1100, glados: 198, papich: 175, puchkow: 170, geralt: 164,
+    trump: 143, biden: 136, obama: 130, bebey: 120, charlotte: 112,
+    planya: 105, mana: 98, amina: 92, moriarti: 86, playboyztv: 80,
+    threedog: 74, mister_handy_fl3: 68, sentrybot: 62, serana: 58,
+    cirilla: 54, triss: 50, dandelion: 46, villager: 42, soldier: 38,
+  };
+
+  /* Категории для голосов из раздела Media (стримеры, блогеры, известные люди). */
+  const VL_MEDIA_CATS = {
+    papich: 'streamers', bebey: 'streamers', playboyztv: 'streamers',
+    charlotte: 'bloggers', planya: 'bloggers', mana: 'bloggers', amina: 'bloggers',
+    dbkn2: 'bloggers', xrenoid: 'bloggers',
+    puchkow: 'people', moriarti: 'people', biden: 'people', obama: 'people', trump: 'people',
+  };
+
+  function vlMapApiVoice(v, i) {
+    const speakers = Array.isArray(v.speakers) ? v.speakers : (v.speaker ? [v.speaker] : []);
+    const speaker = String(speakers[0] || '').trim();
+    if (!speaker) return null;
+    const source = String(v.source || 'Media');
+    const gender = v.gender === 'female' ? 'female' : 'male';
+    const silicon = v.voice_type === 'silicon';
+    let cat;
+    if (source === 'Media') cat = VL_MEDIA_CATS[speaker] || 'bloggers';
+    else if (silicon) cat = 'neural';
+    else cat = 'games';
+    const rawDesc = String(v.description || '').trim();
+    const desc = source === 'Media'
+      ? (rawDesc || (gender === 'female' ? 'Женский голос' : 'Мужской голос'))
+      : (gender === 'female' ? 'Женский голос' : 'Мужской голос');
+    const pop = VL_FEATURED_POP[speaker] || Math.max(1, 180 - i);
+    return {
+      id: 'ntts-' + speaker,
+      speaker,
+      name: String(v.name || speaker),
+      desc,
+      author: source === 'Media' ? '/N/TTS · Media' : `/N/TTS · ${source}`,
+      source,
+      gender,
+      silicon,
+      pop,
+      cat,
+    };
+  }
+
+  function vlParseApiResponse(d) {
+    const voices = Array.isArray(d && d.voices) ? d.voices : (Array.isArray(d) ? d : []);
+    const out = [];
+    const seen = new Set();
+    voices.forEach((v, i) => {
+      const m = vlMapApiVoice(v, i);
+      if (m && !seen.has(m.speaker)) { seen.add(m.speaker); out.push(m); }
+    });
+    return out;
+  }
+
+  let vlCatalog = null;
+  let vlCatalogPromise = null;
+
+  function vlSeedCatalog() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(VL_CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length && cached.every(x => x && x.speaker && x.id)) return cached;
+    } catch (_) {}
+    return VL_API_SNAPSHOT.map((r, i) => vlMapApiVoice({
+      name: r[0], description: r[1], source: r[2], gender: r[3], voice_type: r[4], speakers: [r[5]],
+    }, i)).filter(Boolean);
+  }
+
+  function vlCatalogData() {
+    if (!vlCatalog) vlCatalog = vlSeedCatalog();
+    return vlCatalog;
+  }
+
+  function vlLoadCatalog() {
+    if (vlCatalogPromise) return vlCatalogPromise;
+    vlCatalogPromise = fetch(VL_API_URL, { cache: 'no-store' })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(d => {
+        const list = vlParseApiResponse(d);
+        if (!list.length) throw new Error('Пустой список голосов');
+        vlCatalog = list;
+        try { localStorage.setItem(VL_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+        return list;
+      })
+      .catch(() => null)
+      .finally(() => { vlCatalogPromise = null; });
+    return vlCatalogPromise;
+  }
+
+  let vlState = null;
+
+  function vlDefaultState() {
+    return {
+      enabled: {},
+      custom: [],
+      settings: {
+        command: 'tts',
+        defaultVoice: 'random',
+        volume: 75,
+        repeatSec: 5,
+        autoRoles: { all: true, mods: false, vip: false },
+        autoUsers: [],
+        autoStreamers: true,
+        ignoreReplies: true,
+        skipPrefixes: [],
+        accessRoles: { all: false, mods: true, vip: false },
+        allowedUsers: [],
+        ignoredUsers: [],
+        bannedWords: [],
+        globalWordMappings: true,
+        wordMappings: [],
+      },
+      ui: { tab: 'all', search: '', sort: 'popular', page: 1 },
+    };
+  }
+
+  function vlGetState() {
+    if (vlState) return vlState;
+    const base = vlDefaultState();
+    try {
+      const raw = localStorage.getItem(VL_STORAGE_KEY);
+      if (!raw) { vlState = base; return vlState; }
+      const d = JSON.parse(raw) || {};
+      const s = d.settings || {};
+      vlState = {
+        enabled: d.enabled && typeof d.enabled === 'object' ? d.enabled : {},
+        // демо-голос «Старый бог» больше не нужен — вычищаем его и из старых сохранений
+        custom: Array.isArray(d.custom) ? d.custom.filter(v => v && v.id !== 'staryi-bog') : base.custom,
+        settings: {
+          ...base.settings, ...s,
+          autoRoles: { ...base.settings.autoRoles, ...(s.autoRoles || {}) },
+          accessRoles: { ...base.settings.accessRoles, ...(s.accessRoles || {}) },
+          autoUsers: Array.isArray(s.autoUsers) ? s.autoUsers : [],
+          skipPrefixes: Array.isArray(s.skipPrefixes) ? s.skipPrefixes : [],
+          allowedUsers: Array.isArray(s.allowedUsers) ? s.allowedUsers : [],
+          ignoredUsers: Array.isArray(s.ignoredUsers) ? s.ignoredUsers : [],
+          bannedWords: Array.isArray(s.bannedWords) ? s.bannedWords : [],
+          globalWordMappings: s.globalWordMappings !== false,
+          wordMappings: Array.isArray(s.wordMappings)
+            ? s.wordMappings.filter(m => m && typeof m.from === 'string' && typeof m.to === 'string')
+            : [],
+        },
+        ui: { ...base.ui, ...(d.ui || {}) },
+      };
+    } catch (_) {
+      vlState = base;
+    }
+    return vlState;
+  }
+
+  function vlSave() {
+    try { localStorage.setItem(VL_STORAGE_KEY, JSON.stringify(vlGetState())); } catch (_) {}
+  }
+
+  function vlAll() {
+    const st = vlGetState();
+    return [...st.custom, ...vlCatalogData()];
+  }
+
+  function vlIsOn(v) {
+    return vlGetState().enabled[v.id] !== false;
+  }
+
+  function vlFormatPop(n) {
+    if (n >= 1000) return (Math.round(n / 100) / 10).toFixed(1).replace('.', ',') + '\u00a0тыс.';
+    return String(n);
+  }
+
+  function vlFiltered() {
+    const st = vlGetState();
+    const { tab, search, sort } = st.ui;
+    const q = String(search || '').trim().toLowerCase();
+    const list = vlAll().filter(v => {
+      if (tab !== 'all' && v.cat !== tab) return false;
+      if (!q) return true;
+      return `${v.name} ${v.desc || ''} ${v.author || ''} ${v.source || ''} ${v.speaker || ''} ${v.id}`.toLowerCase().includes(q);
+    });
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    else if (sort === 'new') list.sort((a, b) => (b.created || 0) - (a.created || 0) || (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (b.pop || 0) - (a.pop || 0));
+    else if (sort === 'category') list.sort((a, b) => a.cat.localeCompare(b.cat) || (b.pop || 0) - (a.pop || 0));
+    else list.sort((a, b) => (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (b.pop || 0) - (a.pop || 0));
+    return list;
+  }
+
+  function vlMetaHtml(v) {
+    const authorText = String(v.author || '').replace(/ \/ /g, ' · ');
+    if (!authorText) return '';
+    const isUsername = authorText.startsWith('@');
+    return `<p class="${isUsername ? 'vl-username' : 'vl-author'}" title="${escapeHtml(authorText)}">${escapeHtml(authorText)}</p>`;
+  }
+
+  function voiceCardHtml(v) {
+    const on = vlIsOn(v);
+    const canPreview = !!(v.speaker || v.previewUrl);
+    const pop = Math.max(0, +v.pop || 0);
+    const popTitle = `Озвучено сообщений: ${pop}`;
+    return `<article class="vl-card${on ? '' : ' off'}" data-vl-id="${escapeHtml(v.id)}">
+      <div class="vl-cover${canPreview ? '' : ' no-preview'}" data-vl-preview="${escapeHtml(v.id)}" role="button" tabindex="0" aria-label="Прослушать голос «${escapeHtml(v.name)}»">
+        <span class="vl-mic">${iconT('microphone-filled', 40)}</span>
+        ${canPreview ? `<span class="vl-play-ico">${icon('playFilled', 12)}</span>
+        <span class="vl-pause-ico">${icon('pause', 12)}</span>` : ''}
+      </div>
+      <div class="vl-badges">
+        ${v.custom ? `<span class="vl-badge custom" data-slot="tts-voice-custom">Кастом</span>` : ''}
+        <span class="vl-badge uses" data-slot="tts-voice-uses" title="${escapeHtml(popTitle)}" aria-label="${escapeHtml(popTitle)}">${iconT('volume', 14)}<span aria-hidden="true">${vlFormatPop(pop)}</span></span>
+      </div>
+      ${v.custom ? `<div class="vl-cover-actions">
+        <button class="vl-cover-btn" type="button" data-vl-edit="${escapeHtml(v.id)}" aria-label="Изменить голос «${escapeHtml(v.name)}»" title="Редактировать">${iconT('pencil-filled', 16)}</button>
+        <button class="vl-cover-btn danger" type="button" data-vl-delete="${escapeHtml(v.id)}" aria-label="Удалить голос «${escapeHtml(v.name)}»" title="Удалить">${iconT('trash-filled', 16)}</button>
+      </div>` : ''}
+      <div class="vl-info">
+        <h3 class="vl-name" title="${escapeHtml(v.name)}">${escapeHtml(v.name)}</h3>
+        ${v.desc ? `<p class="vl-desc" title="${escapeHtml(v.desc)}">${escapeHtml(v.desc)}</p>` : ''}
+      </div>
+      <div class="vl-foot">
+        <div class="vl-foot-meta">${vlMetaHtml(v)}</div>
+        <button class="sc-switch${on ? ' on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="${on ? 'Выключить' : 'Включить'} голос «${escapeHtml(v.name)}»" data-vl-toggle="${escapeHtml(v.id)}"></button>
+      </div>
+    </article>`;
+  }
+
+  /* ---------------- реальный синтез /N/TTS для прослушивания ---------------- */
+  const NTTS_BASE = 'https://ntts.fdev.team';
+  const NTTS_WASM_URL = NTTS_BASE + '/_app/immutable/assets/hashwx.DwdtTlyk.wasm';
+  const NTTS_WORKER_SRC = 'let M=null;function hb(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}function cc(a,b){const c=new Uint8Array(a.length+b.length);c.set(a);c.set(b,a.length);return c}self.onmessage=async function(ev){const d=ev.data;try{const x=(await WebAssembly.instantiate(d.module,{})).exports;const ctx=x.hashwx_alloc(1),seed=x.hashwx_seed(ctx),regs=x.hashwx_registers(ctx),mem=x.hashwx_memory(ctx);const T=BigInt(d.target),A=BigInt(d.attempts),cb=hb(d.challenge);for(let u=0n;;u++){const b=new Uint8Array(8);new DataView(b.buffer).setBigUint64(0,u,true);const dg=new Uint8Array(await crypto.subtle.digest("SHA-256",cc(cb,b)));new Uint8Array(x.memory.buffer,seed,32).set(dg);x.hashwx_make(ctx,seed);const mb=new Uint8Array(x.memory.buffer,x.hashwx_module(ctx),x.hashwx_module_size(ctx));const nested=new WebAssembly.Instance(new WebAssembly.Module(mb),{env:{memory:x.memory}}).exports.exec;const base=u*A;for(let o=0n;o<A;o++){const n=base+o;x.hashwx_exec_begin(ctx,n);nested(regs,mem);if(BigInt.asUintN(64,BigInt(x.hashwx_exec_final(ctx)))<T){self.postMessage({solution:n.toString()});return}}}}catch(e){self.postMessage({error:String(e&&e.message||e)})}};';
+  const vlNttsCache = new Map();
+  let vlNttsWorkerUrl = '', vlNttsModuleP = null, vlNttsState = null, vlNttsStateAt = 0;
+
+  function vlNttsCompile() {
+    if (!vlNttsModuleP) {
+      vlNttsModuleP = fetch(NTTS_WASM_URL, { cache: 'force-cache' })
+        .then(r => { if (!r.ok) throw new Error('wasm ' + r.status); return r.arrayBuffer(); })
+        .then(b => WebAssembly.compile(b))
+        .catch(e => { vlNttsModuleP = null; throw e; });
+    }
+    return vlNttsModuleP;
+  }
+  function vlNttsWorker() {
+    if (!vlNttsWorkerUrl) vlNttsWorkerUrl = URL.createObjectURL(new Blob([NTTS_WORKER_SRC], { type: 'text/javascript' }));
+    return vlNttsWorkerUrl;
+  }
+  async function vlNttsStatus(force) {
+    if (!force && vlNttsState && Date.now() - vlNttsStateAt < 60000) return vlNttsState;
+    try {
+      const r = await fetch(NTTS_BASE + '/api/v1/tts/free/status', { cache: 'no-store' });
+      if (!r.ok) throw new Error('status ' + r.status);
+      vlNttsState = (await r.json()).data || null;
+    } catch (e) { vlNttsState = null; }
+    vlNttsStateAt = Date.now();
+    return vlNttsState;
+  }
+  async function vlNttsSolve(challenges, target, attempts) {
+    const module = await vlNttsCompile();
+    const url = vlNttsWorker();
+    return await Promise.all(challenges.map(ch => new Promise((resolve, reject) => {
+      let w;
+      try { w = new Worker(url); } catch (e) { reject(e); return; }
+      w.onmessage = ev => { try { w.terminate(); } catch (_) {}; ev.data && ev.data.solution ? resolve(ev.data.solution) : reject(new Error((ev.data && ev.data.error) || 'solver')); };
+      w.onerror = () => { try { w.terminate(); } catch (_) {}; reject(new Error('worker')); };
+      try { w.postMessage({ module, challenge: ch, target, attempts }); } catch (e) { try { w.terminate(); } catch (_) {}; reject(e); }
+    })));
+  }
+  async function vlNttsGenerate(text, speaker) {
+    if ([...text].length > 170) throw new Error('текст длиннее 170 символов');
+    const st = await vlNttsStatus(false);
+    if (!st || !st.enabled || !st.available) throw new Error('гостевой режим недоступен');
+    const cr = await fetch(NTTS_BASE + '/api/v1/tts/free/challenge?chars=' + [...text].length, { cache: 'no-store' });
+    if (!cr.ok) throw new Error('challenge ' + cr.status);
+    const d = (await cr.json()).data;
+    const sols = await vlNttsSolve(d.challenges, d.target, d.attempts);
+    const u = new URL(NTTS_BASE + '/api/v1/tts/free');
+    u.searchParams.set('speaker', speaker);
+    u.searchParams.set('text', text);
+    u.searchParams.set('ext', 'ogg');
+    const r = await fetch(u, { headers: { 'X-Work-Token': d.token, 'X-Work-Solution': sols.join(',') } });
+    if (!r.ok) throw new Error('tts ' + r.status);
+    return URL.createObjectURL(await r.blob());
+  }
+  function vlNttsAudio(text, speaker) {
+    const key = speaker + '\n' + text;
+    let p = vlNttsCache.get(key);
+    if (p) return p;
+    p = vlNttsGenerate(text, speaker).catch(e => { vlNttsCache.delete(key); throw e; });
+    vlNttsCache.set(key, p);
+    if (vlNttsCache.size > 30) vlNttsCache.delete(vlNttsCache.keys().next().value);
+    return p;
+  }
+
+  let vlAudio = null;
+  let vlSpeakingId = null;
+  function vlSyncPlaying() {
+    $$('.vl-cover[data-vl-preview]').forEach(c => c.classList.toggle('playing', c.dataset.vlPreview === vlSpeakingId));
+  }
+  function vlStopPreview() {
+    if (vlAudio) {
+      try { vlAudio.pause(); } catch (_) {}
+      vlAudio.onended = vlAudio.onerror = null;
+      vlAudio = null;
+    }
+    vlSpeakingId = null;
+    vlSyncPlaying();
+  }
+  function vlPreviewVoice(v) {
+    if (!v.speaker) {
+      toast('У кастомного голоса пока нет образца речи', true);
+      return;
+    }
+    const id = v.id;
+    if (vlSpeakingId === id) { vlStopPreview(); return; }
+    vlStopPreview();
+    vlSpeakingId = id;
+    vlSyncPlaying();
+    const text = `Привет! Это голос ${v.name}.`.slice(0, 170);
+    vlNttsAudio(text, v.speaker).then(url => {
+      if (vlSpeakingId !== id) return;
+      const a = new Audio(url);
+      vlAudio = a;
+      a.onended = () => { if (vlAudio === a) { vlAudio = null; vlSpeakingId = null; vlSyncPlaying(); } };
+      a.onerror = () => {
+        if (vlAudio === a) { vlAudio = null; vlSpeakingId = null; vlSyncPlaying(); }
+        toast('Не удалось воспроизвести голос', true);
+      };
+      return a.play();
+    }).catch(err => {
+      if (vlSpeakingId === id) { vlSpeakingId = null; vlSyncPlaying(); }
+      toast('N/TTS: ' + ((err && err.message) || 'ошибка синтеза'), true);
+    });
+  }
+
+  function vlRoleChecks(group, roles) {
+    return ['all', 'mods', 'vip'].map(r => {
+      const label = r === 'all' ? 'Все' : r === 'mods' ? 'Модераторы' : 'VIP';
+      const dim = r !== 'all' && roles.all;
+      const on = r === 'all' ? roles.all : (!roles.all && !!roles[r]);
+      return `<button type="button" class="vl-check${on ? ' on' : ''}${dim ? ' dim' : ''}" data-vl-role-group="${group}" data-vl-role="${r}" role="checkbox" aria-checked="${on}"><span class="vl-box">${iconT('check-filled', 14)}</span><span>${label}</span></button>`;
+    }).join('');
+  }
+
+  function vlUserChips(arr, kind) {
+    const isUserList = kind === 'autoUsers' || kind === 'allowedUsers';
+    if (!arr.length) return `<span class="vl-list-empty">${isUserList ? 'Пользователи ещё не добавлены.' : 'Список пуст.'}</span>`;
+    return `<div class="vl-chips">${arr.map(x => `<span class="vl-chipx"><span>${escapeHtml(x)}</span><button type="button" data-vl-remove="${kind}" data-vl-value="${escapeHtml(x)}" aria-label="Удалить ${escapeHtml(x)}">${icon('x', 10)}</button></span>`).join('')}</div>`;
+  }
+
+  function vlMappingsHtml(arr) {
+    if (!arr.length) return `<span class="vl-list-empty">Своих замен пока нет.</span>`;
+    return `<div class="vl-chips">${arr.map(m => `<span class="vl-chipx"><span title="${escapeHtml(m.from)} → ${escapeHtml(m.to)}">${escapeHtml(m.from)} → ${escapeHtml(m.to)}</span><button type="button" data-vl-remove="wordMappings" data-vl-value="${escapeHtml(m.from)}" aria-label="Удалить замену ${escapeHtml(m.from)}">${icon('x', 10)}</button></span>`).join('')}</div>`;
+  }
+
+  function vlGlobalMappingsHtml(enabled) {
+    return `<div class="vl-map-pills${enabled ? '' : ' off'}" aria-label="Глобальные замены слов">${VL_GLOBAL_WORD_MAPPINGS.map(([from, to]) => `<span class="vl-map-pill" title="${escapeHtml(from)} → ${escapeHtml(to)}"><span class="vl-map-pair"><span class="vl-pill-from">${escapeHtml(from)}</span>${iconT('arrow-right', 12)}<span class="vl-pill-to">${escapeHtml(to)}</span></span></span>`).join('')}</div>`;
+  }
+
+  function renderVlSideHtml() {
+    const st = vlGetState();
+    const s = st.settings;
+    const enabledVoices = vlAll().filter(vlIsOn).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    const def = s.defaultVoice || 'random';
+    const defVal = def === 'random' || enabledVoices.some(v => v.id === def) ? def : 'random';
+    const voiceOpts = `<option value="random"${defVal === 'random' ? ' selected' : ''}>Случайный голос</option>` +
+      enabledVoices.map(v => `<option value="${escapeHtml(v.id)}"${defVal === v.id ? ' selected' : ''}>${escapeHtml(v.name)}</option>`).join('');
+    const vol = Math.max(0, Math.min(150, +s.volume || 0));
+    const volPct = (vol / 150 * 100).toFixed(2);
+    const repeat = Math.max(0, Math.min(3600, Math.round(+s.repeatSec || 0)));
+
+    return `
+      <section class="vl-panel gcard" data-section="general">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${iconT('settings-filled', 20)}</span><h2>Основные</h2></div>
+        <div class="vl-field">
+          <label for="vlCmd">Команда TTS</label>
+          <div class="vl-cmd">
+            <span class="vl-cmd-bang" aria-hidden="true">!</span>
+            <input id="vlCmd" value="${escapeHtml(s.command || 'tts')}" maxlength="12" spellcheck="false" autocomplete="off" placeholder="tts" aria-label="Команда TTS" style="width:${Math.max(22, (s.command || 'tts').length * 9 + 4)}px">
+            <span class="vl-cmd-tag">это сообщение будет озвучено</span>
+          </div>
+        </div>
+        <div class="vl-field">
+          <label for="vlDefaultVoice">Голос по умолчанию</label>
+          <div class="chat-select-wrap"><select id="vlDefaultVoice">${voiceOpts}</select></div>
+        </div>
+        <div class="vl-field">
+          <div class="vl-range-head"><label for="vlVolume">Громкость по умолчанию</label><span id="vlVolumeVal">${vol}%</span></div>
+          <div class="range vl-range" id="vlVolumeRange" style="--p:${volPct}%">
+            <input type="range" id="vlVolume" min="0" max="150" step="1" value="${vol}" aria-label="Громкость по умолчанию">
+          </div>
+        </div>
+        <div class="vl-field">
+          <label for="vlRepeat">Защита от повтора, секунд</label>
+          <input class="sc-input vl-num" id="vlRepeat" type="number" inputmode="numeric" min="0" max="3600" step="1" value="${repeat}" aria-label="Защита от повтора, секунд">
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="automatic">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${iconT('volume', 20)}</span><h2>Автоозвучивание</h2></div>
+        <div class="vl-field">
+          <div class="vl-label">Автоматически озвучивать</div>
+          <div class="vl-checks">${vlRoleChecks('autoRoles', s.autoRoles)}</div>
+        </div>
+        <div class="vl-row">
+          <div class="vl-row-head">
+            <div class="vl-row-t vl-h4">Автоматически озвучивать пользователей</div>
+            <button class="vl-add" type="button" data-vl-add="autoUsers">${iconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.autoUsers, 'autoUsers')}
+        </div>
+        <div class="vl-toggle-row">
+          <span>Автоматически озвучивать стримеров <span class="vl-info-ico" title="Стримеры из библиотеки голосов (голоса в категории «Стримеры» с ником) озвучиваются своим голосом, когда пишут в чат, даже если их нет в списках выше.">${iconT('info-circle-filled', 16)}</span></span>
+          <button class="sc-switch${s.autoStreamers ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.autoStreamers}" data-vl-switch="autoStreamers" aria-label="Автоматически озвучивать стримеров"></button>
+        </div>
+        <div class="vl-toggle-row">
+          <span>Игнорировать ответы <span class="vl-info-ico" title="Автоозвучивание пропускает сообщения, которые отвечают на другое сообщение в чате.">${iconT('info-circle-filled', 16)}</span></span>
+          <button class="sc-switch${s.ignoreReplies ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.ignoreReplies}" data-vl-switch="ignoreReplies" aria-label="Игнорировать ответы"></button>
+        </div>
+        <div class="vl-row">
+          <div class="vl-row-t">Не озвучивать, если начинается с <span class="vl-info-ico" title="Сообщения с таким началом не озвучиваются автоматически. Например, «!» убирает команды других ботов. Команда TTS продолжает работать.">${iconT('info-circle-filled', 16)}</span></div>
+          <div class="vl-add-line">
+            <input class="sc-input" id="vlPrefixInput" type="text" maxlength="100" placeholder="Например, !" spellcheck="false" autocomplete="off" aria-label="Не озвучивать, если начинается с">
+            <button class="vl-add" type="button" data-vl-add="skipPrefixes">${iconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.skipPrefixes, 'skipPrefixes')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="allowed">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${iconT('shield-check-filled', 20)}</span><h2>Доступ к команде</h2></div>
+        <div class="vl-field">
+          <div class="vl-label">Кому разрешена команда</div>
+          <div class="vl-checks">${vlRoleChecks('accessRoles', s.accessRoles)}</div>
+        </div>
+        <div class="vl-row">
+          <div class="vl-row-head">
+            <div class="vl-row-t vl-h4">Разрешено использовать TTS</div>
+            <button class="vl-add" type="button" data-vl-add="allowedUsers">${iconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.allowedUsers, 'allowedUsers')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="ignoredUsers">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${iconT('user-x', 20)}</span><h2>Игнорируемые пользователи</h2></div>
+        <div class="vl-row">
+          <div class="vl-add-line">
+            <input class="sc-input" id="vlIgnoredInput" type="text" maxlength="100" placeholder="Введите ник" spellcheck="false" autocomplete="off" aria-label="Введите ник">
+            <button class="vl-add" type="button" data-vl-add="ignoredUsers">${iconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.ignoredUsers, 'ignoredUsers')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="bannedWords">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${iconT('forbid-2-filled', 20)}</span><h2>Запрещённые слова</h2></div>
+        <div class="vl-row">
+          <div class="vl-add-line">
+            <input class="sc-input" id="vlBannedInput" type="text" maxlength="100" placeholder="Введите слово" spellcheck="false" autocomplete="off" aria-label="Введите слово">
+            <button class="vl-add" type="button" data-vl-add="bannedWords">${iconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.bannedWords, 'bannedWords')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="wordMappings">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${iconT('language', 20)}</span><h2>Замены слов</h2></div>
+        <div class="vl-field">
+          <div class="vl-toggle-row">
+            <span>Использовать глобальные замены <span class="vl-info-ico" title="Замены, которые Stream Overlay задал для всех. Своя замена для того же слова важнее.">${iconT('info-circle-filled', 16)}</span></span>
+            <button class="sc-switch${s.globalWordMappings ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.globalWordMappings}" data-vl-switch="globalWordMappings" aria-label="Использовать глобальные замены"></button>
+          </div>
+          ${vlGlobalMappingsHtml(s.globalWordMappings)}
+        </div>
+        <form class="vl-map-form" id="vlMapForm">
+          <input class="sc-input" id="vlMapFrom" type="text" maxlength="60" placeholder="Слово" spellcheck="false" autocomplete="off" aria-label="Слово">
+          <input class="sc-input" id="vlMapTo" type="text" maxlength="100" placeholder="Как произносить" spellcheck="false" autocomplete="off" aria-label="Как произносить">
+          <button class="vl-add" type="submit">${iconT('plus-filled', 16)}Добавить</button>
+        </form>
+        ${vlMappingsHtml(s.wordMappings)}
+      </section>`;
+  }
+
+  function vlRefreshSide() {
+    const side = $('#vlSide');
+    if (side) side.innerHTML = renderVlSideHtml();
+  }
+
+  function openVlAddPopover(anchor, kind) {
+    const isAuto = kind === 'autoUsers';
+    const title = isAuto ? 'Автоматически озвучивать' : 'Разрешено использовать TTS';
+    const el = popover(anchor, `
+      <div class="pop-title">${title}</div>
+      <div class="vl-pop-add">
+        <input class="sc-input vl-pop-input" type="text" maxlength="32" placeholder="Ник на Twitch" spellcheck="false" autocomplete="off" aria-label="Ник на Twitch">
+        <button class="btn brand sm vl-pop-btn" type="button">Добавить</button>
+      </div>`, 'right');
+    const input = $('.vl-pop-input', el);
+    const add = () => {
+      const raw = input.value.trim().replace(/^@+/, '');
+      if (!raw) { input.focus(); return; }
+      const st = vlGetState();
+      const arr = isAuto ? st.settings.autoUsers : st.settings.allowedUsers;
+      if (arr.includes(raw)) { toast('Пользователь уже в списке', true); return; }
+      arr.push(raw);
+      vlSave();
+      closePopover();
+      vlRefreshSide();
+      toast(`Пользователь @${raw} добавлен`);
+    };
+    $('.vl-pop-btn', el).addEventListener('click', add);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    setTimeout(() => input.focus(), 40);
+  }
+
+  function voiceLibraryHtml() {
+    const st = vlGetState();
+    const { tab, search, sort } = st.ui;
+    const sortOpts = [
+      ['popular', 'По популярности'],
+      ['name', 'По алфавиту'],
+      ['new', 'Сначала новые'],
+      ['category', 'По категории'],
+    ];
+    return `
+      <div class="vl-layout">
+        <section class="vl-main gcard">
+          <div class="vl-head">
+            <h1 class="page-title vl-title">Библиотека голосов</h1>
+            <button class="sc-btn-brand vl-create" id="vlCreate" type="button"><span>${iconT('plus-filled', 16)}Создать голос</span></button>
+          </div>
+          <div class="vl-toolbar">
+            <div class="vl-count-wrap">
+              <span class="vl-count" id="vlCount"></span>
+              <button class="vl-link" id="vlToggleAll" type="button"></button>
+            </div>
+            <div class="vl-tools">
+              <label class="vl-search">${iconT('search-filled', 16)}<input id="vlSearch" type="search" placeholder="Найти голос" value="${escapeHtml(search || '')}" autocomplete="off" spellcheck="false" aria-label="Найти голос"></label>
+              <div class="vl-sort">
+                <select id="vlSort" aria-label="Сортировка голосов">
+                  ${sortOpts.map(([val, label]) => `<option value="${val}"${sort === val ? ' selected' : ''}>${label}</option>`).join('')}
+                </select>
+                ${iconT('selector', 24, 'vl-sort-chev')}
+              </div>
+            </div>
+          </div>
+          <div class="vl-tabs" id="vlTabs" role="tablist" aria-label="Категории голосов">
+            ${VOICE_CATS.map(c => `<button type="button" role="tab" data-vl-tab="${c.id}" class="${tab === c.id ? 'on' : ''}" aria-selected="${tab === c.id}">${c.label}</button>`).join('')}
+          </div>
+          <div class="vl-grid" id="vlGrid"></div>
+          <div class="vl-empty" id="vlEmpty">
+            <span class="e-ico">${iconT('microphone-filled', 24)}</span>
+            <div class="e-t">Голоса не найдены</div>
+            <div class="e-d" id="vlEmptyDesc">Попробуйте изменить запрос или сбросить фильтр.</div>
+          </div>
+          <div class="vl-pager" id="vlPager"></div>
+        </section>
+        <aside class="vl-side" id="vlSide">${renderVlSideHtml()}</aside>
+      </div>`;
+  }
+
+  function bindVoiceLibrary() {
+    const root = $('#page');
+    const grid = $('#vlGrid', root);
+    const pager = $('#vlPager', root);
+    const side = $('#vlSide', root);
+    const search = $('#vlSearch', root);
+    const sort = $('#vlSort', root);
+    const tabs = $('#vlTabs', root);
+    if (!grid || !side) return;
+
+    const render = () => {
+      const st = vlGetState();
+      const all = vlAll();
+      const onCount = all.filter(vlIsOn).length;
+      const countEl = $('#vlCount', root);
+      if (countEl) countEl.textContent = `Включено ${onCount} из ${all.length}`;
+      const toggleAll = $('#vlToggleAll', root);
+      if (toggleAll) toggleAll.textContent = onCount > 0 ? 'Выключить все' : 'Включить все';
+      $$('[data-vl-tab]', tabs).forEach(b => {
+        const on = b.dataset.vlTab === st.ui.tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      const list = vlFiltered();
+      const pages = Math.max(1, Math.ceil(list.length / VL_PAGE_SIZE));
+      if (st.ui.page > pages) st.ui.page = pages;
+      if (st.ui.page < 1) st.ui.page = 1;
+      const pageList = list.slice((st.ui.page - 1) * VL_PAGE_SIZE, st.ui.page * VL_PAGE_SIZE);
+      grid.innerHTML = pageList.map(voiceCardHtml).join('');
+      grid.style.display = pageList.length ? '' : 'none';
+      const empty = $('#vlEmpty', root);
+      if (empty) empty.classList.toggle('show', !pageList.length);
+      const emptyD = $('#vlEmptyDesc', root);
+      if (emptyD && !pageList.length) {
+        emptyD.textContent = String(st.ui.search || '').trim() ? 'Попробуйте изменить запрос или сбросить фильтр.' : 'В этой категории пока нет голосов.';
+      }
+      pager.innerHTML = `
+        <span class="vl-page-label">Страница ${st.ui.page} из ${pages}</span>
+        <button class="vl-page-btn" type="button" data-vl-page="first" aria-label="Первая страница"${st.ui.page <= 1 ? ' disabled' : ''}>${iconT('chevrons-left', 16)}</button>
+        <button class="vl-page-btn" type="button" data-vl-page="prev" aria-label="Предыдущая страница"${st.ui.page <= 1 ? ' disabled' : ''}>${iconT('chevron-left', 16)}</button>
+        <button class="vl-page-btn" type="button" data-vl-page="next" aria-label="Следующая страница"${st.ui.page >= pages ? ' disabled' : ''}>${iconT('chevron-right-filled', 16)}</button>
+        <button class="vl-page-btn" type="button" data-vl-page="last" aria-label="Последняя страница"${st.ui.page >= pages ? ' disabled' : ''}>${iconT('chevrons-right', 16)}</button>`;
+    };
+
+    grid.addEventListener('click', e => {
+      const st = vlGetState();
+      const editBtn = e.target.closest('[data-vl-edit]');
+      if (editBtn) {
+        const v = vlAll().find(x => x.id === editBtn.dataset.vlEdit);
+        if (v) openVoiceModal(v);
+        return;
+      }
+      const delBtn = e.target.closest('[data-vl-delete]');
+      if (delBtn) {
+        const v = vlAll().find(x => x.id === delBtn.dataset.vlDelete);
+        if (v) openDeleteVoiceModal(v);
+        return;
+      }
+      const tog = e.target.closest('[data-vl-toggle]');
+      if (tog) {
+        const id = tog.dataset.vlToggle;
+        const v = vlAll().find(x => x.id === id);
+        if (!v) return;
+        const next = !vlIsOn(v);
+        st.enabled[id] = next;
+        if (!next && st.settings.defaultVoice === id) {
+          st.settings.defaultVoice = 'random';
+          vlRefreshSide();
+          toast(`Голос «${v.name}» выключен и убран из голоса по умолчанию`);
+        }
+        vlSave();
+        render();
+        return;
+      }
+      const cover = e.target.closest('[data-vl-preview]');
+      if (cover) {
+        const v = vlAll().find(x => x.id === cover.dataset.vlPreview);
+        if (v) vlPreviewVoice(v);
+      }
+    });
+    grid.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const cover = e.target.closest('[data-vl-preview]');
+      if (!cover) return;
+      e.preventDefault();
+      const v = vlAll().find(x => x.id === cover.dataset.vlPreview);
+      if (v) vlPreviewVoice(v);
+    });
+
+    $('#vlCreate', root)?.addEventListener('click', () => openVoiceModal());
+    $('#vlToggleAll', root)?.addEventListener('click', () => {
+      const st = vlGetState();
+      const all = vlAll();
+      const anyOn = all.some(vlIsOn);
+      all.forEach(v => { st.enabled[v.id] = !anyOn; });
+      if (anyOn) st.settings.defaultVoice = 'random';
+      vlSave();
+      vlRefreshSide();
+      render();
+      toast(anyOn ? 'Все голоса выключены' : 'Все голоса включены');
+    });
+
+    search?.addEventListener('input', () => {
+      const st = vlGetState();
+      st.ui.search = search.value;
+      st.ui.page = 1;
+      vlSave();
+      render();
+    });
+    sort?.addEventListener('change', () => {
+      const st = vlGetState();
+      st.ui.sort = sort.value;
+      st.ui.page = 1;
+      vlSave();
+      render();
+    });
+    tabs?.addEventListener('click', e => {
+      const b = e.target.closest('[data-vl-tab]');
+      if (!b) return;
+      const st = vlGetState();
+      st.ui.tab = b.dataset.vlTab;
+      st.ui.page = 1;
+      vlSave();
+      render();
+    });
+    pager?.addEventListener('click', e => {
+      const b = e.target.closest('[data-vl-page]');
+      if (!b || b.disabled) return;
+      const st = vlGetState();
+      const pages = Math.max(1, Math.ceil(vlFiltered().length / VL_PAGE_SIZE));
+      const dir = b.dataset.vlPage;
+      if (dir === 'first') st.ui.page = 1;
+      else if (dir === 'last') st.ui.page = pages;
+      else if (dir === 'prev') st.ui.page = Math.max(1, st.ui.page - 1);
+      else if (dir === 'next') st.ui.page = Math.min(pages, st.ui.page + 1);
+      vlSave();
+      render();
+    });
+
+    side.addEventListener('click', e => {
+      const st = vlGetState();
+      const roleBtn = e.target.closest('[data-vl-role]');
+      if (roleBtn) {
+        const group = roleBtn.dataset.vlRoleGroup;
+        const role = roleBtn.dataset.vlRole;
+        const roles = st.settings[group];
+        if (!roles) return;
+        if (role === 'all') {
+          const now = !roles.all;
+          roles.all = now;
+          if (now) { roles.mods = false; roles.vip = false; }
+        } else if (roles.all) {
+          roles.all = false;
+          roles.mods = false;
+          roles.vip = false;
+          roles[role] = true;
+        } else {
+          roles[role] = !roles[role];
+        }
+        vlSave();
+        vlRefreshSide();
+        return;
+      }
+      const sw = e.target.closest('[data-vl-switch]');
+      if (sw) {
+        const key = sw.dataset.vlSwitch;
+        st.settings[key] = !st.settings[key];
+        vlSave();
+        vlRefreshSide();
+        return;
+      }
+      const rm = e.target.closest('[data-vl-remove]');
+      if (rm) {
+        const kind = rm.dataset.vlRemove;
+        const val = rm.dataset.vlValue;
+        if (kind === 'wordMappings') {
+          st.settings.wordMappings = st.settings.wordMappings.filter(m => m.from !== val);
+        } else {
+          const key = ['autoUsers', 'allowedUsers', 'skipPrefixes', 'ignoredUsers', 'bannedWords'].includes(kind) ? kind : null;
+          const arr = key ? st.settings[key] : null;
+          if (arr) {
+            const i = arr.indexOf(val);
+            if (i >= 0) arr.splice(i, 1);
+          }
+        }
+        vlSave();
+        vlRefreshSide();
+        return;
+      }
+      const add = e.target.closest('[data-vl-add]');
+      if (add) {
+        const kind = add.dataset.vlAdd;
+        if (kind === 'skipPrefixes') {
+          const input = $('#vlPrefixInput', side);
+          if (!input) return;
+          const raw = input.value.trim();
+          if (!raw) { input.focus(); return; }
+          const parts = raw.split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
+          parts.forEach(p => { if (!st.settings.skipPrefixes.includes(p)) st.settings.skipPrefixes.push(p); });
+          vlSave();
+          vlRefreshSide();
+          $('#vlPrefixInput', side)?.focus();
+          toast(parts.length > 1 ? 'Префиксы добавлены' : `Префикс «${parts[0]}» добавлен`);
+          return;
+        }
+        if (kind === 'ignoredUsers' || kind === 'bannedWords') {
+          const input = $(kind === 'ignoredUsers' ? '#vlIgnoredInput' : '#vlBannedInput', side);
+          if (!input) return;
+          let raw = input.value.trim();
+          if (kind === 'ignoredUsers') raw = raw.replace(/^@+/, '');
+          if (!raw) { input.focus(); return; }
+          const arr = st.settings[kind];
+          if (arr.some(x => x.toLowerCase() === raw.toLowerCase())) {
+            toast(kind === 'ignoredUsers' ? 'Пользователь уже в списке' : 'Слово уже в списке', true);
+            return;
+          }
+          arr.push(raw);
+          vlSave();
+          vlRefreshSide();
+          $(kind === 'ignoredUsers' ? '#vlIgnoredInput' : '#vlBannedInput', side)?.focus();
+          toast(kind === 'ignoredUsers' ? `Пользователь @${raw} добавлен в игнорируемые` : `Слово «${raw}» добавлено в запрещённые`);
+          return;
+        }
+        openVlAddPopover(add, kind);
+      }
+    });
+
+    side.addEventListener('submit', e => {
+      const form = e.target.closest('#vlMapForm');
+      if (!form) return;
+      e.preventDefault();
+      const st = vlGetState();
+      const fromEl = $('#vlMapFrom', side);
+      const toEl = $('#vlMapTo', side);
+      const from = (fromEl?.value || '').trim();
+      const to = (toEl?.value || '').trim();
+      if (!from) { fromEl?.focus(); return; }
+      if (!to) { toEl?.focus(); return; }
+      const maps = st.settings.wordMappings;
+      const idx = maps.findIndex(m => m.from.toLowerCase() === from.toLowerCase());
+      if (idx >= 0) maps[idx].to = to; else maps.push({ from, to });
+      vlSave();
+      vlRefreshSide();
+      toast(`Замена «${from}» → «${to}» ${idx >= 0 ? 'обновлена' : 'добавлена'}`);
+    });
+
+    side.addEventListener('change', e => {
+      const st = vlGetState();
+      if (e.target.id === 'vlDefaultVoice') {
+        st.settings.defaultVoice = e.target.value;
+        vlSave();
+      } else if (e.target.id === 'vlRepeat') {
+        const v = Math.max(0, Math.min(3600, Math.round(+e.target.value || 0)));
+        e.target.value = v;
+        st.settings.repeatSec = v;
+        vlSave();
+        toast('Настройка сохранена');
+      }
+    });
+
+    side.addEventListener('input', e => {
+      const st = vlGetState();
+      if (e.target.id === 'vlCmd') {
+        const raw = e.target.value.toLowerCase().replace(/[^a-zа-я0-9!_]/gi, '').slice(0, 12);
+        if (e.target.value !== raw) e.target.value = raw;
+        e.target.style.width = Math.max(22, Math.max(1, raw.length) * 9 + 4) + 'px';
+        st.settings.command = raw || 'tts';
+        vlSave();
+      } else if (e.target.id === 'vlVolume') {
+        const v = Math.max(0, Math.min(150, +e.target.value || 0));
+        st.settings.volume = v;
+        store.ttsVolume = v;
+        const val = $('#vlVolumeVal', side);
+        if (val) val.textContent = v + '%';
+        const wrap = $('#vlVolumeRange', side);
+        if (wrap) wrap.style.setProperty('--p', (v / 150 * 100).toFixed(2) + '%');
+        vlSave();
+      }
+    });
+
+    side.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const map = { vlPrefixInput: 'skipPrefixes', vlIgnoredInput: 'ignoredUsers', vlBannedInput: 'bannedWords' };
+      const kind = map[e.target.id];
+      if (kind) {
+        e.preventDefault();
+        side.querySelector(`[data-vl-add="${kind}"]`)?.click();
+      }
+    });
+
+    side.addEventListener('focusout', e => {
+      if (e.target.id !== 'vlCmd') return;
+      const st = vlGetState();
+      if (!e.target.value.trim()) {
+        e.target.value = 'tts';
+        e.target.style.width = '31px';
+        st.settings.command = 'tts';
+        vlSave();
+      }
+    });
+
+    render();
+    vlLoadCatalog().then(list => {
+      if (!list || !document.body.contains(grid)) return;
+      vlRefreshSide();
+      render();
+    });
+  }
+
   /* ---------------- modals ---------------- */
   const modalRoot = () => $('#modalRoot');
+  let modalCloseTimer = null;
 
   function openModal(html, onMount) {
+    if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
     const root = modalRoot();
     root.innerHTML = `
       <div class="modal-root">
@@ -867,26 +1778,84 @@
     const wrap = $('.modal-root', root);
     if (!wrap) return;
     wrap.classList.add('closing');
-    setTimeout(() => { root.innerHTML = ''; delete root.dataset.open; }, 180);
+    if (modalCloseTimer) clearTimeout(modalCloseTimer);
+    modalCloseTimer = setTimeout(() => { root.innerHTML = ''; delete root.dataset.open; modalCloseTimer = null; }, 180);
   }
 
-  function openVoiceModal() {
+  function openVoiceModal(existing) {
+    const isEdit = !!existing;
+    const cats = VOICE_CATS.filter(c => c.id !== 'all');
+    const currentCat = existing?.cat || 'streamers';
     openModal(`
-      <h3 class="m-title">Создать голос</h3>
-      <p class="m-sub">Опишите голос и добавьте короткий образец речи.</p>
+      <h3 class="m-title">${isEdit ? 'Редактировать голос' : 'Создать голос'}</h3>
+      <p class="m-sub">${isEdit ? 'Измените название, описание или категорию голоса.' : 'Опишите голос и добавьте короткий образец речи.'}</p>
       <div class="m-body">
-        <div class="field"><label>Название голоса</label><input class="input" id="voiceName" placeholder="Например, Геральт"></div>
-        <div class="field"><label>Описание</label><input class="input" id="voiceDesc" placeholder="Низкий, спокойный, с хрипотцой"></div>
-        <div class="field"><label>Текст образца</label><input class="input" id="voiceSample" value="Ведьмак всегда платит свои долги."></div>
+        <div class="field"><label for="voiceName">Название голоса</label><input class="input" id="voiceName" placeholder="Например, Геральт" maxlength="48" value="${escapeHtml(existing?.name || '')}"></div>
+        <div class="field"><label for="voiceDesc">Описание</label><input class="input" id="voiceDesc" placeholder="Низкий, спокойный, с хрипотцой" maxlength="120" value="${escapeHtml(existing?.desc || '')}"></div>
+        <div class="field"><label for="voiceCat">Категория</label><select class="select" id="voiceCat">${cats.map(c => `<option value="${c.id}"${currentCat === c.id ? ' selected' : ''}>${c.label}</option>`).join('')}</select></div>
+        <div class="field"><label for="voiceSample">Текст образца</label><input class="input" id="voiceSample" maxlength="160" value="${escapeHtml(existing?.sample || 'Привет! Это проверка нового голоса.')}"></div>
       </div>
       <div class="m-foot">
         <button class="btn ghost" data-close>Отмена</button>
-        <button class="btn brand" id="voiceSave">Создать голос</button>
+        <button class="btn brand" id="voiceSave">${isEdit ? 'Сохранить' : 'Создать голос'}</button>
       </div>`, root => {
-      $('#voiceSave', root).addEventListener('click', () => {
-        const n = $('#voiceName', root).value.trim() || 'Новый голос';
+      const save = () => {
+        const name = $('#voiceName', root).value.trim();
+        if (!name) { $('#voiceName', root).focus(); return; }
+        const desc = $('#voiceDesc', root).value.trim();
+        const cat = $('#voiceCat', root).value;
+        const sample = $('#voiceSample', root).value.trim();
+        if (isEdit) {
+          existing.name = name;
+          existing.desc = desc;
+          existing.cat = cat;
+          existing.sample = sample;
+          vlSave();
+          closeModal();
+          toast(`Голос «${name}» обновлён`);
+          route();
+        } else {
+          const st = vlGetState();
+          const id = 'c-' + Date.now().toString(36);
+          st.custom.push({
+            id, name, desc, cat: cat || 'streamers', sample,
+            author: '@' + (store.user || 'you'),
+            pop: 1, custom: true, created: Date.now(),
+          });
+          st.ui.tab = 'all';
+          st.ui.search = '';
+          st.ui.sort = 'new';
+          st.ui.page = 1;
+          vlSave();
+          closeModal();
+          toast(`Голос «${name}» создан`);
+          route();
+        }
+      };
+      $('#voiceSave', root).addEventListener('click', save);
+      $$('.modal input', root).forEach(inp => inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); save(); }
+      }));
+    });
+  }
+
+  function openDeleteVoiceModal(v) {
+    openModal(`
+      <h3 class="m-title">Удалить голос?</h3>
+      <p class="m-sub">Голос «${escapeHtml(v.name)}» будет удалён из библиотеки. Это действие нельзя отменить.</p>
+      <div class="m-foot">
+        <button class="btn ghost" data-close>Отмена</button>
+        <button class="btn brand" id="voiceDeleteConfirm">Удалить</button>
+      </div>`, root => {
+      $('#voiceDeleteConfirm', root).addEventListener('click', () => {
+        const st = vlGetState();
+        st.custom = st.custom.filter(x => x.id !== v.id);
+        delete st.enabled[v.id];
+        if (st.settings.defaultVoice === v.id) st.settings.defaultVoice = 'random';
+        vlSave();
         closeModal();
-        toast(`Голос «${n}» создаётся (демо)`);
+        toast(`Голос «${v.name}» удалён`);
+        route();
       });
     });
   }
@@ -915,989 +1884,23 @@
     });
   }
 
-  /* ---------------- overlay editor (replica of /overlays/:id) ---------------- */
-  const OVE_MEDIA = [
-    { id: 'm1', name: 'chat-card.png', meta: '1080 × 340 · PNG', kind: 'image', bg: 'linear-gradient(135deg,#1e1b4b,#7c3aed 55%,#22d3ee)' },
-    { id: 'm2', name: 'alerts-frame.gif', meta: '640 × 220 · GIF', kind: 'gif', bg: 'linear-gradient(135deg,#3b0764,#db2777 50%,#fb923c)' },
-    { id: 'm3', name: 'emerald-bg.png', meta: '1920 × 1080 · PNG', kind: 'image', bg: 'linear-gradient(135deg,#022c22,#10b981 60%,#a7f3d0)' },
-    { id: 'm4', name: 'start-soon.png', meta: '1280 × 720 · PNG', kind: 'image', bg: 'linear-gradient(135deg,#111827,#334155 55%,#94a3b8)' },
-    { id: 'm5', name: 'sunset-loop.gif', meta: '800 × 450 · GIF', kind: 'gif', bg: 'linear-gradient(135deg,#431407,#f97316 55%,#fde68a)' },
-    { id: 'm6', name: 'crimson-bar.png', meta: '900 × 120 · PNG', kind: 'image', bg: 'linear-gradient(135deg,#450a0a,#ef4444 55%,#fca5a5)' },
-  ];
-
-  const OVE_COMPONENTS = [
-    ['text', 'Текст', 'sparkles'],
-    ['image', 'Картинка', 'image'],
-    ['timer', 'Таймер', 'timer'],
-    ['chat', 'Чат', 'chat'],
-    ['tts', 'TTS', 'mic'],
-    ['counter', 'Счётчик', 'eye'],
-    ['player', 'Twitch-плеер', 'video'],
-    ['guide', 'Область OBS', 'monitor'],
-  ];
-
-  let oveState = null;
-  let oveAbort = null;
-
-  const oveClamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const oveBrand = () => `<span class="ove-brand-mark">
-      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-        <path d="M22.4 8.1A9.6 9.6 0 0 0 6.6 8.9" stroke="#f3f3f3" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M3.4 14.2c1.3 3.4 4.2 5.8 8.2 6.6" stroke="#f3f3f3" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>
-      </svg>
-      <span class="ove-brand-tw">${icon('twitch', 15)}</span>
-    </span>`;
-
-  function oveFreshState(id) {
-    return {
-      id: id || 'f492c67d-a4e2-4f88-97f2-2db08eb48b25',
-      name: 'test',
-      layer: 2,
-      layers: [{ n: 1, hidden: false }, { n: 2, hidden: false }, { n: 3, hidden: false }],
-      zoom: 50,
-      panX: 0,
-      panY: 0,
-      selected: null,
-      tool: 'select',
-      preview: false,
-      ttsOpen: true,
-      ttsVoice: 'Профессор Мориарти',
-      ttsText: '',
-      ttsVolume: 100,
-      ttsSpeed: 1,
-      ttsAuto: false,
-      elements: [
-        { id: 'sopra', type: 'player', name: 'Sopra', status: 'Не в сети', layer: 2, x: 495, y: 540, w: 864, h: 288 },
-      ],
-      counter: 0,
-    };
-  }
-
-  const OVE_TTS_CHIPS = ['Смех', 'Смешок', 'Вздох', 'Всхлип', 'Громкий плач', 'Стон', 'Одышка', 'Ахает', 'Зевок', 'Прочистить горло', 'Пауза', 'Длинная пауза'];
-  const OVE_TTS_VOICES = ['Профессор Мориарти', 'Байрон', 'Доцент', 'Джарвис', 'Мортиша', 'Оптимус'];
-
-  function renderOveElement(el, idx) {
-    const sel = el.id === oveState.selected;
-    const z = el.z != null ? el.z : 10 + (el.layer || 1) * 5 + idx;
-    const tf = [el.rot ? `rotate(${el.rot}deg)` : '', el.flipH ? 'scaleX(-1)' : '', el.flipV ? 'scaleY(-1)' : ''].filter(Boolean).join(' ');
-    const style = `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;z-index:${z};${tf ? `transform:${tf};` : ''}${el.opacity != null && el.opacity < 100 ? `opacity:${el.opacity / 100};` : ''}${el.hidden ? 'display:none;' : ''}`;
-    let inner = '';
-    if (el.type === 'player') {
-      inner = `<div class="ove-el-tag">
-          <span class="ove-el-ava">${icon('twitch', 13)}</span>
-          <span class="ove-el-name">${escapeHtml(el.name)}</span>
-          <span class="ove-el-status">${escapeHtml(el.status || 'Не в сети')}</span>
-        </div>
-        <div class="ove-el-center">
-          <span class="ove-el-cam">${icon('videoFill', 58)}</span>
-          <span class="ove-obs-badge">Видимая область OBS</span>
-          <span class="ove-obs-dims">1920 × 1080</span>
-        </div>`;
-    } else if (el.type === 'guide') {
-      inner = `<div class="ove-el-center">
-          <span class="ove-el-cam">${icon('videoFill', 58)}</span>
-          <span class="ove-obs-badge">Видимая область OBS</span>
-          <span class="ove-obs-dims">1920 × 1080</span>
-        </div>`;
-    } else if (el.type === 'text') {
-      inner = `<div class="ove-text">${escapeHtml(el.text || 'Ваш текст')}</div>`;
-    } else if (el.type === 'image') {
-      inner = `<div class="ove-img" style="background:${el.bg || 'linear-gradient(135deg,#312e81,#7c3aed 55%,#22d3ee)'}">
-          ${icon('image', 72)}<span>${escapeHtml(el.name || 'Картинка')}</span>
-        </div>`;
-    } else if (el.type === 'timer') {
-      inner = `<div class="ove-timer">${icon('timer', 46)}<span>00:00</span></div>`;
-    } else if (el.type === 'chat') {
-      inner = `<div class="ove-chat">
-          <div class="oc-line"><b style="color:#ff7a6e">legendаafk</b><span>Привет всем в чате!</span></div>
-          <div class="oc-line"><b style="color:#7dd3fc">zritel_ru</b><span>Это выглядит круто 🔥</span></div>
-          <div class="oc-line"><b style="color:#a7f3d0">evelone42</b><span>Когда следующий стрим?</span></div>
-        </div>`;
-    } else if (el.type === 'tts') {
-      inner = `<div class="ove-tts">${icon('volume', 40)}<div><b>TTS</b><span>Озвучивание сообщений чата</span></div></div>`;
-    } else if (el.type === 'counter') {
-      inner = `<div class="ove-counter">${icon('eye', 42)}<b>1 234</b><span>зрителей</span></div>`;
-    } else if (el.type === 'sound') {
-      inner = `<div class="ove-tts">${icon('volume', 40)}<div><b>Звук</b><span>${escapeHtml(el.name || 'Аудиофайл')}</span></div></div>`;
-    }
-    return `<div class="ove-el ove-el-${el.type}${sel ? ' sel' : ''}" data-el-id="${el.id}" style="${style}">${inner}</div>`;
-  }
-
-  function renderOverlayEditor() {
-    const railGroup = (names) => names.map(n => `<button class="ove-rail-btn" data-rail="${n}" title="${n}" aria-label="${n}">${icon('swirl', 20)}</button>`).join('');
-    const ttsOpen = !!oveState.ttsOpen;
-    return `<div class="ove" id="oveRoot">
-      <aside class="ove-rail" aria-label="Сервисы и источники">
-        <a class="ove-brand" href="#/home" title="StreamControl — на главную" aria-label="StreamControl — на главную">${oveBrand()}</a>
-        <div class="ove-rail-list">
-          <button class="ove-rail-btn on purple" data-rail="Twitch" title="Twitch" aria-label="Twitch">${icon('twitch', 21)}</button>
-          ${railGroup(['YouTube', 'Kick', 'Trovo'])}
-          <button class="ove-rail-btn plus" data-rail-add title="Добавить сервис" aria-label="Добавить сервис">${icon('plus', 22)}</button>
-          <button class="ove-rail-btn shield" data-rail="DonationAlerts" title="DonationAlerts" aria-label="DonationAlerts">${icon('shieldFace', 21)}</button>
-          ${railGroup(['VK Play', 'Boosty', 'Telegram', 'DonatePay', 'Tipeee'])}
-          <button class="ove-rail-btn on purple" data-rail="Twitch 2" title="Twitch" aria-label="Twitch">${icon('twitch', 21)}</button>
-          <div class="ove-rail-sep"></div>
-          <button class="ove-rail-btn square" data-rail="close" title="Скрыть источник" aria-label="Скрыть источник">${icon('x', 18)}</button>
-          <div class="ove-rail-sep"></div>
-          <button class="ove-rail-btn plus dim" data-rail-add title="Добавить источник" aria-label="Добавить источник">${icon('plus', 19)}</button>
-        </div>
-      </aside>
-
-      <div class="ove-workspace" id="oveWorkspace">
-        <div class="ove-canvas" id="oveCanvas">
-          ${oveState.elements.map(renderOveElement).join('')}
-        </div>
-        <canvas class="ove-ink" id="oveInk" aria-hidden="true"></canvas>
-        <div class="ove-preview-chip"><span class="ove-live-dot"></span>Предпросмотр</div>
-      </div>
-
-      <div class="ove-tts-panel${ttsOpen ? ' open' : ''}" id="oveTtsPanel" role="dialog" aria-label="Отправить TTS" aria-hidden="${ttsOpen ? 'false' : 'true'}">
-        <div class="ove-tts-head">
-          <h3>Отправить TTS</h3>
-          <button class="ove-tts-close" id="oveTtsClose" type="button" title="Закрыть" aria-label="Закрыть">${icon('x', 16)}</button>
-        </div>
-        <div class="ove-tts-body" id="oveTtsBody">
-          <label class="ove-tts-label" for="oveTtsVoiceBtn">Голос</label>
-          <button class="ove-tts-select" id="oveTtsVoiceBtn" type="button" aria-haspopup="listbox" aria-label="Голос">
-            <span id="oveTtsVoiceName">${escapeHtml(oveState.ttsVoice)}</span>
-            <span class="ove-tts-chev">${icon('chevronRight', 13, 'up')}${icon('chevronRight', 13, 'dn')}</span>
-          </button>
-          <label class="ove-tts-label" for="oveTtsInput">Сообщение</label>
-          <div class="ove-tts-box">
-            <div class="ove-tts-chips" id="oveTtsChips">
-              ${OVE_TTS_CHIPS.map(c => `<button type="button" class="ove-chip" data-tts-chip="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
-            </div>
-            <div class="ove-tts-div"></div>
-            <textarea id="oveTtsInput" class="ove-tts-input" rows="5" spellcheck="false" placeholder="Введите сообщение для озвучки..." aria-label="Сообщение">${escapeHtml(oveState.ttsText)}</textarea>
-          </div>
-          <div class="ove-tts-srow">
-            <div class="ove-tts-shead"><span>Громкость</span><b id="oveVolVal">${oveState.ttsVolume}%</b></div>
-            <input type="range" id="oveVolRange" min="0" max="150" step="1" value="${oveState.ttsVolume}" style="--p:${(oveState.ttsVolume / 150 * 100).toFixed(2)}%" aria-label="Громкость">
-          </div>
-          <div class="ove-tts-srow">
-            <div class="ove-tts-shead"><span>Скорость</span><b id="oveSpeedVal">${oveState.ttsSpeed.toFixed(2)}×</b></div>
-            <input type="range" id="oveSpeedRange" min="0.5" max="2" step="0.05" value="${oveState.ttsSpeed}" style="--p:${((oveState.ttsSpeed - 0.5) / 1.5 * 100).toFixed(2)}%" aria-label="Скорость">
-          </div>
-          <div class="ove-tts-auto">
-            <div><b>Автоматически подбирать</b><span>интонацию и тон</span></div>
-            <button class="ove-switch${oveState.ttsAuto ? ' on' : ''}" id="oveTtsAuto" type="button" role="switch" aria-checked="${oveState.ttsAuto ? 'true' : 'false'}" aria-label="Автоматически подбирать интонацию и тон"><span></span></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="ove-props" id="oveProps"></div>
-
-      <div class="ove-toprow">
-        <button class="ove-hidebtn" id="oveHide" type="button" title="Скрыть панели (H)" aria-label="Скрыть панели"><span class="ove-hide-in">${icon('slashDots', 21)}</span></button>
-        <div class="ove-mainbar">
-          <button class="ove-mb-btn icon" id="oveRailToggle" type="button" title="Скрыть боковую панель" aria-label="Скрыть боковую панель">${icon('lines2', 19)}</button>
-          <button class="ove-mb-btn" id="oveOverlayBtn" type="button" title="Выбрать оверлей">${icon('gauge', 17)}<span id="oveOverlayName">${escapeHtml(oveState.name)}</span>${icon('chevronDown', 15, 'chev')}</button>
-          <button class="ove-mb-btn" id="oveLayerBtn" type="button" title="Слои">${icon('layersFill', 17)}<span id="oveLayerName">Layer ${oveState.layer}</span>${icon('chevronDown', 15, 'chev')}</button>
-          <button class="ove-mb-btn" id="oveMediaBtn" type="button" title="Медиатека">${icon('image', 17)}<span>Медиатека</span></button>
-          <button class="ove-mb-btn" id="oveComponentsBtn" type="button" title="Компоненты">${icon('sparkFill', 17)}<span>Компоненты</span></button>
-        </div>
-        <div class="ove-statusbar">
-          <button class="ove-obs" id="oveObsBtn" type="button" title="Подключение OBS">OBS</button>
-          <button class="ove-status" id="oveStatusBtn" type="button" title="Статус эфира">${icon('userFill', 17)}<span>Оффлайн</span></button>
-          <button class="ove-avatar" id="oveAccountBtn" type="button" title="Аккаунт" aria-label="Аккаунт"><span>${icon('zap', 15)}</span></button>
-        </div>
-      </div>
-
-      <div class="ove-bottom-left">
-        <div class="ove-zoom" role="group" aria-label="Масштаб">
-          <button id="oveZoomOut" type="button" aria-label="Уменьшить масштаб" title="Уменьшить">${icon('minus', 18)}</button>
-          <button class="ove-zoom-val" id="oveZoomVal" type="button" title="Сбросить масштаб">${Math.round(oveState.zoom)}%</button>
-          <button id="oveZoomIn" type="button" aria-label="Увеличить масштаб" title="Увеличить">${icon('plus', 18)}</button>
-        </div>
-        <button class="ove-round" id="oveHelpBtn" type="button" title="Горячие клавиши" aria-label="Горячие клавиши">${icon('help', 19)}</button>
-        <button class="ove-round" id="oveRecenterBtn" type="button" title="Центрировать холст" aria-label="Центрировать холст">${icon('compass', 19)}</button>
-      </div>
-
-      <nav class="ove-dock" aria-label="Инструменты редактора">
-        <button class="ove-tool on" data-tool="select" type="button" title="Выделение (V)">${icon('pointerFill', 21)}</button>
-        <button class="ove-tool" data-tool="expand" type="button" title="Вписать холст">${icon('chevUp', 20)}</button>
-        <button class="ove-tool" data-tool="brush" type="button" title="Кисть (двойной клик — очистить)">${icon('brush', 20)}</button>
-        <span class="ove-dock-sep"></span>
-        <button class="ove-tool${ttsOpen ? ' voice-on' : ''}" data-tool="voice" type="button" title="Отправить TTS">${icon('mic', 20)}</button>
-        <button class="ove-tool" data-tool="data" type="button" title="Данные и переменные">${icon('stack', 20)}</button>
-        <button class="ove-tool" data-tool="chat" type="button" title="Сообщения чата">${icon('chat', 20)}</button>
-        <span class="ove-dock-sep"></span>
-        <button class="ove-tool" data-tool="preview" id="ovePreviewBtn" type="button" title="Предпросмотр (P)">${icon('playFilled', 20)}</button>
-        <button class="ove-tool" data-tool="sound" type="button" title="Звук">${icon('volume', 20)}</button>
-      </nav>
-
-      <button class="ove-restore" id="oveRestore" type="button" title="Показать панели" aria-label="Показать панели">${icon('eyeOff', 21)}</button>
-    </div>`;
-  }
-
-  function oveApplyView(animate = false) {
-    const canvas = $('#oveCanvas');
-    if (!canvas) return;
-    canvas.classList.toggle('zanim', !!animate);
-    canvas.style.setProperty('--zoom', oveState.zoom / 100);
-    canvas.style.setProperty('--pan-x', oveState.panX + 'px');
-    canvas.style.setProperty('--pan-y', oveState.panY + 'px');
-    const zv = $('#oveZoomVal');
-    if (zv) zv.textContent = Math.round(oveState.zoom) + '%';
-    if (animate) setTimeout(() => canvas.classList.remove('zanim'), 220);
-  }
-
-  function oveRefreshCanvas() {
-    const canvas = $('#oveCanvas');
-    if (!canvas) return;
-    if (oveState.selected && !oveState.elements.some(e => e.id === oveState.selected)) oveState.selected = null;
-    canvas.innerHTML = oveState.elements.map(renderOveElement).join('');
-  }
-
-  function oveSetZoom(z, anchor) {
-    oveState.zoom = oveClamp(Math.round(z), 10, 200);
-    oveApplyView(true);
-  }
-
-  function oveAddElement(type, opts = {}) {
-    const presets = {
-      text: { x: 690, y: 470, w: 540, h: 130, text: 'Ваш текст', label: 'Текст' },
-      image: { x: 700, y: 390, w: 520, h: 290, label: 'Картинка' },
-      timer: { x: 770, y: 480, w: 380, h: 120, label: 'Таймер' },
-      chat: { x: 730, y: 370, w: 460, h: 320, label: 'Чат' },
-      tts: { x: 690, y: 470, w: 540, h: 140, label: 'TTS' },
-      counter: { x: 750, y: 465, w: 420, h: 150, label: 'Счётчик зрителей' },
-      player: { x: 640, y: 380, w: 864, h: 288, name: 'Sopra', status: 'Не в сети', label: 'Twitch-плеер' },
-      guide: { x: 360, y: 190, w: 1200, h: 675, label: 'Видимая область OBS' },
-      sound: { x: 690, y: 470, w: 540, h: 140, label: 'Звук' },
-    };
-    const p = presets[type] || presets.text;
-    const offset = (oveState.elements.length % 5) * 24;
-    const el = {
-      id: `el-${++oveState.counter}-${Date.now().toString(36)}`,
-      type,
-      layer: oveState.layer,
-      ...p,
-      ...opts,
-    };
-    el.x += offset; el.y += offset;
-    if (!el.name) el.name = type === 'text' ? `Текст ${oveState.elements.filter(e => e.type === 'text').length + 1}` : (p.label || 'Элемент');
-    oveState.elements.push(el);
-    oveState.selected = el.id;
-    oveState.tool = 'select';
-    $$('.ove-tool').forEach(b => b.classList.toggle('on', b.dataset.tool === 'select'));
-    oveRefreshCanvas();
-    oveRenderProps();
-    toast(`${opts.label || p.label} добавлен${type === 'chat' || type === 'image' || type === 'guide' || type === 'counter' || type === 'timer' || type === 'tts' ? '' : ''} на холст`);
-    return el;
-  }
-
-  function openOveOverlayPop(anchor) {
-    const items = [['test', 'активен'], ['Основной', 'сцена 1'], ['Для донатов', 'сцена 2']];
-    const pop = popover(anchor, `
-      <div class="pop-title">Оверлеи</div>
-      ${items.map(([n, s]) => `<button class="pop-item ove-pop-row" type="button" data-ove-overlay="${escapeHtml(n)}">
-        <span class="ove-pop-ico">${icon('image', 17)}</span><span class="ove-pop-grow">${escapeHtml(n)}</span>${n === oveState.name ? `<span class="chip">${s}</span>` : `<span class="ove-pop-meta">${s}</span>`}
-      </button>`).join('')}
-      <div class="pop-sep"></div>
-      <button class="pop-item" type="button" data-ove-new-overlay>${icon('plus', 18)}<span>Создать оверлей</span></button>`, 'left');
-    pop.addEventListener('click', e => {
-      const row = e.target.closest('[data-ove-overlay]');
-      if (row) {
-        oveState.name = row.dataset.oveOverlay;
-        $('#oveOverlayName').textContent = oveState.name;
-        document.title = `${oveState.name} Overlay | StreamControl`;
-        closePopover();
-        toast(`Оверлей «${oveState.name}» открыт`);
-      } else if (e.target.closest('[data-ove-new-overlay]')) {
-        closePopover();
-        toast('Создание оверлея — демо-режим');
-      }
-    });
-  }
-
-  function openOveLayerPop(anchor) {
-    const count = n => oveState.elements.filter(e => (e.layer || 1) === n).length;
-    const rows = oveState.layers.map(l => `<button class="pop-item ove-pop-row" type="button" data-ove-layer="${l.n}">
-        <span class="ove-pop-ico">${icon('layersFill', 17)}</span>
-        <span class="ove-pop-grow">Layer ${l.n}</span>
-        <span class="ove-pop-meta">${count(l.n) ? count(l.n) + ' эл.' : 'пусто'}</span>
-        ${l.n === oveState.layer ? icon('check', 16, 'ove-check') : ''}
-      </button>`).join('');
-    const pop = popover(anchor, `
-      <div class="pop-title">Слои</div>
-      ${rows}
-      <div class="pop-sep"></div>
-      <button class="pop-item" type="button" data-ove-add-layer>${icon('plus', 18)}<span>Добавить слой</span></button>`, 'left');
-    pop.addEventListener('click', e => {
-      const row = e.target.closest('[data-ove-layer]');
-      if (row) {
-        oveState.layer = +row.dataset.oveLayer;
-        $('#oveLayerName').textContent = `Layer ${oveState.layer}`;
-        closePopover();
-        toast(`Активный слой — Layer ${oveState.layer}`);
-      } else if (e.target.closest('[data-ove-add-layer]')) {
-        const n = Math.max(...oveState.layers.map(l => l.n)) + 1;
-        oveState.layers.push({ n, hidden: false });
-        oveState.layer = n;
-        $('#oveLayerName').textContent = `Layer ${n}`;
-        closePopover();
-        toast(`Создан Layer ${n}`);
-      }
-    });
-  }
-
-  function openOveComponentsPop(anchor) {
-    const pop = popover(anchor, `
-      <div class="pop-title">Компоненты</div>
-      <div class="ove-comp-grid">
-        ${OVE_COMPONENTS.map(([type, label, ic]) => `<button class="ove-comp" type="button" data-ove-comp="${type}">
-          <span class="ove-comp-ico">${icon(ic, 19)}</span><span>${label}</span>
-        </button>`).join('')}
-      </div>`, 'left');
-    pop.style.width = '330px';
-    pop.addEventListener('click', e => {
-      const b = e.target.closest('[data-ove-comp]');
-      if (!b) return;
-      addElementAndClose(b.dataset.oveComp);
-    });
-    function addElementAndClose(type) {
-      closePopover();
-      oveAddElement(type);
-    }
-  }
-
-  function openOveObsPop(anchor) {
-    const url = `https://overlay.streamcontrol.io/ov/${oveState.id}`;
-    const pop = popover(anchor, `
-      <div class="pop-title">OBS Studio</div>
-      <div class="ove-pop-block">
-        <div class="ove-pop-line"><span class="ove-dot off"></span><b>Не подключён</b><span class="chip right">Оффлайн</span></div>
-        <p class="ove-pop-hint">Добавьте ссылку оверлея в источник «Браузер» (Browser Source) 1920 × 1080.</p>
-        <div class="ove-copy-row">
-          <input class="sc-input" id="oveObsLink" readonly value="${url}" aria-label="Ссылка для OBS">
-          <button class="ove-copy-btn" id="oveCopyObs" type="button" aria-label="Скопировать ссылку">${icon('copy', 18)}</button>
-        </div>
-      </div>`, 'left');
-    pop.style.width = '340px';
-    $('#oveCopyObs', pop)?.addEventListener('click', e => {
-      const btn = e.currentTarget;
-      navigator.clipboard?.writeText(url).catch(() => {});
-      btn.innerHTML = `<span class="ok">${icon('check', 18)}</span>`;
-      toast('Ссылка для OBS скопирована');
-      setTimeout(() => { if (btn.isConnected) btn.innerHTML = icon('copy', 18); }, 1400);
-    });
-  }
-
-  function openOveStatusPop(anchor) {
-    popover(anchor, `
-      <div class="pop-title">Стример</div>
-      <div class="pop-item" style="pointer-events:none">${icon('userFill', 18)}<span>${store.streamer}</span><span class="right chip">Оффлайн</span></div>
-      <div class="pop-sep"></div>
-      <a class="pop-item" href="#/home">${icon('home', 18)}<span>Открыть дашборд</span></a>`, 'left');
-  }
-
-  function openOveAccountPop(anchor) {
-    popover(anchor, `
-      <div class="pop-title">Аккаунт</div>
-      <div class="pop-item" style="pointer-events:none">${icon('users', 18)}<span>${store.user}</span><span class="right chip">Старт</span></div>
-      <div class="pop-sep"></div>
-      <button class="pop-item" type="button" data-toast="Настройки аккаунта — демо-режим">${icon('gear', 18)}<span>Настройки аккаунта</span></button>
-      <button class="pop-item" type="button" data-toast="Тарифы — демо-режим">${icon('zap', 18)}<span>Тариф и лимиты</span></button>
-      <a class="pop-item" href="studio.html?demo=1" target="_blank" rel="noopener">${icon('external', 18)}<span>Открыть студию</span></a>
-      <div class="pop-sep"></div>
-      <button class="pop-item danger" type="button" data-toast="Выход недоступен в демо">${icon('x', 18)}<span>Выйти</span></button>`, 'left');
-  }
-
-  function openOveHelpPop(anchor) {
-    popover(anchor, `
-      <div class="pop-title">Горячие клавиши</div>
-      <div class="ove-keys">
-        ${[['V', 'Выделение'], ['P', 'Предпросмотр'], ['H', 'Скрыть панели'], ['+ / −', 'Масштаб'], ['0', 'Вписать холст'], ['Del', 'Удалить элемент'], ['Колесо', 'Масштаб курсором'], ['Перетаскивание', 'Панорама холста']].map(([k, d]) => `<div class="ove-keyrow"><kbd>${k}</kbd><span>${d}</span></div>`).join('')}
-      </div>`, 'left');
-  }
-
-  function openOveMixerPop(anchor) {
-    const pop = popover(anchor, `
-      <div class="pop-title">Аудиомикшер</div>
-      <div class="ove-mixer">
-        <div class="ove-mix-row"><span>Общая громкость</span><b data-mix-val="master">50%</b><input type="range" min="0" max="100" value="50" data-mix="master" aria-label="Общая громкость"></div>
-        <div class="ove-mix-row"><span>Оверлей</span><b data-mix-val="overlay">75%</b><input type="range" min="0" max="100" value="75" data-mix="overlay" aria-label="Громкость оверлея"></div>
-        <div class="ove-mix-row"><span>Оповещения</span><b data-mix-val="alerts">60%</b><input type="range" min="0" max="100" value="60" data-mix="alerts" aria-label="Громкость оповещений"></div>
-        <div class="ove-mix-row"><span>TTS</span><b data-mix-val="tts">75%</b><input type="range" min="0" max="100" value="75" data-mix="tts" aria-label="Громкость TTS"></div>
-      </div>`);
-    pop.style.width = '300px';
-    $$('input[type=range]', pop).forEach(inp => inp.addEventListener('input', () => {
-      const out = $(`[data-mix-val="${inp.dataset.mix}"]`, pop);
-      if (out) out.textContent = inp.value + '%';
-      const pct = ((inp.value - inp.min) / (inp.max - inp.min)) * 100;
-      inp.style.setProperty('--p', pct + '%');
-    }));
-    $$('input[type=range]', pop).forEach(inp => {
-      const pct = ((inp.value - inp.min) / (inp.max - inp.min)) * 100;
-      inp.style.setProperty('--p', pct + '%');
-    });
-  }
-
-  function openOveDataPop(anchor) {
-    const pop = popover(anchor, `
-      <div class="pop-title">Данные и переменные</div>
-      ${[
-        ['eye', 'Зрители сейчас', '0'],
-        ['users', 'Подписчики', '0'],
-        ['coinFilled', 'Баланс баллов', '0'],
-        ['timer', 'Время эфира', '00:00:00'],
-      ].map(([ic, n, v]) => `<div class="pop-item" style="pointer-events:none">${icon(ic, 18)}<span>${n}</span><span class="right ove-pop-meta">${v}</span></div>`).join('')}
-      <div class="pop-sep"></div>
-      <button class="pop-item" type="button" data-toast="Переменная добавлена на холст">${icon('plus', 18)}<span>Добавить переменную</span></button>`, 'left');
-    pop.style.width = '290px';
-  }
-
-  function openOveChatPop(anchor) {
-    popover(anchor, `
-      <div class="pop-title">Сообщения чата</div>
-      <div class="ove-pop-chat">
-        <div><b style="color:#ff7a6e">legendаafk</b><span>Привет всем в чате!</span></div>
-        <div><b style="color:#7dd3fc">zritel_ru</b><span>Это выглядит круто 🔥</span></div>
-        <div><b style="color:#a7f3d0">evelone42</b><span>Когда следующий стрим?</span></div>
-      </div>`, 'right');
-  }
-
-  function openOveMediaLibrary() {
-    let tab = 'all';
-    const renderTile = m => `<button class="ove-media-tile" type="button" data-media-id="${m.id}">
-        <span class="ove-media-thumb" style="background:${m.bg}"><span>${m.kind === 'gif' ? 'GIF' : icon('image', 22)}</span></span>
-        <span class="ove-media-info"><b>${escapeHtml(m.name)}</b><span>${m.meta}</span></span>
-      </button>`;
-    const grid = (t) => OVE_MEDIA.filter(m => t === 'all' || m.kind === t).map(renderTile).join('');
-    openModal(`
-      <div class="ove-media-modal">
-        <h3 class="m-title">Медиатека</h3>
-        <p class="m-sub">Изображения и GIF, которые можно добавить на холст.</p>
-        <div class="ove-media-body">
-          <button class="ove-drop" id="oveUpload" type="button">
-            <span class="ove-drop-ico">${icon('download', 22)}</span>
-            <span><b>Загрузить файл</b><small>PNG, JPG, GIF или WEBP до 20 МБ</small></span>
-            <span class="chip">Обзор</span>
-          </button>
-          <div class="ktabs" id="oveMediaTabs" style="margin-top:4px">
-            <span class="k-ind" aria-hidden="true"></span>
-            <button class="on" type="button" data-mtab="all">Все</button>
-            <button type="button" data-mtab="image">Картинки</button>
-            <button type="button" data-mtab="gif">GIF</button>
-          </div>
-          <div class="ove-media-grid" id="oveMediaGrid">${grid('all')}</div>
-        </div>
-      </div>`, root => {
-      const modal = $('.modal', root);
-      if (modal) modal.style.width = 'min(680px, 100%)';
-      const tabs = $('#oveMediaTabs', root);
-      if (tabs) initKitTabs(tabs);
-      const refresh = () => {
-        const g = $('#oveMediaGrid', root);
-        if (g) g.innerHTML = grid(tab);
-      };
-      tabs?.addEventListener('click', e => {
-        const b = e.target.closest('[data-mtab]');
-        if (!b) return;
-        tab = b.dataset.mtab;
-        refresh();
-      });
-      root.addEventListener('click', e => {
-        if (e.target.closest('#oveUpload')) { toast('Загрузка файлов — демо-режим'); return; }
-        const tile = e.target.closest('[data-media-id]');
-        if (!tile) return;
-        const m = OVE_MEDIA.find(x => x.id === tile.dataset.mediaId);
-        if (!m) return;
-        closeModal();
-        oveAddElement('image', { name: m.name, bg: m.bg, w: 600, h: m.kind === 'gif' ? 338 : 300 });
-        toast(`«${m.name}» добавлен на холст`);
-      });
-    });
-  }
-
-  function oveElName(el) {
-    if (el.name) return el.name;
-    if (el.type === 'player') return 'Twitch-плеер';
-    if (el.type === 'guide') return 'Область OBS';
-    return el.type === 'text' ? 'Текст' : 'Элемент';
-  }
-
-  function oveApplyElStyle(el) {
-    const canvas = $('#oveCanvas');
-    const node = canvas?.querySelector(`[data-el-id="${el.id}"]`);
-    if (!node) return;
-    node.style.left = el.x + 'px';
-    node.style.top = el.y + 'px';
-    node.style.width = el.w + 'px';
-    node.style.height = el.h + 'px';
-    node.style.opacity = el.opacity != null && el.opacity < 100 ? String(el.opacity / 100) : '';
-    node.style.display = el.hidden ? 'none' : '';
-    const tf = [el.rot ? `rotate(${el.rot}deg)` : '', el.flipH ? 'scaleX(-1)' : '', el.flipV ? 'scaleY(-1)' : ''].filter(Boolean).join(' ');
-    node.style.transform = tf;
-  }
-
-  function oveRenderProps() {
-    const wrap = $('#oveProps');
-    if (!wrap) return;
-    const el = oveState.elements.find(e => e.id === oveState.selected);
-    if (!el) { wrap.innerHTML = ''; return; }
-    const rot = el.rot || 0;
-    const op = el.opacity == null ? 100 : el.opacity;
-    const z = el.z == null ? 1000 : el.z;
-    wrap.innerHTML = `
-      <div class="ove-pcard">
-        <label class="ove-plabel" for="ovePropName">Название источника</label>
-        <input class="ove-pinput" id="ovePropName" type="text" value="${escapeHtml(oveElName(el))}" aria-label="Название источника" spellcheck="false">
-        <div class="ove-pgrid">
-          <div><label class="ove-plabel" for="ovePropX">X</label><input class="ove-pinput" id="ovePropX" type="number" value="${Math.round(el.x)}"></div>
-          <div><label class="ove-plabel" for="ovePropY">Y</label><input class="ove-pinput" id="ovePropY" type="number" value="${Math.round(el.y)}"></div>
-          <div><label class="ove-plabel" for="ovePropW">Ширина</label><input class="ove-pinput" id="ovePropW" type="number" value="${Math.round(el.w)}"></div>
-          <div><label class="ove-plabel" for="ovePropH">Высота</label><input class="ove-pinput" id="ovePropH" type="number" value="${Math.round(el.h)}"></div>
-          <div class="full"><label class="ove-plabel" for="ovePropZ">Z-индекс</label><input class="ove-pinput" id="ovePropZ" type="number" value="${z}"></div>
-          <div class="full"><label class="ove-plabel" for="ovePropRot">Поворот</label><div class="ove-prow"><input class="ove-pinput" id="ovePropRot" type="number" value="${rot}"><button class="ove-pangle" type="button" data-rot="-15">−15°</button><button class="ove-pangle" type="button" data-rot="15">+15°</button></div></div>
-          <div class="full"><div class="ove-phead"><span class="ove-plabel">Непрозрачность</span><b id="ovePropOpVal">${op}%</b></div><input class="ove-prange" type="range" id="ovePropOp" min="0" max="100" step="1" value="${op}" style="--p:${op}%" aria-label="Непрозрачность"></div>
-          <div class="full"><label class="ove-plabel">Отражение</label><div class="ove-prow"><button class="ove-pflip${el.flipH ? ' on' : ''}" type="button" data-flip="h" title="Отразить по горизонтали" aria-label="Отразить по горизонтали">${icon('flipH', 18)}</button><button class="ove-pflip${el.flipV ? ' on' : ''}" type="button" data-flip="v" title="Отразить по вертикали" aria-label="Отразить по вертикали">${icon('flipV', 18)}</button></div></div>
-        </div>
-        <div class="ove-pactions">
-          <button class="ove-pact${el.hidden ? '' : ' on'}" type="button" data-pact="eye" title="${el.hidden ? 'Показать' : 'Скрыть'}" aria-label="Показать или скрыть">${icon('eye', 18)}</button>
-          <button class="ove-pact${el.locked ? ' on-lock' : ''}" type="button" data-pact="lock" title="Заблокировать" aria-label="Заблокировать">${icon('lock', 18)}</button>
-          <button class="ove-pact" type="button" data-pact="fx" title="Эффекты" aria-label="Эффекты">${icon('sparkles', 18)}</button>
-          <button class="ove-pact" type="button" data-pact="del" title="Удалить" aria-label="Удалить">${icon('trash', 18)}</button>
-        </div>
-      </div>
-      ${el.type === 'text' ? `<div class="ove-pcard ove-pcard-sub"><div class="ove-pcard-head">Текст</div><div class="ove-pcard-body"><button class="ove-pedit" id="ovePropEditText" type="button">Редактировать текст</button></div></div>` : ''}`;
-  }
-
-  function bindOverlayEditor(signal) {
-    const root = $('#oveRoot');
-    const workspace = $('#oveWorkspace');
-    const canvas = $('#oveCanvas');
-    const ink = $('#oveInk');
-    if (!root || !workspace || !canvas) return;
-    const opts = { signal };
-    let drag = null;
-    let inkCtx = null;
-
-    const syncInk = () => {
-      if (!ink) return;
-      const r = workspace.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const prev = ink.width && ink.height ? ink.toDataURL() : null;
-      ink.width = Math.max(1, Math.round(r.width * dpr));
-      ink.height = Math.max(1, Math.round(r.height * dpr));
-      ink.style.width = r.width + 'px';
-      ink.style.height = r.height + 'px';
-      inkCtx = ink.getContext('2d');
-      inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      inkCtx.lineCap = 'round'; inkCtx.lineJoin = 'round';
-      inkCtx.strokeStyle = 'rgba(255,255,255,.82)'; inkCtx.lineWidth = 2.6;
-      if (prev) { const img = new Image(); img.onload = () => inkCtx.drawImage(img, 0, 0, r.width, r.height); img.src = prev; }
-    };
-    requestAnimationFrame(syncInk);
-    oveApplyView(false);
-
-    const setTool = (tool) => {
-      oveState.tool = tool;
-      $$('.ove-tool', root).forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
-      root.classList.toggle('brush-on', tool === 'brush');
-    };
-
-    const togglePreview = () => {
-      oveState.preview = !oveState.preview;
-      root.classList.toggle('previewing', oveState.preview);
-      $('#ovePreviewBtn')?.classList.toggle('on', oveState.preview);
-      toast(oveState.preview ? 'Предпросмотр запущен' : 'Предпросмотр остановлен');
-    };
-
-    const resetView = (fit = true) => {
-      oveState.panX = 0; oveState.panY = 0;
-      if (fit) oveState.zoom = 50;
-      oveApplyView(true);
-    };
-
-    /* TTS side panel */
-    const ttsPanel = $('#oveTtsPanel', root);
-    const micBtn = root.querySelector('.ove-tool[data-tool="voice"]');
-    const setTts = (open) => {
-      oveState.ttsOpen = open;
-      ttsPanel?.classList.toggle('open', open);
-      ttsPanel?.setAttribute('aria-hidden', open ? 'false' : 'true');
-      micBtn?.classList.toggle('voice-on', open);
-    };
-    ttsPanel?.addEventListener('pointerdown', e => e.stopPropagation(), opts);
-    $('#oveTtsClose')?.addEventListener('click', () => setTts(false), opts);
-
-    $('#oveTtsVoiceBtn')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const btn = e.currentTarget;
-      const pop = popover(btn, `
-        <div class="pop-title">Голос</div>
-        ${OVE_TTS_VOICES.map(v => `<button class="pop-item ove-voice-row${v === oveState.ttsVoice ? ' on' : ''}" type="button" data-voice="${escapeHtml(v)}">
-          <span class="ove-pop-ico">${icon('mic', 17)}</span><span class="ove-pop-grow">${escapeHtml(v)}</span>${v === oveState.ttsVoice ? icon('check', 16, 'ove-check') : ''}
-        </button>`).join('')}`, 'left');
-      pop.style.width = Math.max(270, btn.offsetWidth) + 'px';
-      pop.addEventListener('click', ev => {
-        const row = ev.target.closest('[data-voice]');
-        if (!row) return;
-        oveState.ttsVoice = row.dataset.voice;
-        const nm = $('#oveTtsVoiceName');
-        if (nm) nm.textContent = oveState.ttsVoice;
-        closePopover();
-      });
-    }, opts);
-
-    const ttsInput = $('#oveTtsInput', root);
-    $('#oveTtsChips')?.addEventListener('click', e => {
-      const chip = e.target.closest('[data-tts-chip]');
-      if (!chip || !ttsInput) return;
-      const label = chip.dataset.ttsChip;
-      const sep = ttsInput.value && !/\s$/.test(ttsInput.value) ? ' ' : '';
-      ttsInput.value += `${sep}${label} `;
-      oveState.ttsText = ttsInput.value;
-      ttsInput.focus();
-      ttsInput.selectionStart = ttsInput.selectionEnd = ttsInput.value.length;
-    }, opts);
-    ttsInput?.addEventListener('input', () => { oveState.ttsText = ttsInput.value; }, opts);
-
-    const bindTtsRange = (id, valId, onInput) => {
-      const inp = $('#' + id, root);
-      inp?.addEventListener('input', () => {
-        const v = +inp.value;
-        inp.style.setProperty('--p', onInput(v) + '%');
-      }, opts);
-    };
-    bindTtsRange('oveVolRange', 'oveVolVal', v => {
-      oveState.ttsVolume = v;
-      const out = $('#oveVolVal', root);
-      if (out) out.textContent = v + '%';
-      return v / 150 * 100;
-    });
-    bindTtsRange('oveSpeedRange', 'oveSpeedVal', v => {
-      oveState.ttsSpeed = v;
-      const out = $('#oveSpeedVal', root);
-      if (out) out.textContent = v.toFixed(2) + '×';
-      return (v - 0.5) / 1.5 * 100;
-    });
-    $('#oveTtsAuto')?.addEventListener('click', e => {
-      oveState.ttsAuto = !oveState.ttsAuto;
-      e.currentTarget.classList.toggle('on', oveState.ttsAuto);
-      e.currentTarget.setAttribute('aria-checked', oveState.ttsAuto ? 'true' : 'false');
-    }, opts);
-
-    /* properties panel */
-    const props = $('#oveProps');
-    const propEl = () => oveState.elements.find(e => e.id === oveState.selected);
-    const syncPropXY = (el) => {
-      const xi = $('#ovePropX', props), yi = $('#ovePropY', props);
-      if (xi) xi.value = Math.round(el.x);
-      if (yi) yi.value = Math.round(el.y);
-    };
-    const startTextEdit = (el) => {
-      const node = canvas.querySelector(`[data-el-id="${el.id}"] .ove-text`);
-      if (!node) return;
-      node.contentEditable = 'true';
-      node.style.cursor = 'text';
-      node.focus();
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      const sel = window.getSelection();
-      sel?.removeAllRanges();
-      sel?.addRange(range);
-      node.addEventListener('keydown', ev => { if (ev.key === 'Escape') node.blur(); });
-      node.addEventListener('blur', () => {
-        node.contentEditable = 'false';
-        node.style.cursor = '';
-        el.text = (node.innerText || '').replace(/\n+$/, '');
-        oveRefreshCanvas();
-        oveRenderProps();
-      }, { once: true });
-    };
-    props?.addEventListener('input', e => {
-      const el = propEl();
-      if (!el) return;
-      const id = e.target.id;
-      if (id === 'ovePropName') { el.name = e.target.value; const nm = canvas.querySelector(`[data-el-id="${el.id}"] .ove-el-name`); if (nm) nm.textContent = el.name; return; }
-      if (id === 'ovePropOp') {
-        const v = +e.target.value;
-        el.opacity = v;
-        e.target.style.setProperty('--p', v + '%');
-        const out = $('#ovePropOpVal', props);
-        if (out) out.textContent = v + '%';
-        oveApplyElStyle(el);
-        return;
-      }
-      if (id === 'ovePropZ') { el.z = Math.round(+e.target.value) || 0; return; }
-      const v = parseFloat(e.target.value);
-      if (!isFinite(v)) return;
-      if (id === 'ovePropX') el.x = Math.round(v);
-      else if (id === 'ovePropY') el.y = Math.round(v);
-      else if (id === 'ovePropW') el.w = Math.max(8, Math.round(v));
-      else if (id === 'ovePropH') el.h = Math.max(8, Math.round(v));
-      else if (id === 'ovePropRot') el.rot = Math.round(v);
-      oveApplyElStyle(el);
-    }, opts);
-    props?.addEventListener('click', e => {
-      const el = propEl();
-      if (!el) return;
-      if (e.target.closest('[data-tool]')) return;
-      const rotBtn = e.target.closest('[data-rot]');
-      if (rotBtn) {
-        el.rot = Math.round((el.rot || 0) + Number(rotBtn.dataset.rot));
-        const ri = $('#ovePropRot', props);
-        if (ri) ri.value = el.rot;
-        oveApplyElStyle(el);
-        return;
-      }
-      const flipBtn = e.target.closest('[data-flip]');
-      if (flipBtn) {
-        if (flipBtn.dataset.flip === 'h') el.flipH = !el.flipH;
-        else el.flipV = !el.flipV;
-        flipBtn.classList.toggle('on', flipBtn.dataset.flip === 'h' ? !!el.flipH : !!el.flipV);
-        oveApplyElStyle(el);
-        return;
-      }
-      if (e.target.closest('#ovePropEditText')) { startTextEdit(el); return; }
-      const act = e.target.closest('[data-pact]')?.dataset.pact;
-      if (!act) return;
-      if (act === 'eye') {
-        el.hidden = !el.hidden;
-        const b = props.querySelector('[data-pact="eye"]');
-        b?.classList.toggle('on', !el.hidden);
-        if (b) b.title = el.hidden ? 'Показать' : 'Скрыть';
-        oveApplyElStyle(el);
-      } else if (act === 'lock') {
-        el.locked = !el.locked;
-        props.querySelector('[data-pact="lock"]')?.classList.toggle('on-lock', !!el.locked);
-        toast(el.locked ? 'Элемент заблокирован' : 'Элемент разблокирован');
-      } else if (act === 'fx') {
-        toast('Эффекты — демо-режим');
-      } else if (act === 'del') {
-        oveState.elements = oveState.elements.filter(x => x.id !== el.id);
-        oveState.selected = null;
-        oveRefreshCanvas();
-        oveRenderProps();
-        toast(`Элемент «${oveElName(el)}» удалён`);
-      }
-    }, opts);
-    oveRenderProps();
-
-    /* toolbar buttons */
-    $('#oveHide')?.addEventListener('click', () => { root.classList.add('clean'); }, opts);
-    $('#oveRestore')?.addEventListener('click', () => { root.classList.remove('clean'); }, opts);
-    $('#oveRailToggle')?.addEventListener('click', e => {
-      root.classList.toggle('rail-hidden');
-      e.currentTarget.title = root.classList.contains('rail-hidden') ? 'Показать боковую панель' : 'Скрыть боковую панель';
-    }, opts);
-
-    const stop = fn => (e) => { e.stopPropagation(); fn(e); };
-    $('#oveOverlayBtn')?.addEventListener('click', stop(e => openOveOverlayPop(e.currentTarget)), opts);
-    $('#oveLayerBtn')?.addEventListener('click', stop(e => openOveLayerPop(e.currentTarget)), opts);
-    $('#oveComponentsBtn')?.addEventListener('click', stop(e => openOveComponentsPop(e.currentTarget)), opts);
-    $('#oveObsBtn')?.addEventListener('click', stop(e => openOveObsPop(e.currentTarget)), opts);
-    $('#oveStatusBtn')?.addEventListener('click', stop(e => openOveStatusPop(e.currentTarget)), opts);
-    $('#oveAccountBtn')?.addEventListener('click', stop(e => openOveAccountPop(e.currentTarget)), opts);
-    $('#oveMediaBtn')?.addEventListener('click', stop(() => openOveMediaLibrary()), opts);
-    $('#oveHelpBtn')?.addEventListener('click', stop(e => openOveHelpPop(e.currentTarget)), opts);
-
-    $('#oveZoomIn')?.addEventListener('click', () => oveSetZoom(oveState.zoom + 5), opts);
-    $('#oveZoomOut')?.addEventListener('click', () => oveSetZoom(oveState.zoom - 5), opts);
-    $('#oveZoomVal')?.addEventListener('click', () => oveSetZoom(100), opts);
-    $('#oveRecenterBtn')?.addEventListener('click', () => { resetView(true); toast('Холст отцентрирован'); }, opts);
-
-    /* rail */
-    root.querySelector('.ove-rail')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const b = e.target.closest('.ove-rail-btn');
-      if (!b) return;
-      if (b.hasAttribute('data-rail-add')) {
-        const pop = popover(b, `
-          <div class="pop-title">Добавить сервис</div>
-          ${['Twitch', 'YouTube', 'Kick', 'Trovo', 'VK Play', 'DonationAlerts', 'Boosty', 'Telegram'].map(n => `<button class="pop-item" type="button" data-add-service="${n}">${icon('plus', 18)}<span>${n}</span></button>`).join('')}`, 'right');
-        pop.addEventListener('click', ev => {
-          const row = ev.target.closest('[data-add-service]');
-          if (!row) return;
-          closePopover();
-          toast(`${row.dataset.addService} добавлен в источники`);
-        });
-        pop.style.left = '64px';
-        return;
-      }
-      const name = b.dataset.rail;
-      if (name === 'close') { toast('Источник скрыт (демо)'); return; }
-      if (b.classList.contains('purple') || b.classList.contains('shield') || b.classList.contains('swirl')) {
-        b.classList.toggle('on');
-        toast(`${name}: ${b.classList.contains('on') ? 'активен' : 'скрыт'}`);
-      }
-    }, opts);
-
-    /* dock tools */
-    root.querySelector('.ove-dock')?.addEventListener('click', e => {
-      e.stopPropagation();
-      const b = e.target.closest('.ove-tool');
-      if (!b) return;
-      const tool = b.dataset.tool;
-      if (tool === 'preview') { togglePreview(); return; }
-      if (tool === 'expand') { resetView(true); toast('Холст вписан в экран'); return; }
-      if (tool === 'select') { setTool('select'); return; }
-      if (tool === 'brush') { setTool(oveState.tool === 'brush' ? 'select' : 'brush'); if (oveState.tool === 'brush') toast('Кисть активна — рисуйте по холсту'); return; }
-      if (tool === 'voice') { closePopover(); setTts(!oveState.ttsOpen); return; }
-      setTool(tool);
-      if (tool === 'sound') openOveMixerPop(b);
-      else if (tool === 'data') openOveDataPop(b);
-      else if (tool === 'chat') openOveChatPop(b);
-    }, opts);
-
-    /* canvas / workspace pointer */
-    canvas.addEventListener('dblclick', e => { if (e.target === canvas) resetView(true); }, opts);
-    workspace.addEventListener('dblclick', e => {
-      if (oveState.tool === 'brush' && inkCtx && ink) {
-        inkCtx.clearRect(0, 0, ink.width, ink.height);
-        toast('Рисунок очищен');
-      } else if (e.target === workspace) {
-        resetView(true);
-      }
-    }, opts);
-
-    workspace.addEventListener('wheel', e => {
-      e.preventDefault();
-      const dir = e.deltaY < 0 ? 1 : -1;
-      oveSetZoom(oveState.zoom + dir * (e.ctrlKey ? 2 : 5));
-    }, { passive: false, signal });
-
-    workspace.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
-      if (oveState.tool === 'brush') {
-        if (!inkCtx) syncInk();
-        const r = workspace.getBoundingClientRect();
-        inkCtx.beginPath();
-        inkCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
-        drag = { mode: 'ink' };
-        workspace.classList.add('drawing');
-        return;
-      }
-      closePopover();
-      const elNode = e.target.closest('.ove-el');
-      if (elNode) {
-        e.preventDefault();
-        const id = elNode.dataset.elId;
-        oveState.selected = id;
-        $$('.ove-el', canvas).forEach(n => n.classList.toggle('sel', n === elNode));
-        const el = oveState.elements.find(x => x.id === id);
-        if (!el) return;
-        oveRenderProps();
-        drag = { mode: 'move', el, sx: e.clientX, sy: e.clientY, ox: el.x, oy: el.y, moved: false };
-        elNode.classList.add('dragging');
-        workspace.classList.add('grabbing');
-      } else {
-        drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, px: oveState.panX, py: oveState.panY, moved: false, onCanvas: e.target === canvas };
-        workspace.classList.add('panning');
-      }
-      try { workspace.setPointerCapture(e.pointerId); } catch (_) {}
-    }, opts);
-
-    workspace.addEventListener('pointermove', e => {
-      if (!drag) return;
-      if (drag.mode === 'ink') {
-        const r = workspace.getBoundingClientRect();
-        if (inkCtx) { inkCtx.lineTo(e.clientX - r.left, e.clientY - r.top); inkCtx.stroke(); }
-        return;
-      }
-      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-      if (drag.mode === 'move') {
-        const k = 100 / oveState.zoom;
-        drag.el.x = Math.round(drag.ox + dx * k);
-        drag.el.y = Math.round(drag.oy + dy * k);
-        const node = canvas.querySelector(`[data-el-id="${drag.el.id}"]`);
-        if (node) { node.style.left = drag.el.x + 'px'; node.style.top = drag.el.y + 'px'; }
-      } else if (drag.mode === 'pan') {
-        oveState.panX = drag.px + dx;
-        oveState.panY = drag.py + dy;
-        oveApplyView(false);
-      }
-    }, opts);
-
-    const endDrag = e => {
-      if (!drag) return;
-      const d = drag;
-      drag = null;
-      workspace.classList.remove('grabbing', 'panning', 'drawing');
-      $$('.ove-el.dragging', canvas).forEach(n => n.classList.remove('dragging'));
-      if (d.mode === 'pan' && d.onCanvas && !d.moved) {
-        oveState.selected = null;
-        $$('.ove-el.sel', canvas).forEach(n => n.classList.remove('sel'));
-        oveRenderProps();
-      }
-      try { workspace.releasePointerCapture(e.pointerId); } catch (_) {}
-    };
-    workspace.addEventListener('pointerup', endDrag, opts);
-    workspace.addEventListener('pointercancel', endDrag, opts);
-
-    /* keyboard */
-    window.addEventListener('keydown', e => {
-      if (!document.body.classList.contains('ove-mode')) return;
-      const tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const k = e.key;
-      if (k === 'Escape') {
-        if (root.classList.contains('clean')) { root.classList.remove('clean'); e.preventDefault(); }
-        else if (oveState.preview) { togglePreview(); e.preventDefault(); }
-        return;
-      }
-      if (k === 'Delete' || k === 'Backspace') {
-        if (oveState.selected) {
-          const el = oveState.elements.find(x => x.id === oveState.selected);
-          if (el) {
-            oveState.elements = oveState.elements.filter(x => x.id !== el.id);
-            oveState.selected = null;
-            oveRefreshCanvas();
-            oveRenderProps();
-            toast(`Элемент «${el.name || el.label || el.type}» удалён`);
-            e.preventDefault();
-          }
-        }
-        return;
-      }
-      const key = k.toLowerCase();
-      if (key === 'v') { setTool('select'); }
-      else if (key === 'p') { togglePreview(); }
-      else if (key === 'h') { root.classList.add('clean'); }
-      else if (key === '0') { resetView(true); }
-      else if (key === '+' || key === '=') { oveSetZoom(oveState.zoom + 5); }
-      else if (key === '-' || key === '_') { oveSetZoom(oveState.zoom - 5); }
-    }, opts);
-
-    /* resize ink layer */
-    window.addEventListener('resize', () => { requestAnimationFrame(syncInk); }, opts);
-  }
-
-  function openOverlayEditor(id) {
-    if (oveAbort) oveAbort.abort();
-    oveAbort = new AbortController();
-    oveState = oveFreshState(id);
-    closePopover();
-    closeModal();
-    const app = $('#app');
-    document.body.classList.remove('editor-mode');
-    document.body.classList.add('ove-mode');
-    app.classList.remove('editor-mode');
-    app.classList.add('ove-mode');
-    document.title = `${oveState.name} Overlay | StreamControl`;
-    app.innerHTML = renderOverlayEditor();
-    bindOverlayEditor(oveAbort.signal);
-    current = `/overlays/${id || oveState.id}`;
-    const root = $('#oveRoot');
-    requestAnimationFrame(() => root?.classList.add('ready'));
-  }
-
   /* ---------------- toast ---------------- */
   function toast(text, isErr = false) {
     const wrap = $('#toasts');
     const el = document.createElement('div');
     el.className = 'toast';
-    el.innerHTML = `<span class="t-ico ${isErr ? 'err' : ''}">${icon(isErr ? 'x' : 'check', 14)}</span><span>${escapeHtml(text)}</span>`;
-    wrap.appendChild(el);
-    setTimeout(() => {
+    el.innerHTML = `<span class="t-ico ${isErr ? 'err' : ''}">${icon(isErr ? 'x' : 'check', 20)}</span><span>${escapeHtml(text)}</span><button class="t-close" type="button" aria-label="Закрыть">${icon('x', 16)}</button>`;
+    let timer;
+    const dismiss = () => {
+      clearTimeout(timer);
+      if (el.dataset.closing) return;
+      el.dataset.closing = '1';
       el.classList.add('out');
       setTimeout(() => el.remove(), 200);
-    }, 2600);
+    };
+    el.querySelector('.t-close').addEventListener('click', dismiss);
+    wrap.appendChild(el);
+    timer = setTimeout(dismiss, 2600);
   }
 
   /* ---------------- popovers ---------------- */
@@ -1952,36 +1955,107 @@
   /* ---------------- router ---------------- */
   let current = null;
 
+  /* Встроенная студия — реальный studio.html из корня папки в iframe, как в новом app.html:
+     embed=1, команды so-cmd из сайдбара, сообщение so-nav возвращает в панель.
+     В клоне нет входа в аккаунт, поэтому студия открывается в демо-режиме (demo=1). */
+  let studioSrc = '';
+  let studioReady = false;
+  let studioPendingCmd = '';
+
+  function studioUrl(s, add) {
+    const q = [];
+    if (s) q.push('s=' + encodeURIComponent(s));
+    if (add) q.push('add=' + encodeURIComponent(add));
+    q.push('demo=1', 'embed=1');
+    return 'studio.html?' + q.join('&');
+  }
+
   function renderApp() {
     const app = $('#app');
     app.innerHTML = `${renderSidebar()}
       <div class="main">
         ${renderAmbience()}
         <div class="page" id="page"></div>
+        <iframe class="studio-frame" id="studioFrame" title="Студия оверлея" allow="clipboard-write; fullscreen" referrerpolicy="same-origin"></iframe>
       </div>`;
     bindSidebar();
+    bindStudioFrame();
+  }
+
+  function bindStudioFrame() {
+    const frame = $('#studioFrame');
+    studioSrc = '';
+    studioReady = false;
+    studioPendingCmd = '';
+    if (!frame) return;
+    frame.addEventListener('load', () => {
+      studioReady = true;
+      const cmd = studioPendingCmd;
+      studioPendingCmd = '';
+      if (cmd) postStudioCmd(cmd);
+    });
+  }
+
+  function postStudioCmd(cmd) {
+    const frame = $('#studioFrame');
+    if (!frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage({ type: 'so-cmd', cmd }, location.origin);
+  }
+
+  function sendStudioCmd(cmd) {
+    if (!cmd) return;
+    if (current !== '/studio') {
+      studioPendingCmd = cmd;
+      if (location.hash !== '#/studio') location.hash = '#/studio';
+      else route();
+      return;
+    }
+    if (!studioReady) { studioPendingCmd = cmd; return; }
+    postStudioCmd(cmd);
+  }
+
+  function openStudio() {
+    const app = $('#app');
+    closePopover();
+    closeModal();
+    if (app.firstElementChild?.tagName !== 'ASIDE' || !$('#studioFrame')) renderApp();
+    const frame = $('#studioFrame');
+    const main = $('#app .main');
+    if (!frame || !main) return;
+    const url = studioUrl();
+    if (studioSrc !== url) {
+      studioSrc = url;
+      frame.src = url;
+    }
+    main.classList.add('studio-mode');
+    document.title = 'Студия · Stream Overlay';
+    current = '/studio';
+    markActive('/studio');
+    if (studioReady && studioPendingCmd) {
+      const cmd = studioPendingCmd;
+      studioPendingCmd = '';
+      postStudioCmd(cmd);
+    }
   }
 
   function route() {
     const path = (location.hash.replace(/^#/, '') || '/home').split('?')[0];
-    const oveMatch = path.match(/^\/overlays(?:\/([^/]+))?$/);
-    const def = pages[path];
-    if (!def && !oveMatch) { location.hash = '#/home'; return; }
-
+    /* старые ссылки на встроенную реплику /overlays* ведут в новую студию */
+    if (path === '/studio' || /^\/overlays(?:\/|$)/.test(path)) {
+      if (path !== '/studio') { location.hash = '#/studio'; return; }
+      openStudio();
+      return;
+    }
     const app = $('#app');
     closePopover();
     closeModal();
+    document.body.classList.remove('studio-mode');
+    app.classList.remove('studio-mode');
+    $('#app .main')?.classList.remove('studio-mode');
+    const def = pages[path];
+    if (!def) { location.hash = '#/home'; return; }
 
-    if (oveMatch) {
-      openOverlayEditor(oveMatch[1] ? decodeURIComponent(oveMatch[1]) : null);
-      return;
-    }
-    if (oveAbort) { oveAbort.abort(); oveAbort = null; }
-    if (def()?.editor) { openEditor(); return; }
-
-    document.body.classList.remove('editor-mode', 'ove-mode');
-    app.classList.remove('editor-mode', 'ove-mode');
-    document.title = 'StreamControl — клон интерфейса';
+    document.title = 'Stream Overlay — панель управления';
     if (app.firstElementChild?.tagName !== 'ASIDE') renderApp();
 
     const page = $('#page');
@@ -1993,36 +2067,15 @@
     current = path;
     markActive(path);
     view.after?.();
-    $$('[data-toast]', page).forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
     bindCommon(page);
   }
 
   function markActive(path) {
-    $$('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.path === path));
-    document.querySelectorAll('.nav-link').forEach(a => {
+    $$('.nav-link[data-path]').forEach(a => a.classList.toggle('active', a.dataset.path === path));
+    document.querySelectorAll('.nav-link[data-path]').forEach(a => {
       const on = a.dataset.path === path;
       a.setAttribute('aria-current', on ? 'page' : 'false');
     });
-  }
-
-  function openEditor() {
-    const app = $('#app');
-    if (!document.body.classList.contains('editor-mode')) {
-      document.body.classList.add('editor-mode');
-      app.classList.add('editor-mode');
-      app.innerHTML = `<iframe class="editor-frame" src="studio.html?demo=1&embed=1" title="Редактор оверлеев"></iframe>
-        <a class="editor-exit" href="#/home" aria-label="Назад">${icon('arrowLeft', 18)}</a>`;
-      current = '/overlays';
-      markActive('/overlays');
-      toast('Открыт редактор оверлеев (клон studio.html)');
-      setTimeout(() => $('#app .editor-exit')?.addEventListener('click', () => {
-        document.body.classList.remove('editor-mode');
-        app.classList.remove('editor-mode');
-        app.innerHTML = '';
-        renderApp();
-        route();
-      }), 0);
-    }
   }
 
   /* ---------------- sidebar bindings ---------------- */
@@ -2064,6 +2117,10 @@
         <button class="pop-item" data-toast="Настройки оверлея — демо-режим">${icon('grid', 18)}<span>Оверлей</span></button>
         <button class="pop-item" data-toast="Горячие клавиши — демо-режим">${icon('terminal', 18)}<span>Горячие клавиши</span></button>`, 'left');
     });
+
+    $$('[data-studio-cmd]').forEach(btn => btn.addEventListener('click', () => {
+      sendStudioCmd(btn.dataset.studioCmd);
+    }));
 
     $$('[data-toggle-group]').forEach(btn => btn.addEventListener('click', () => {
       const g = btn.closest('.nav-group');
@@ -2115,6 +2172,12 @@
 
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', () => closePopover());
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin) return;
+    const frame = $('#studioFrame');
+    if (!frame || e.source !== frame.contentWindow) return;
+    if (e.data && e.data.type === 'so-nav') location.hash = '#/home';
+  });
 
   /* chat page specifics */
   document.addEventListener('click', e => {
