@@ -31,7 +31,6 @@ const TPL=[
 const NOTIF_KEYS={follow:'Новый фолловер',sub:'Новая подписка',raid:'Рейд',gift:'Подарок подписок',bits:'Битсы'};
 const NOTIF_DEFAULT={follow:'Добро пожаловать на канал, {user}!',sub:'Спасибо за подписку, {user}!',raid:'Рейд на канал от {user}, зрителей: {v}!',gift:'Спасибо за подарок подписок, {user}!',bits:'Спасибо за биты, {user}!'};
 const TTS_DEFAULT={enabled:false,command:'tts',permission:'all',cooldown:15,voice:'Геральт из Ривии',volume:80,rate:0.62,repeatSeconds:5,bannedWords:[]};
-const VOICES=['Геральт из Ривии','Гоблин Б','Алиса','Махмут','Jane','Олег'];
 // Системные команды меняют сам канал (нужен токен стримера с правом
 // «Управление каналом»). Настройки можно менять: имя, права, кулдаун, синонимы.
 const SYS_DEFAULT={
@@ -310,6 +309,94 @@ function css(){
 @media(max-width:700px){.bt-field.big input{font-size:17px}.bt-grow{flex-wrap:wrap}.bt-grow > .bt-seg,.bt-grow > .bt-field{width:100%}}
 `;
   document.head.append(s2);
+  const s3=el('style');s3.id='bt-css3';
+  s3.textContent=`
+/* === современная тема панели бота (без пиксельных срезов) === */
+.bt-st,.bt-fm,.bt-table,.bt-fr{position:relative;isolation:auto;border:1px solid #242428!important;background:#131315!important;border-radius:20px!important;box-shadow:none!important;clip-path:none!important}
+.bt-fm{border-radius:20px!important;padding:18px 20px 20px!important;margin-bottom:16px}
+.bt-st{border-radius:20px!important;padding:16px 20px!important}
+.bt-table{border-radius:20px!important;overflow:hidden!important}
+.bt-fr{border-radius:14px!important;background:#19191c!important}
+.bt-st::before,.bt-st::after,.bt-fm::before,.bt-fm::after,.bt-table::before,.bt-table::after,.bt-fr::before,.bt-fr::after{display:none!important}
+.bt-tb,.bt-chtab,.bt-chip,.bt-mx,.bt-pri{position:relative;isolation:auto;border:1px solid #2a2a2f!important;background:#1a1a1d!important;border-radius:10px!important;box-shadow:none!important;clip-path:none!important}
+.bt-tb::before,.bt-tb::after,.bt-chtab::before,.bt-chtab::after,.bt-chip::before,.bt-chip::after,.bt-mx::before,.bt-mx::after,.bt-pri::before,.bt-pri::after{display:none!important}
+.bt-tb{height:34px;padding:0 12px;color:var(--t2);font:600 13px Inter,system-ui,sans-serif}
+.bt-tb:hover{background:#242428!important;color:#fff}
+.bt-tb.del{background:#261a1d!important;border-color:#5a2f35!important;color:#ff9a9a}
+.bt-chtab{height:36px;padding:0 14px;border-radius:12px!important;background:#151517!important;color:var(--t2);font:600 13px Inter,system-ui,sans-serif;gap:8px}
+.bt-chtab:hover{background:#202024!important;color:#fff}
+.bt-chtab.on{background:rgba(223,57,57,.14)!important;border-color:rgba(223,57,57,.5)!important;color:#fff}
+.bt-chip{border-radius:999px!important;background:#1a1a1d!important;color:var(--t2);padding:5px 12px;font-size:13px}
+.bt-chip:hover{background:#242428!important;color:#fff}
+.bt-mx{width:38px;height:38px;border-radius:11px!important;background:#1a1a1d!important;color:var(--t2)}
+.bt-mx:hover{background:#26262a!important;color:#fff}
+.bt-pri{border:0!important;border-radius:12px!important;background:linear-gradient(180deg,#e56060,#df3939)!important;color:#fff!important;font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bt-pri:hover{filter:brightness(1.06)}
+.bt-pri.big{min-height:48px;padding:0 26px;font-size:16px}
+.bt-in,.bt-pre{background:#0c0c0f!important;border:1px solid #3a3943!important;border-radius:12px!important;color:#ecebf1!important;box-shadow:none!important;clip-path:none!important}
+.bt-in:focus,.bt-pre:focus-within{border-color:#df3939!important}
+.bt-pre .bt-in{border:0!important;background:transparent!important}
+.bt-field{position:relative;isolation:auto;display:flex;align-items:center;min-height:38px;background:#0c0c0f;border:1px solid #3a3943!important;border-radius:12px!important;clip-path:none!important}
+.bt-field::before,.bt-field::after{display:none!important}
+.bt-field:focus-within{border-color:#df3939!important}
+.bt-field input,.bt-field select{color:#ecebf1}
+.bt-field option,.bt-in option{background:#17171a;color:#fff}
+.bt-field.big{min-height:46px}
+.bt-seg{position:relative;isolation:auto;display:inline-flex;flex-wrap:nowrap;gap:4px;padding:4px;background:#151517!important;border:1px solid #242428!important;border-radius:12px!important;clip-path:none!important}
+.bt-seg::before,.bt-seg::after{display:none!important}
+.bt-seg.wide{display:flex}
+.bt-seg button{position:relative;isolation:auto;padding:6px 12px;border:0;border-radius:9px!important;background:none!important;color:var(--t2);font:500 13px Inter,system-ui,sans-serif}
+.bt-seg button:hover{color:#fff}
+.bt-seg button[aria-pressed="true"]{background:#2a2a2f!important;color:#fff!important}
+.bt-seg button[aria-pressed="true"]::after{display:none!important}
+.bt-sw{width:48px!important;height:28px!important;background:#2f2f34!important;border:0!important;border-radius:14px!important}
+.bt-sw::before{display:none!important}
+.bt-sw::after{top:3px!important;left:3px!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#fff!important;transform:none!important;transition:transform .16s cubic-bezier(.4,0,.2,1)!important}
+.bt-sw[aria-checked="true"]{background:#df3939!important}
+.bt-sw[aria-checked="true"]::after{left:3px!important;background:#fff!important;transform:translateX(20px)!important}
+.bt-sw.sm{width:40px!important;height:24px!important;border-radius:12px!important}
+.bt-sw.sm::after{width:18px!important;height:18px!important}
+.bt-sw.sm[aria-checked="true"]::after{left:3px!important;transform:translateX(16px)!important}
+.bt-ic{width:42px;height:42px;border-radius:14px!important;clip-path:none!important;background:rgba(223,57,57,.16)!important;color:#e56060!important}
+.bt-dot{border-radius:50%!important;background:#6f6c7a}
+.bt-st.on .bt-dot{background:#3fb950!important;box-shadow:0 0 0 3px rgba(62,207,110,.16)!important}
+.bt-chh,.bt-gh{color:#8d8a99;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;gap:8px}
+.bt-chh::before,.bt-gh::before,.bt-head h3::before,.bt-hd h3::before{display:none!important}
+.bt-chtab .dot{border-radius:50%!important;width:7px!important;height:7px!important;background:#6f6c7a!important;box-shadow:none!important}
+.bt-chtab .dot.on{background:#3fb950!important;box-shadow:0 0 0 3px rgba(62,207,110,.16)!important}
+.bt-head h3,.bt-hd h3{font:600 20px/28px Manrope,Inter,system-ui,sans-serif!important;color:#fff;margin:0}
+.bt-gsect + .bt-gsect{margin-top:18px;padding-top:16px;border-top:1px solid #242428}
+.bt-gh{margin:0 0 12px}
+.bt-grow{display:flex;align-items:center;gap:10px;min-height:38px}
+.bt-grow + .bt-grow{margin-top:10px}
+.bt-glabel{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:#ecebf1;font-size:13.5px}
+.bt-grow > .bt-seg,.bt-grow > .bt-field{flex:none}
+.bt-grow > .bt-field{width:178px}
+.bt-grow > .bt-field select{width:100%}
+.bt-gnote{margin:8px 0 0;color:#8d8a99;font-size:12.5px;line-height:1.5}
+.bt-gacts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+.bt-gstate{display:flex;align-items:center;gap:8px;color:#ecebf1;font:600 16px/22px Inter,system-ui,sans-serif}
+.bt-gcount{color:#a29fae;font-size:13px}
+.bt-gcount b{color:#fff;font-weight:600}
+.bt-winner{padding-top:12px;border-top:1px solid #242428}
+.bt-wname{margin-top:4px;color:#fff;font:700 26px/1.15 Manrope,Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.bt-pchips{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
+.bt-pchip{display:inline-flex;align-items:center;padding:3px 10px;border:1px solid #2a2a2f;border-radius:999px!important;background:#1a1a1d;color:#a29fae;font-size:12px;white-space:nowrap;clip-path:none!important}
+.bt-cnt{font-style:normal;color:#8d8a99}
+.bt-thead{background:#18181b!important;border-bottom:1px solid #242428!important;color:#8d8a99;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
+.bt-tr{border-bottom:1px solid #1f1f23!important}
+.bt-tr:hover{background:#17171a!important}
+.bt-md{border:1px solid #2a2a2f!important;background:#131315!important;border-radius:24px!important;box-shadow:0 24px 64px rgba(0,0,0,.5)!important;overflow:hidden}
+.bt-mh,.bt-mf{background:#131315!important;border-color:#242428!important}
+.bt-mn{background:#101013!important;border-color:#242428!important}
+.bt-mn button{border-radius:10px!important}
+.bt-mn button:hover{background:#1d1d20!important;color:#fff}
+.bt-mn button[aria-selected="true"]{background:rgba(223,57,57,.14)!important;color:#fff!important;box-shadow:none!important}
+.bt-search .bt-in{height:44px;border-radius:14px!important}
+.bt-hd{margin:30px 0 14px}
+@media(max-width:700px){.bt-field.big input{font-size:17px}.bt-grow{flex-wrap:wrap}.bt-grow > .bt-seg,.bt-grow > .bt-field{width:100%}.bt-grow > .bt-field{width:100%}}
+`;
+  document.head.append(s3);
 }
 
 async function loadChannelData(){
@@ -1395,107 +1482,12 @@ function renderNotif(w){
   w.append(el('p','bt-hint','Подстановки: {user} — ник зрителя, {v} — количество (для рейдов, подарков и битсов). Текст показывается в алертах оверлея.'));
 }
 
-// Тот же mp3-движок, что и в оверлее: проверка в панели звучит ровно так же,
-// как в OBS. Темп задаётся playbackRate (высота голоса сохраняется).
-const TTS_VOICE_CFG={
-  'Геральт из Ривии':{tl:'ru-RU',pitch:1},
-  'Гоблин Б':{tl:'ru-RU',pitch:0.3},
-  'Алиса':{tl:'ru-RU',pitch:0.7},
-  'Махмут':{tl:'ru-RU',pitch:0.2},
-  'Jane':{tl:'en-US',pitch:0.6},
-  'Олег':{tl:'ru-RU',pitch:0.45}
-};
-function speakTts(text,voice,vol,rate){
-  const cfg=TTS_VOICE_CFG[voice]||TTS_VOICE_CFG['Гоблин Б'];
-  const n=Number(vol);
-  const v=isNaN(n)?0.8:Math.min(1,Math.max(0,n/100));
-  const rr=Number(rate);
-  const sp=voice==='Геральт из Ривии'?1:(Number.isFinite(rr)&&rr>=0.3&&rr<=1.5?rr:0.62);
-  const speakFallback=()=>{
-    if(!('speechSynthesis' in window)){P().toast('Не удалось воспроизвести голос');return}
-    try{
-      const synth=window.speechSynthesis;synth.cancel();
-      const u=new SpeechSynthesisUtterance(String(text||''));
-      u.volume=v;u.rate=sp;
-      const vs=synth.getVoices()||[];
-      let vv=vs.find(x=>x.name===voice);
-      if(!vv&&vs.length){let h=0;const src=String(voice||'');for(let i=0;i<src.length;i++)h=(h*31+src.charCodeAt(i))>>>0;vv=vs[h%vs.length]}
-      if(vv)u.voice=vv;
-      u.onerror=()=>P().toast('Не удалось воспроизвести голос');
-      synth.speak(u);
-    }catch(e){P().toast('Не удалось воспроизвести голос')}
-  };
-  try{
-    const rv='https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(String(text||''))+
-      '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+sp+'&vol=1';
-    const g='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
-      encodeURIComponent(cfg.tl.slice(0,2))+'&q='+encodeURIComponent(String(text||''));
-    const play=(url,pbr,onFail)=>{
-      let a;
-      try{a=new Audio(url)}catch(e){onFail();return}
-      a.volume=v;
-      try{a.preservesPitch=true;a.playbackRate=pbr}catch(_){}
-      a.onerror=onFail;
-      let r;
-      try{r=a.play()}catch(e){onFail();return}
-      if(r&&r.catch)r.catch(onFail);
-    };
-    // основной источник — с нужным темпом от синтезатора; запасной Google
-    // замедляем playbackRate, а если не вышло — системный голос браузера.
-    play(rv,1,()=>play(g,sp,speakFallback));
-  }catch(e){speakFallback()}
-}
-
 function renderTts(w){
   w.textContent='';
-  const t=B.mods.tts;
-
-  const cf=el('label','bt-f');cf.append(el('span',0,'Команда'));
-  const pre=el('div','bt-pre');pre.append(el('i',0,'!'));
-  const ci=el('input','bt-in');ci.maxLength=25;ci.placeholder='tts';ci.value=t.command||'tts';ci.autocomplete='off';ci.spellcheck=false;
-  ci.addEventListener('input',()=>{t.command=ci.value.toLowerCase().replace(/[^\p{L}\p{N}_]/gu,'').slice(0,25);saveModules()});
-  pre.append(ci);cf.append(pre);
-
-  const pf=el('label','bt-f');pf.append(el('span',0,'Кто может озвучивать'));
-  const ps=el('select','bt-in bt-sel');Object.keys(PERM).forEach(k=>ps.add(new Option(PERM[k],k)));
-  ps.value=t.permission||'all';ps.onchange=()=>{t.permission=ps.value;saveModules()};
-  pf.append(ps);
-
-  const rr=el('div','bt-row');rr.style.gap='16px';rr.style.alignItems='flex-end';
-  const cdf=el('label','bt-f');cdf.append(el('span',0,'Кулдаун, секунд'));
-  const cdi=el('input','bt-in bt-cd');cdi.type='number';cdi.min=0;cdi.max=3600;cdi.value=t.cooldown!=null?t.cooldown:15;
-  cdi.addEventListener('input',()=>{t.cooldown=Math.max(0,Math.min(3600,Math.round(Number(cdi.value)||0)));saveModules()});
-  cdf.append(cdi);
-  const vf=el('label','bt-f');vf.append(el('span',0,'Громкость, %'));
-  const vi=el('input','bt-in bt-cd');vi.type='number';vi.min=0;vi.max=100;vi.value=t.volume!=null?t.volume:80;
-  vi.addEventListener('input',()=>{t.volume=Math.max(0,Math.min(100,Math.round(Number(vi.value)||0)));saveModules()});
-  vf.append(vi);
-  const sf=el('label','bt-f');sf.append(el('span',0,'Скорость речи'));
-  const si=el('input','bt-in bt-cd');si.type='number';si.min=0.4;si.max=1.2;si.step=0.05;si.value=t.rate!=null?t.rate:0.62;
-  si.addEventListener('input',()=>{t.rate=Math.max(0.4,Math.min(1.2,Number(si.value)||0.62));saveModules()});
-  sf.append(si);
-  rr.append(cdf,vf,sf);
-
-  const vof=el('label','bt-f');vof.append(el('span',0,'Голос'));
-  const vs=el('select','bt-in bt-sel');VOICES.forEach(v=>vs.add(new Option(v,v)));
-  vs.value=t.voice||'Гоблин Б';vs.onchange=()=>{t.voice=vs.value;saveModules()};
-  vof.append(vs);
-
-  const rf=el('label','bt-f');rf.append(el('span',0,'Защита от повтора, секунд'));
-  const ri=el('input','bt-in bt-cd');ri.type='number';ri.min=0;ri.max=3600;ri.value=t.repeatSeconds!=null?t.repeatSeconds:5;
-  ri.addEventListener('input',()=>{t.repeatSeconds=Math.max(0,Math.min(3600,Math.round(Number(ri.value)||0)));saveModules()});
-  rf.append(ri);
-
-  const bf=el('label','bt-f');bf.append(el('span',0,'Запрещённые слова (через запятую)'));
-  const bi=el('input','bt-in');bi.placeholder='например: спойлер, ссылка';bi.value=Array.isArray(t.bannedWords)?t.bannedWords.join(', '):'';
-  bi.addEventListener('input',()=>{t.bannedWords=bi.value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean).slice(0,100);saveModules()});
-  bf.append(bi);
-
-  const test=el('button','bt-tb','Проверить голос');test.type='button';
-  test.onclick=()=>speakTts('Привет! Так звучит выбранный голос.',t.voice,t.volume,t.rate);
-
-  w.append(cf,pf,rr,vof,rf,bf,el('p','bt-hint','Зритель пишет «!'+(t.command||'tts')+' текст» — оверлей произносит этот текст. Ответ в чат не отправляется, права и кулдаун проверяет бот. Одинаковый текст повторно не звучит заданное число секунд (0 — выключено), сообщения с запрещёнными словами пропускаются.'));
-  w.append(test);
+  w.append(el('p','bt-hint','Команда, голос, громкость, права, запрещённые слова и замены слов теперь настраиваются в разделе «Виджеты → TTS».'));
+  const b=el('button','bt-tb','Открыть настройки TTS');b.type='button';
+  b.onclick=()=>{location.hash='#widgets/tts'};
+  w.append(b);
 }
 
 document.addEventListener('input',e=>{

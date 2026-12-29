@@ -2,19 +2,18 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: blob:; media-src https: data: blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co https://api.twitch.tv https://unavatar.io https://id.twitch.tv wss://irc-ws.chat.twitch.tv; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: data: blob:; worker-src 'self' blob:; connect-src https://ycqczfrphjhsnelivact.supabase.co https://ntts.fdev.team https://api.twitch.tv https://unavatar.io https://id.twitch.tv wss://irc-ws.chat.twitch.tv; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="description" content="Панель Stream Overlay: стримеры, ссылки для OBS и быстрый вход в студию оверлея.">
-<link rel="icon" type="image/png" href="launcher/src-tauri/icons/32x32.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23df3939'/%3E%3Ccircle cx='16' cy='16' r='6' fill='white'/%3E%3C/svg%3E">
 <title>Панель · Stream Overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mosaic-site.css?v=6">
 <script>if(self!==top){document.documentElement.innerHTML=""}</script>
 <script>
 /* Лёгкий режим для слабых ПК и телефонов: меньше блюра, теней и анимаций. */
@@ -25,7 +24,7 @@
   if(weak)d.classList.add('perf-lite');
 }catch(e){}})();
 </script>
-<script defer src="bot.js?v=20"></script>
+<script defer src="bot.js?v=22"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <style>
 /* Motion tokens: one scale for the whole dashboard. Only transform/opacity are animated
@@ -101,7 +100,7 @@ h3.sh{display:flex;align-items:baseline;gap:8px;margin:40px 0 4px;font:600 16px/
 .stb .ic{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;border-radius:14px;background:rgba(223,57,57,.16);color:var(--act)}.stb h2{margin:0;font:600 20px/28px Manrope,sans-serif}.stb p{margin:0;color:var(--t2)}.stb .rw{justify-content:center}
 .nt{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 12px 10px 16px;border:1px solid rgba(223,57,57,.35);border-radius:14px;background:rgba(223,57,57,.08);color:var(--t1);animation:up var(--d-base) var(--e) backwards}.nt svg{flex:none;color:var(--act)}.nt span{flex:1}.nt .bs{padding:6px 12px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);max-width:calc(100vw - 32px);padding:10px 16px;border-radius:10px;background:var(--t1);color:#0b0b0c;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--d-base) var(--e),transform var(--d-base) var(--e);z-index:90}#toast.on{opacity:1;transform:translate(-50%,0)}
-.mo{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity var(--d-base) var(--e)}.mo.on{opacity:1}
+.mo{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72);opacity:0;transition:opacity var(--d-base) var(--e)}.mo.on{opacity:1}
 .md{width:min(420px,100%);padding:24px;border:1px solid var(--ln2);border-radius:24px;background:var(--s1);box-shadow:0 24px 64px rgba(0,0,0,.5);opacity:0;transform:scale(.96) translateY(8px);transition:opacity var(--d-base) var(--e),transform var(--d-base) var(--e)}.mo.on .md{opacity:1;transform:none}
 .md h2{margin:0;font:600 18px/26px Manrope,sans-serif}.md p{margin:8px 0 0;color:var(--t2)}
 .fld{display:block;width:100%;margin-top:16px;padding:11px 14px;border:1px solid var(--ln2);border-radius:12px;background:var(--s2);color:var(--t1);font:inherit;outline:0;transition:border-color var(--d-fast) var(--e)}.fld:focus{border-color:var(--act)}.fld[aria-invalid=true]{border-color:var(--ac)}.fld[readonly]{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:13px}
@@ -189,7 +188,7 @@ body{background:#0a0a0a;font:400 16px/24px Inter,-apple-system,'Segoe UI',sans-s
 .usr .tag{background:rgba(223,57,57,.16);color:#f26b6b;border-radius:6px;font-size:11px;line-height:16px;padding:1px 7px}
 /* main */
 #mn{background:#0a0a0a radial-gradient(45% 32% at 0% 102%,rgba(124,58,237,.1),transparent 72%)}
-#mn::before{content:"";position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;z-index:0;background:radial-gradient(42% 100% at 50% -18%,rgba(223,57,57,.5) 0%,rgba(223,57,57,.13) 45%,transparent 78%),radial-gradient(18% 85% at 18% -5%,rgba(223,57,57,.25),transparent 70%),radial-gradient(18% 85% at 82% -5%,rgba(223,57,57,.2),transparent 70%);filter:blur(30px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);animation:breathe 8s ease-in-out infinite alternate}
+#mn::before{content:"";position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;z-index:0;background:radial-gradient(42% 100% at 50% -18%,rgba(223,57,57,.36) 0%,rgba(223,57,57,.1) 45%,transparent 78%),radial-gradient(18% 85% at 18% -5%,rgba(223,57,57,.2),transparent 70%),radial-gradient(18% 85% at 82% -5%,rgba(223,57,57,.16),transparent 70%);opacity:.9}
 @keyframes breathe{0%{opacity:.55}to{opacity:1}}
 #mn.st::before{display:none}
 #pg{position:relative;z-index:1;max-width:1280px;padding:24px 24px 64px}
@@ -210,7 +209,7 @@ h1{margin:0 0 24px;font:700 24px/32px Manrope,sans-serif;color:rgba(255,255,255,
 .bp{white-space:nowrap;position:relative;overflow:hidden;isolation:isolate;border-radius:14px;padding:6px 16px;background:linear-gradient(180deg,#e56060,#df3939);color:#fff;font:600 16px/24px Inter;gap:8px}
 .bp:hover{opacity:1;filter:brightness(1.06)}
 .bp svg{width:20px;height:20px}
-.bp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);background-size:220% 100%;animation:shine 4.5s linear infinite}
+.bp::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.16) 50%,transparent 58%)}
 @keyframes shine{0%{background-position:200% 0}to{background-position:-200% 0}}
 .bs{border:0;border-radius:12px;background:#ffffff0f;padding:8px 14px;font:600 14px/20px Inter;color:rgba(255,255,255,.8);white-space:nowrap}
 .bs:hover{background:#ffffff19}
@@ -264,9 +263,350 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  body.sbc .sbf .pop.open{transform:none}
 }
 
+/* ===== TTS (перенесено из клона) ===== */
+:root{
+  --font:Inter,"Inter Fallback","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-head:Manrope,Inter,"Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);--fast:.12s;
+  --brand:#df3939;--brand-400:#e56060;--brand-600:#c22f2f;
+  --text-80:rgba(255,255,255,.8);--muted:rgba(255,255,255,.6);--dim:rgba(255,255,255,.4);--border:rgba(255,255,255,.1);
+  --graphite-100:#ffffff14;--graphite-200:#ffffff0f;--graphite-300:#ffffff0a;--graphite-400:#ffffff05;--graphite-500:#000;
+  --gray-200:rgba(255,255,255,.72);--gray-300:#fff9;--gray-400:#fffc;--gray-500:#fff;--green:#27ae60;
+}
+@keyframes page-in{0%{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes menu-in{0%{opacity:0;transform:translateY(-4px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes menu-out{to{opacity:0;transform:translateY(-2px) scale(.98)}}
+@keyframes overlay-in{0%{opacity:0}to{opacity:1}}
+@keyframes overlay-out{0%{opacity:1}to{opacity:0}}
+@keyframes modal-in{0%{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes modal-out{0%{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(12px) scale(.98)}}
+/* ---------------- reference-accurate components ---------------- */
+.gcard { border-radius: 24px; background: #151517; }
+.sub-label { font-size: 14px; font-weight: 600; line-height: 24px; color: rgba(255, 255, 255, .6); user-select: none; }
+.sc-input {
+  display: flex; width: 100%; min-height: 48px; border-radius: 16px; border: 0;
+  background: rgba(255, 255, 255, .04); padding: 12px 16px;
+  font: 400 16px/24px var(--font); color: rgba(255, 255, 255, .8); caret-color: var(--brand);
+  outline: none; transition: background-color .12s var(--ease), color .12s var(--ease), box-shadow .12s var(--ease);
+}
+.sc-input::placeholder { color: rgba(255, 255, 255, .4); }
+.sc-input:focus { box-shadow: inset 0 0 0 2px var(--brand); }
+.sc-input:hover:not(:focus) { background: rgba(255, 255, 255, .06); }
+.sc-btn-brand {
+  display: inline-flex; align-items: stretch; overflow: clip; flex: none; cursor: pointer;
+  border-radius: 14px; background: linear-gradient(180deg, #e56060, #df3939); padding: 2px; border: 0;
+  transition: scale .12s var(--ease), opacity .12s var(--ease), filter .12s var(--ease);
+}
+.sc-btn-brand:hover { filter: brightness(1.06); }
+.sc-btn-brand:active { scale: .95; }
+.sc-btn-brand:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+.sc-btn-brand > span {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 12px; background: #df3939; padding: 6px 14px;
+  font-size: 16px; font-weight: 600; line-height: 24px; color: #fff; white-space: nowrap; user-select: none;
+}
+.sc-btn-brand > span svg { width: 16px; height: 16px; }
+.sc-btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  border-radius: 14px; padding: 8px 16px; font-size: 16px; font-weight: 600; line-height: 24px;
+  color: rgba(255, 255, 255, .8); transition: background-color .24s var(--ease), scale .12s var(--ease);
+}
+.sc-btn-ghost:hover { background: rgba(255, 255, 255, .04); }
+.sc-btn-ghost:active { scale: .95; }
+.sc-chip {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; user-select: none;
+  border-radius: 8px; padding: 0 8px; font-size: 12px; font-weight: 600; line-height: 24px;
+  background: rgba(255, 255, 255, .04); color: rgba(255, 255, 255, .6);
+}
+.sc-switch {
+  position: relative; display: flex; align-items: center; flex: none; cursor: pointer;
+  width: 48px; height: 24px; border-radius: 99px; background: rgba(255, 255, 255, .08);
+  transition: background-color .12s var(--ease), scale .12s var(--ease);
+}
+.sc-switch:active { scale: .97; }
+.sc-switch::after {
+  content: ""; position: absolute; left: 4px; width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(255, 255, 255, .2); transition: translate .12s var(--ease), background-color .12s var(--ease);
+}
+.sc-switch.on { background: var(--brand); }
+.sc-switch.on::after { translate: 24px 0; background: #fff; }
+.sc-switch:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* fields */
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > label { font-size: 16px; font-weight: 600; color: var(--text-80); }
+.field .hint { font-size: 14px; color: var(--dim); }
+.input, .select {
+  width: 100%; height: 48px; padding: 0 16px; border-radius: var(--r-btn);
+  background: rgba(255, 255, 255, .06); border: 1px solid transparent;
+  color: #fff; font-size: 16px; outline: none;
+  transition: background-color var(--fast), border-color var(--fast), box-shadow .16s;
+}
+.input::placeholder { color: var(--dim); }
+.input:hover, .select:hover { background: rgba(255, 255, 255, .08); }
+.input:focus, .select:focus { background: rgba(255, 255, 255, .08); border-color: rgba(223, 57, 57, .6); box-shadow: 0 0 0 4px rgba(223, 57, 57, .16); }
+.select { appearance: none; padding-right: 44px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffffff99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5M7 9l5-5 5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+}
+.form-row { display: flex; align-items: center; gap: 12px; }
+.form-row .btn.brand { flex: 1; }
+
+/* range */
+.range { --p: 75%; position: relative; height: 24px; display: flex; align-items: center; }
+.range input { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; outline: none; cursor: pointer; }
+.range input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--brand) 0 var(--p), rgba(255, 255, 255, .12) var(--p) 100%); }
+.range input::-moz-range-track { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .12); }
+.range input::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--brand); }
+.range input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--brand); border: 0; box-shadow: none; transition: transform .12s var(--ease); }
+.range input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--brand); border: 0; }
+.range input:hover::-webkit-slider-thumb, .range input:focus-visible::-webkit-slider-thumb { transform: scale(1.1); }
+/* popover */
+.popover {
+  position: fixed; z-index: 90; min-width: 240px; padding: 8px;
+  border-radius: 16px; background: #171717; border: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .2);
+  animation: menu-in .16s ease-out both;
+}
+.popover.closing { animation: menu-out .12s ease-in both; }
+.popover .pop-title { padding: 8px 10px 6px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--dim); }
+.pop-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 10px; border-radius: 10px; font-size: 15px; color: var(--text-80); text-align: left; transition: background-color var(--fast), color var(--fast); }
+.pop-item svg { width: 18px; height: 18px; color: var(--dim); }
+.pop-item:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.pop-item.danger { color: #ff7b7b; }
+.pop-item.danger svg { color: #ff7b7b; }
+.pop-sep { height: 1px; margin: 6px 4px; background: var(--border); }
+.notif { display: flex; gap: 10px; padding: 10px; border-radius: 12px; transition: background-color var(--fast); }
+.notif:hover { background: rgba(255, 255, 255, .06); }
+.notif .n-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: rgba(223, 57, 57, .16); color: #ff8f8f; flex: none; }
+.notif .n-t { font-size: 14px; font-weight: 600; color: #fff; }
+.notif .n-d { font-size: 13px; color: var(--dim); margin-top: 2px; }
+
+/* modal */
+.modal-root { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .72); animation: overlay-in .24s ease-out both; }
+.modal {
+  position: relative; width: min(520px, 100%); max-height: calc(100dvh - 48px); overflow: auto;
+  border-radius: 24px; background: #141414; border: 1px solid rgba(255, 255, 255, .08);
+  padding: 24px; box-shadow: 0 40px 120px -20px rgba(0, 0, 0, .9);
+  animation: modal-in .24s ease-out both;
+}
+.modal-root.closing .modal { animation: modal-out .18s ease-in both; }
+.modal-root.closing .modal-backdrop { animation: overlay-out .18s ease-in both; }
+.modal .m-title { margin: 0; font: 700 22px/28px var(--font-head); color: #fff; }
+.modal .m-sub { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.modal .m-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--muted); transition: background-color var(--fast), color var(--fast), rotate .2s; }
+.modal .m-close:hover { background: rgba(255, 255, 255, .14); color: #fff; rotate: 90deg; }
+.modal .m-body { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; }
+.modal .m-foot { margin-top: 24px; display: flex; gap: 8px; justify-content: flex-end; }
+.modal .m-foot .bs, .modal .m-foot .bp { min-width: 110px; height: 40px; }
+/* empty state */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 32px 16px; gap: 6px; }
+.empty .e-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--dim); margin-bottom: 6px; }
+.empty .e-t { font-size: 16px; font-weight: 600; color: #fff; }
+.empty .e-d { font-size: 15px; color: var(--muted); max-width: 380px; }
+
+/* skeleton / shimmer — градиент и тайминг из .skeleton-shimmer */
+.skeleton-shimmer, .shimmer {
+  background-image: linear-gradient(100deg, transparent 15%, var(--graphite-300) 50%, transparent 85%);
+  background-size: 200% 100%; border-radius: 8px;
+  animation: shimmer-loop 3.2s ease-in-out infinite;
+}
+.chat-select-wrap { position: relative; }
+.chat-select-wrap::after { content: ""; position: absolute; right: 18px; top: 50%; width: 7px; height: 7px; border-right: 2px solid rgba(255,255,255,.5); border-bottom: 2px solid rgba(255,255,255,.5); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.chat-select-wrap select { appearance: none; width: 100%; min-height: 48px; border-radius: 16px; border: 0; background: rgba(255, 255, 255, .04); padding: 0 44px 0 16px; font: 400 16px/24px var(--font); color: rgba(255, 255, 255, .8); outline: none; cursor: pointer; transition: box-shadow .12s var(--ease), background-color .12s var(--ease); }
+.chat-select-wrap select:hover { background: rgba(255, 255, 255, .06); }
+.chat-select-wrap select:focus { box-shadow: inset 0 0 0 2px var(--brand); }
+.chat-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+/* ======================================================================
+   VOICE LIBRARY (/widgets/tts)
+   ====================================================================== */
+/* ---------------- TTS: библиотека голосов (разметка из streamcontrol/index) ---------------- */
+.vl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.vl-main { min-width: 0; padding: 24px; display: flex; flex-direction: column; gap: 20px; border-radius: 24px; }
+.vl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.vl-title { margin: 0; font: 700 24px/32px var(--font-head); color: var(--gray-500); }
+.vl-create { flex: none; }
+.vl-create > span { min-width: 168px; padding: 6px 14px; gap: 8px; font-size: 16px; font-weight: 600; line-height: 24px; }
+.vl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.vl-count-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.vl-count { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--gray-400); }
+.vl-link { padding: 0; font-size: 12px; font-weight: 500; color: var(--gray-300); transition: color .12s var(--ease); }
+.vl-link:hover { color: var(--gray-500); }
+.vl-tools { display: flex; flex-direction: column; gap: 8px; width: 288px; max-width: 100%; flex: none; margin-left: auto; }
+.vl-search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 16px; border-radius: 16px; background: var(--graphite-300); color: var(--gray-300); cursor: text; transition: background-color .12s var(--ease), box-shadow .12s var(--ease); }
+.vl-search:hover { background: var(--graphite-200); }
+.vl-search:focus-within { background: var(--graphite-200); box-shadow: inset 0 0 0 2px var(--brand); color: var(--gray-500); }
+.vl-search > svg { width: 16px; height: 16px; flex: none; }
+.vl-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; font-size: 16px; line-height: 24px; color: var(--gray-500); }
+.vl-search input::placeholder { color: var(--gray-300); }
+.vl-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.vl-sort { position: relative; }
+.vl-sort select { appearance: none; -webkit-appearance: none; width: 100%; min-height: 48px; border: 0; border-radius: 16px; background: var(--graphite-300); padding: 12px 40px 12px 16px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--gray-400); cursor: pointer; outline: 0; transition: background-color .12s var(--ease), box-shadow .12s var(--ease), scale .12s var(--ease); }
+.vl-sort select:hover { background: var(--graphite-200); }
+.vl-sort select:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
+.vl-sort select:active { scale: .95; }
+.vl-sort select option { background: #1a1a1c; color: #fff; }
+.vl-sort-chev { position: absolute; right: 12px; top: 50%; width: 24px; height: 24px; transform: translateY(-50%); color: var(--gray-300); pointer-events: none; }
+.vl-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-tabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border-radius: 12px; background: var(--graphite-200); font-size: 14px; font-weight: 600; line-height: 20px; color: var(--gray-300); white-space: nowrap; outline: 0; transition: background-color .12s var(--ease), color .12s var(--ease); }
+.vl-tabs button:hover { color: var(--gray-500); }
+.vl-tabs button:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
+.vl-tabs button.on { background: rgba(223, 57, 57, .2); color: var(--brand); }
+
+.vl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; align-items: stretch; }
+.vl-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 241px; padding: 8px; border-radius: 16px; background: var(--graphite-400); contain: layout paint; transition: background-color .16s var(--ease); animation: page-in .22s ease-out backwards; }
+.vl-card:hover { background: var(--graphite-200); }
+.vl-cover { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--graphite-200); cursor: pointer; overflow: hidden; outline: 0; transition: box-shadow .12s var(--ease); }
+.vl-cover:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
+.vl-mic { position: relative; display: grid; place-items: center; color: var(--gray-300); transition: transform .18s var(--ease), color .18s var(--ease); }
+.vl-mic svg { width: 40px; height: 40px; }
+.vl-cover:hover .vl-mic { color: var(--gray-400); transform: scale(1.04); }
+.vl-cover.no-preview { cursor: default; }
+.vl-cover.no-preview:hover .vl-mic { color: var(--gray-300); transform: none; }
+.vl-play-ico, .vl-pause-ico { position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .78); color: #fff; opacity: 0; transition: opacity .14s var(--ease), background-color .14s var(--ease); }
+.vl-play-ico svg, .vl-pause-ico svg { width: 11px; height: 11px; }
+.vl-pause-ico { display: none; opacity: 1; }
+.vl-cover:hover .vl-play-ico { opacity: 1; }
+.vl-cover.playing .vl-play-ico { display: none; }
+.vl-cover.playing .vl-pause-ico { display: grid; }
+.vl-cover.playing .vl-mic { color: var(--brand-400); animation: breathe 1.4s ease-in-out infinite; }
+.vl-badges { position: absolute; top: 14px; left: 14px; z-index: 2; display: flex; align-items: center; gap: 4px; pointer-events: none; }
+.vl-badge { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 16px; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vl-badge svg { width: 14px; height: 14px; flex: none; }
+.vl-badge.custom { background: var(--brand); color: #fff; }
+.vl-badge.uses { background: rgba(0, 0, 0, .74); }
+.vl-cover-actions { position: absolute; top: 14px; right: 14px; z-index: 3; display: flex; align-items: center; gap: 4px; }
+.vl-cover-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .7); color: #fff; outline: 0; transition: background-color .12s var(--ease), scale .12s var(--ease); }
+.vl-cover-btn:hover { background: rgba(0, 0, 0, .85); }
+.vl-cover-btn:active { scale: .95; }
+.vl-cover-btn:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
+.vl-cover-btn.danger:hover { background: var(--brand); color: #fff; }
+.vl-cover-btn svg { width: 16px; height: 16px; }
+.vl-info { display: flex; flex-direction: column; min-width: 0; margin-top: 8px; padding: 0 4px; }
+.vl-name { margin: 0; font-size: 14px; font-weight: 600; line-height: 24px; color: var(--gray-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-desc { margin: 0; font-size: 12px; line-height: 16px; color: var(--gray-300); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+.vl-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: auto; padding: 6px 4px 4px; }
+.vl-foot-meta { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; color: var(--gray-200); }
+.vl-foot-meta p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-author, .vl-username { color: var(--gray-200); }
+.vl-card .sc-switch, .vl-panel .sc-switch { width: 48px; height: 24px; flex: none; }
+.vl-card .sc-switch::after, .vl-panel .sc-switch::after { left: 4px; width: 16px; height: 16px; background: var(--graphite-100); }
+.vl-card .sc-switch.on::after, .vl-panel .sc-switch.on::after { translate: 24px 0; background: var(--graphite-500); }
+.vl-card.off .vl-cover { opacity: .42; }
+.vl-card.off .vl-name { color: rgba(255, 255, 255, .6); }
+.vl-card.off .vl-desc, .vl-card.off .vl-foot-meta { opacity: .6; }
+
+.vl-empty { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 52px 16px; text-align: center; }
+.vl-empty.show { display: flex; }
+.vl-empty .e-ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--graphite-300); color: var(--gray-300); margin-bottom: 2px; }
+.vl-empty .e-t { font-size: 16px; font-weight: 600; color: var(--gray-500); }
+.vl-empty .e-d { font-size: 13px; color: var(--gray-300); }
+.vl-pager { display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-top: 4px; font-size: 14px; font-weight: 500; color: var(--gray-300); min-height: 32px; }
+.vl-page-label { margin-right: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vl-page-btn { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--gray-300); outline: 0; transition: background-color .12s var(--ease), color .12s var(--ease); }
+.vl-page-btn:hover:not(:disabled) { background: var(--graphite-300); color: var(--gray-500); }
+.vl-page-btn:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); }
+.vl-page-btn:disabled { opacity: .3; cursor: default; }
+
+.vl-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.vl-panel { display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 24px; background: #151517; }
+.vl-panel-head { display: flex; align-items: center; gap: 12px; }
+.vl-panel-ico { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--graphite-100); color: var(--gray-300); }
+.vl-panel-ico svg { width: 20px; height: 20px; }
+.vl-panel-head h2 { margin: 0; font: 700 18px/24px var(--font-head); color: var(--gray-500); }
+.vl-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.vl-field > label, .vl-range-head label { font-size: 15px; font-weight: 500; line-height: 22px; color: var(--gray-400); }
+.vl-label, .vl-h4 { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--gray-500); }
+.vl-cmd { display: flex; align-items: center; gap: 2px; min-height: 48px; padding: 12px 16px; border-radius: 16px; background: var(--graphite-300); overflow: hidden; cursor: text; transition: background-color .12s var(--ease), box-shadow .12s var(--ease); }
+.vl-cmd:hover { background: var(--graphite-200); }
+.vl-cmd:focus-within { box-shadow: inset 0 0 0 2px var(--brand); }
+.vl-cmd-bang { flex: none; font-size: 16px; line-height: 24px; color: var(--gray-500); }
+.vl-cmd input { flex: none; min-width: 22px; border: 0; outline: 0; background: transparent; padding: 0; font-size: 16px; font-weight: 400; line-height: 24px; color: var(--gray-500); caret-color: var(--brand); }
+.vl-cmd input::placeholder { color: var(--gray-300); }
+.vl-cmd-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 6px; padding: 0 8px; border-radius: 8px; background: rgba(223, 57, 57, .15); color: var(--brand); font-size: 14px; font-weight: 500; line-height: 28px; user-select: none; }
+.vl-panel .chat-select-wrap select { min-height: 48px; border-radius: 16px; background: var(--graphite-300); padding: 12px 40px 12px 16px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--gray-400); }
+.vl-panel .chat-select-wrap select:hover { background: var(--graphite-200); }
+.vl-panel .chat-select-wrap select:active { scale: .95; }
+.vl-panel .chat-select-wrap::after { right: 18px; }
+.vl-range-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vl-range-head span { font-size: 14px; font-weight: 500; line-height: 20px; color: var(--gray-300); font-variant-numeric: tabular-nums; }
+.vl-range { margin: -4px 0; }
+.vl-num { width: 100%; min-height: 48px; height: 48px; padding: 12px 16px; border-radius: 16px; font-size: 16px; line-height: 24px; }
+.vl-checks { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.vl-check { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 16px; font-weight: 500; line-height: 24px; color: var(--gray-400); user-select: none; outline: 0; transition: color .12s var(--ease), opacity .12s var(--ease); }
+.vl-check .vl-box { width: 24px; height: 24px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--graphite-300); color: transparent; transition: background-color .12s var(--ease), color .12s var(--ease), scale .12s var(--ease); }
+.vl-check .vl-box svg { width: 14px; height: 14px; }
+.vl-check:hover .vl-box { background: var(--graphite-200); }
+.vl-check:active .vl-box { scale: .95; }
+.vl-check.on .vl-box { background: var(--brand); color: #fff; }
+.vl-check:focus-visible .vl-box { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand); }
+.vl-check.dim { opacity: .35; cursor: default; }
+.vl-check.dim:hover .vl-box { background: var(--graphite-300); }
+.vl-row { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vl-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vl-row-t { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 500; line-height: 22px; color: var(--gray-400); }
+.vl-row-t.vl-h4 { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--gray-500); }
+.vl-row-head .vl-row-t { flex: 1; min-width: 0; }
+.vl-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 32px; padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; line-height: 20px; color: var(--gray-200); white-space: nowrap; transition: background-color .12s var(--ease), color .12s var(--ease), scale .12s var(--ease); }
+.vl-add:hover { background: var(--graphite-300); color: var(--gray-400); }
+.vl-add:active { scale: .95; }
+.vl-add svg { width: 16px; height: 16px; flex: none; }
+.vl-list-empty { padding: 8px 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--gray-300); }
+.vl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-chipx { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 26px; padding: 0 4px 0 12px; border-radius: 999px; background: var(--graphite-200); font-size: 12px; font-weight: 600; line-height: 16px; color: var(--gray-400); }
+.vl-chipx > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-chipx button { width: 18px; height: 18px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--gray-300); transition: background-color .12s var(--ease), color .12s var(--ease); }
+.vl-chipx button:hover { background: var(--graphite-100); color: var(--gray-500); }
+.vl-chipx button svg { width: 10px; height: 10px; }
+.vl-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vl-toggle-row > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 500; line-height: 22px; color: var(--gray-400); }
+.vl-info-ico { display: inline-flex; flex: none; color: var(--gray-300); cursor: help; transition: color .12s var(--ease); }
+.vl-info-ico:hover { color: var(--gray-500); }
+.vl-info-ico svg { width: 16px; height: 16px; }
+.vl-add-line { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.vl-add-line .sc-input { flex: 1; min-width: 0; min-height: 48px; height: 48px; padding: 12px 16px; border-radius: 16px; font-size: 16px; line-height: 24px; }
+.vl-add-line .vl-add { min-height: 48px; padding: 12px 14px; border-radius: 16px; font-size: 15px; }
+.vl-add-line .vl-add:hover { background: var(--graphite-200); }
+.vl-map-pills { display: flex; flex-wrap: wrap; gap: 8px; opacity: .7; }
+.vl-map-pills.off { opacity: .25; }
+.vl-map-pill { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; padding: 4px 12px; border-radius: 999px; background: var(--graphite-200); font-size: 12px; font-weight: 600; line-height: 16px; color: var(--gray-400); }
+.vl-map-pair { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.vl-map-pair > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-map-pair svg { width: 12px; height: 12px; flex: none; color: var(--gray-300); }
+.vl-map-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vl-map-form .sc-input { flex: 1 1 110px; min-width: 100px; min-height: 48px; height: 48px; padding: 12px 16px; border-radius: 16px; font-size: 15px; line-height: 22px; }
+.vl-map-form .vl-add { min-height: 48px; padding: 12px 14px; border-radius: 16px; font-size: 15px; flex: 0 0 auto; }
+.vl-pop-add { display: flex; align-items: center; gap: 6px; padding: 4px; }
+.vl-pop-add .vl-pop-input { flex: 1; min-width: 0; min-height: 38px; height: 38px; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.vl-pop-add .bp { height: 34px; padding: 0 10px; font-size: 13px; border-radius: 10px; }
+
+/* сброс нативных рамок/фона кнопок (в основной панели нет глобального reset, как в клоне) */
+.vl-link, .vl-check, .vl-page-btn, .vl-add, .vl-chipx button { border: 0; background: none; padding: 0; }
+.vl-link { padding: 0; }
+.vl-add { padding: 4px 12px; }
+.vl-tabs button, .vl-cover-btn, .popover button { border: 0; }
+.modal .m-close { border: 0; }
+
+@media (max-width: 1240px) {
+  .vl-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .vl-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .vl-layout { grid-template-columns: minmax(0, 1fr); }
+  .vl-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+}
+@media (max-width: 640px) {
+  .vl-toolbar { align-items: stretch; }
+  .vl-tools { width: 100%; margin-left: 0; }
+  .vl-head { align-items: center; }
+  .vl-create > span { min-width: 0; }
+  .vl-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .vl-side { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
-<body class="mosaic-site">
+<body>
 <noscript><div class="ns"><div><b>Нужен JavaScript</b>Панель Stream Overlay работает только с включённым JavaScript. Включите его в настройках браузера или вернитесь <a href="index.html">на главную</a>.</div></div></noscript>
 <div id="app">
 <aside id="sb" aria-label="Меню панели" data-v2="1">
@@ -278,7 +618,7 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
  <div class="grp" id="gS"><button type="button" data-g aria-expanded="true" aria-controls="g3"><span>Сцена</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g3"><div class="gi">
   <a href="#studio" data-sc="ws"><i data-ic="monitor"></i><span class="lb">Стримеры</span></a><a href="#studio" data-sc="layers"><i data-ic="layers"></i><span class="lb">Сцены и слои</span></a><a href="#studio" data-sc="link"><i data-ic="link"></i><span class="lb">Ссылка для OBS</span></a><a href="#studio" data-sc="fit"><i data-ic="fit"></i><span class="lb">Вид</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g2"><span>Виджеты</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g2"><div class="gi">
-  <a href="#bot/give" data-r="bot" data-sub="give"><i data-ic="smile"></i><span class="lb">Розыгрыш</span></a></div></div></div>
+  <a href="#widgets/tts" data-r="widgets" data-sub="tts"><i data-ic="mic"></i><span class="lb">TTS</span></a><a href="#bot/give" data-r="bot" data-sub="give"><i data-ic="smile"></i><span class="lb">Розыгрыш</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
   <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a></div></div></div>
  <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
@@ -326,7 +666,7 @@ const mem={};
 function lsList(k){if(k in mem)return mem[k].slice();const r=parseList(lsg(k));if(r.bad&&lsg(k)!=null)lsr(k);return r.list}
 function lsSave(k,arr){const ok=lss(k,JSON.stringify(arr));if(ok)delete mem[k];else{mem[k]=arr.slice();toast('Браузер не даёт сохранить список (хранилище заполнено или отключено). Изменение действует до перезагрузки страницы.')}return ok}
 const chsGet=()=>lsList('hs-chs'),hidGet=()=>lsList('hs-hidden');
-const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>','volume-2':'<path d="M5 5v14M11 5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4M15.53 11A10 10 0 0 0 19.87 5.5a9.8 9.8 0 0 0-2.13-.52L15.53 11z"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
+const IC={chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',down:'<path d="m6 9 6 6 6-6"/>',updown:'<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>',plus:'<path d="M12 5v14M5 12h14"/>',dl:'<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',cast:'<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M2 12a9 9 0 0 1 8 8M2 16a5 5 0 0 1 4 4M2 20h.01"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>','volume-2':'<path d="M5 5v14M11 5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4M15.53 11A10 10 0 0 0 19.87 5.5a9.8 9.8 0 0 0-2.13-.52L15.53 11z"/>',refresh:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/><path d="M9 21h6"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',open:'<path d="M15 3h6v6M10 14 21 3M18 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>'};
 const ico=(n,s)=>'<svg viewBox="0 0 24 24" width="'+(s||18)+'" height="'+(s||18)+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),m.length>70?5200:2800)}
@@ -705,7 +1045,7 @@ function setNv(o){
   if(o&&!was)$('#sbx').focus({preventScroll:true});
   else if(!o&&was&&mob)$('#burger').focus({preventScroll:true});
 }
-const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay',bot:'Чат-бот · Stream Overlay',settings:'Настройки · Stream Overlay'};
+const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay',bot:'Чат-бот · Stream Overlay',settings:'Настройки · Stream Overlay',widgets:'TTS · Stream Overlay'};
 const SBK='hs-sbc';let stAuto=false;
 function setSbc(c,keep){document.body.classList.toggle('sbc',c);const b=$('#sbc');if(b){b.title=c?'Развернуть меню':'Свернуть меню';b.setAttribute('aria-label',b.title)}if(!keep)try{localStorage.setItem(SBK,c?'1':'0')}catch(e){}}
 let stKey='';
@@ -718,6 +1058,7 @@ function openStudio(s,add){
 }
 function route(still){
   if(!S.ready)return;
+  ttsCleanup();
   const stOn=location.hash==='#studio',ns=$('#nStudio');
   $('#mn').classList.toggle('st',stOn);document.body.classList.toggle('stv',stOn);
   if(stOn&&!stAuto){stAuto=true;try{if(localStorage.getItem(SBK)===null)setSbc(true,true)}catch(e){}}
@@ -729,15 +1070,18 @@ function route(still){
     return;
   }
   ns.classList.remove('on');ns.removeAttribute('aria-current');
-  const raw=(location.hash||'#home').slice(1),sub=(raw.split('/')[1]||''),r=raw.split('/')[0],k=r==='links'||r==='bot'?r:(r==='settings'?'settings':'home'),p=$('#pg'),f=document.createDocumentFragment();
+  const raw=(location.hash||'#home').slice(1),sub=(raw.split('/')[1]||''),r=raw.split('/')[0],k=r==='links'||r==='bot'||r==='widgets'?r:(r==='settings'?'settings':'home'),p=$('#pg'),f=document.createDocumentFragment();
   $$('[data-r]').forEach(a=>{const on=a.dataset.r===k&&(a.dataset.sub||'')===sub;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.title=TITLES[k];
   p.classList.toggle('still',!!still);p.removeAttribute('aria-busy');
-  if(k==='links')pageLinks(f);
-  else if(k==='bot'&&window.PanelBot){window.PanelBot.setTab(sub==='mods'?'mods':sub==='give'?'give':'cmds');window.PanelBot.page(f)}
-  else if(k==='settings')pageSettings(f);
-  else pageHome(f);
-  rc(p,f);
+  if(k==='widgets'){p.innerHTML=voiceLibraryHtml();bindVoiceLibrary();}
+  else{
+    if(k==='links')pageLinks(f);
+    else if(k==='bot'&&window.PanelBot){window.PanelBot.setTab(sub==='mods'?'mods':sub==='give'?'give':'cmds');window.PanelBot.page(f)}
+    else if(k==='settings')pageSettings(f);
+    else pageHome(f);
+    rc(p,f);
+  }
   if(document.body.classList.contains('nv'))setNv(false);
   if(!still&&!RM.matches&&p.animate)p.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:T.base+10,easing:EASE});
 }
@@ -809,6 +1153,1094 @@ async function init(){
     if(!authSub){authSub=true;try{sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.provider_token){try{localStorage.setItem('hs-tw',JSON.stringify({at:s.provider_token,rt:s.provider_refresh_token||'',exp:Date.now()+50*24*3600*1000}))}catch(e){}}if(ev==='SIGNED_OUT'&&!leaving)goLogin()})}catch(e){}}
   }finally{initBusy=false}
 }
+﻿/* ================= TTS: библиотека голосов (перенесено из клона в основную панель) ================= */
+const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const ttsIconP = {
+  pause: '<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>',
+  playFilled: '<path d="M6 4v16a1 1 0 0 0 1.52.85l13-8a1 1 0 0 0 0-1.7l-13-8A1 1 0 0 0 6 4z" fill="currentColor" stroke="none"/>',
+};
+const ttsIcon = (n, s = 20, cls = '') => `<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ttsIconP[n] || ''}</svg>`;
+  const TABLER = {
+    'microphone-filled': '<path d="M19 9a1 1 0 0 1 1 1a8 8 0 0 1 -6.999 7.938l-.001 2.062h3a1 1 0 0 1 0 2h-8a1 1 0 0 1 0 -2h3v-2.062a8 8 0 0 1 -7 -7.938a1 1 0 1 1 2 0a6 6 0 0 0 12 0a1 1 0 0 1 1 -1m-7 -8a4 4 0 0 1 4 4v5a4 4 0 1 1 -8 0v-5a4 4 0 0 1 4 -4"/>',
+    'volume': '<path d="M15 8a5 5 0 0 1 0 8 M17.7 5a9 9 0 0 1 0 14 M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/>',
+    'pencil-filled': '<path d="M12.085 6.5l5.415 5.415l-8.793 8.792a1 1 0 0 1 -.707 .293h-4a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 .293 -.707zm5.406 -2.698a3.828 3.828 0 0 1 1.716 6.405l-.292 .293l-5.415 -5.415l.293 -.292a3.83 3.83 0 0 1 3.698 -.991"/>',
+    'trash-filled': '<path d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007zm-10 4a1 1 0 0 0 -1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0 -1 -1m4 0a1 1 0 0 0 -1 1v6a1 1 0 0 0 2 0v-6a1 1 0 0 0 -1 -1 M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005z"/>',
+    'settings-filled': '<path d="M14.647 4.081a.724 .724 0 0 0 1.08 .448c2.439 -1.485 5.23 1.305 3.745 3.744a.724 .724 0 0 0 .447 1.08c2.775 .673 2.775 4.62 0 5.294a.724 .724 0 0 0 -.448 1.08c1.485 2.439 -1.305 5.23 -3.744 3.745a.724 .724 0 0 0 -1.08 .447c-.673 2.775 -4.62 2.775 -5.294 0a.724 .724 0 0 0 -1.08 -.448c-2.439 1.485 -5.23 -1.305 -3.745 -3.744a.724 .724 0 0 0 -.447 -1.08c-2.775 -.673 -2.775 -4.62 0 -5.294a.724 .724 0 0 0 .448 -1.08c-1.485 -2.439 1.305 -5.23 3.744 -3.745a.722 .722 0 0 0 1.08 -.447c.673 -2.775 4.62 -2.775 5.294 0zm-2.647 4.919a3 3 0 1 0 0 6a3 3 0 0 0 0 -6"/>',
+    'plus-filled': '<path d="M12 4a1 1 0 0 1 1 1v6h6a1 1 0 0 1 0 2h-6v6a1 1 0 0 1 -2 0v-6h-6a1 1 0 0 1 0 -2h6v-6a1 1 0 0 1 1 -1"/>',
+    'search-filled': '<path d="M14 3.072a8 8 0 0 1 2.32 11.834l5.387 5.387a1 1 0 0 1 -1.414 1.414l-5.388 -5.387a8 8 0 1 1 -.905 -13.249"/>',
+    'selector': '<path d="M8 9l4 -4l4 4 M16 15l-4 4l-4 -4"/>',
+    'check-filled': '<path d="M20.707 6.293a1 1 0 0 1 0 1.414l-10 10a1 1 0 0 1 -1.414 0l-5 -5a1 1 0 0 1 1.414 -1.414l4.293 4.293l9.293 -9.293a1 1 0 0 1 1.414 0"/>',
+    'info-circle-filled': '<path d="M12 2c5.523 0 10 4.477 10 10a10 10 0 0 1 -19.995 .324l-.005 -.324l.004 -.28c.148 -5.393 4.566 -9.72 9.996 -9.72zm0 9h-1l-.117 .007a1 1 0 0 0 0 1.986l.117 .007v3l.007 .117a1 1 0 0 0 .876 .876l.117 .007h1l.117 -.007a1 1 0 0 0 .876 -.876l.007 -.117l-.007 -.117a1 1 0 0 0 -.764 -.857l-.112 -.02l-.117 -.006v-3l-.007 -.117a1 1 0 0 0 -.876 -.876l-.117 -.007zm.01 -3l-.127 .007a1 1 0 0 0 0 1.986l.117 .007l.127 -.007a1 1 0 0 0 0 -1.986l-.117 -.007z"/>',
+    'shield-check-filled': '<path d="M11.998 2l.118 .007l.059 .008l.061 .013l.111 .034a.993 .993 0 0 1 .217 .112l.104 .082l.255 .218a11 11 0 0 0 7.189 2.537l.342 -.01a1 1 0 0 1 1.005 .717a13 13 0 0 1 -9.208 16.25a1 1 0 0 1 -.502 0a13 13 0 0 1 -9.209 -16.25a1 1 0 0 1 1.005 -.717a11 11 0 0 0 7.531 -2.527l.263 -.225l.096 -.075a.993 .993 0 0 1 .217 -.112l.112 -.034a.97 .97 0 0 1 .119 -.021l.115 -.007zm3.71 7.293a1 1 0 0 0 -1.415 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z"/>',
+    'user-x': '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M6 21v-2a4 4 0 0 1 4 -4h3.5 M22 22l-5 -5 M17 22l5 -5"/>',
+    'forbid-2-filled': '<path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 4.953a1 1 0 0 0 -1.414 0l-6 6l-.083 .094a1 1 0 0 0 1.497 1.32l6 -6l.083 -.094a1 1 0 0 0 -.083 -1.32z"/>',
+    'language': '<path d="M9 6.371c0 4.418 -2.239 6.629 -5 6.629 M4 6.371h7 M5 9c0 2.144 2.252 3.908 6 4 M12 20l4 -9l4 9 M19.1 18h-6.2 M6.694 3l.793 .582"/>',
+    'arrow-right': '<path d="M5 12l14 0 M13 18l6 -6 M13 6l6 6"/>',
+    'chevrons-left': '<path d="M11 7l-5 5l5 5 M17 7l-5 5l5 5"/>',
+    'chevron-left': '<path d="M15 6l-6 6l6 6"/>',
+    'chevron-right-filled': '<path d="M9.707 5.293l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 1 1 -1.414 -1.414l5.293 -5.293l-5.293 -5.293a1 1 0 0 1 1.414 -1.414"/>',
+    'chevrons-right': '<path d="M7 7l5 5l-5 5 M13 7l5 5l-5 5"/>',
+  };
+const ttsIconT = (n, s = 20, cls = '') => {
+  const filled = /-filled$/.test(n);
+  return `<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="${filled ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TABLER[n] || ''}</svg>`;
+};
+
+  /* ---------------- voice library (/widgets/tts) ---------------- */
+  const VL_PAGE_SIZE = 15;
+  const VL_STORAGE_KEY = 'sc-voice-library-v1';
+  const VL_CACHE_KEY = 'sc-voice-library-catalog-v3';
+  const VL_API_URL = 'https://ntts.fdev.team/api/v1/tts/speakers';
+
+  const VOICE_CATS = [
+    { id: 'all', label: 'Все' },
+    { id: 'streamers', label: 'Стримеры' },
+    { id: 'bloggers', label: 'Блогеры' },
+    { id: 'people', label: 'Популярные люди' },
+    { id: 'games', label: 'Игровые персонажи' },
+    { id: 'neural', label: 'Нейросети' },
+  ];
+
+  /* Глобальные замены слов из разметки streamcontrol/index (data-section="wordMappings"). */
+  const VL_GLOBAL_WORD_MAPPINGS = [
+    ['42', 'сорак ДВА'],
+    ['67', 'сыкс севен'],
+    ['7tv', 'севен тиви'],
+    ['brff', 'БЭ ЭР эфэф'],
+    ['bttv', 'Бэ тэтэ вэ'],
+    ['ffz', 'фэфэзэ'],
+    ['rr', 'дабл-ар'],
+    ['ue.bot', 'уебо́т'],
+    ['vk', 'вкантакте'],
+    ['yep', 'йоп'],
+    ['брфф', 'БЭ ЭР эфэф'],
+    ['вк', 'вкантакте'],
+    ['рр', 'дабл-ар'],
+    ['тг', 'тэгэЭ'],
+  ];
+
+  /* Снимок ответа /api/v1/tts/speakers: [name, description, source, gender, voice_type, speaker].
+     Используется до ответа API и как офлайн-фолбэк; при загрузке список обновляется из API. */
+  const VL_API_SNAPSHOT = [["Папич","Голос популярного стримера Папича","Media","male","human","papich"],["Бэбэй","Голос популярного стримера Бэбэя","Media","male","human","bebey"],["Дмитрий Пучков","","Media","male","human","puchkow"],["Мориарти","","Media","male","human","moriarti"],["Шарлотта","Голос виртуального ютубера Charlotte Ch","Media","female","human","charlotte"],["Планя","Голос виртуального ютубера Planya Ch","Media","female","human","planya"],["Мана","Голос виртуального ютубера Mana Renewal","Media","female","human","mana"],["Амина","Голос виртуального ютубера St. Amina Renewal","Media","female","human","amina"],["Джо Байден","Голос американского президента Джо Байдена","Media","male","human","biden"],["Барак Обама","Голос американского президента Барака Обамы","Media","male","human","obama"],["Дональд Трамп","Голос американского президента Дональда Трампа","Media","male","human","trump"],["Добакин","Голос начинающего диктора Добакина","Media","male","human","dbkn2"],["Хреноид","Голос начинающего диктора Хреноида","Media","male","human","xrenoid"],["PlayBoyzTV","Голос канала PlayBoyzTV","Media","male","human","playboyztv"],["Уоллес Брин","Голос персонажа Уоллес Брин из игры Half-Life 2","Half-Life 2","male","human","briman"],["Отец Григорий","Голос персонажа Отец Григорий из игры Half-Life 2","Half-Life 2","male","human","father_grigori"],["Доктор Кляйнер","Голос персонажа Доктор Кляйнер из игры Half-Life 2","Half-Life 2","male","human","kleiner"],["Джудит Моссман","Голос персонажа Джудит Моссман из игры Half-Life 2","Half-Life 2","female","human","mossman"],["Илай Вэнс","Голос персонажа Илай Вэнс из игры Half-Life 2","Half-Life 2","male","human","vance"],["Аликс Вэнс","Голос персонажа Аликс Вэнс из игры Half-Life 2","Half-Life 2","female","human","alyx"],["G-Man","Голос персонажа G-Man из игры Half-Life 2","Half-Life 2","male","human","gman"],["Барни Калхун","Голос персонажа Барни Калхун из игры Half-Life 2","Half-Life 2","male","human","barni"],["Неко-Арк","Голос персонажа Неко-Арк из Fate","Fate","female","human","neco"],["Неко-Арк 2","Голос персонажа Неко-Арк из Fate","Fate","female","human","neco_arc_2"],["Злая Неко-Арк","Злой голос персонажа Неко-Арк из Fate","Fate","female","human","angry_neco_arc"],["Житель","Голос персонажа Житель из игры Minecraft","Minecraft","male","human","villager"],["Сквидвард","Голос персонажа Сквидвард из мультфильма Губка Боб","Sponge Bob","male","human","squidward"],["SentryBot","Голос персонажа SentryBot из Fallout 3","Fallout 3","male","silicon","sentrybot"],["Мойра Браун","Голос персонажа Мойра Браун из Fallout 3","Fallout 3","female","human","moira_brown"],["Робер МакКриди","Голос персонажа Робер МакКриди из Fallout 3","Fallout 3","male","human","robert_maccready"],["Тридогнайт","Голос персонажа Тридогнайт из Fallout 3","Fallout 3","male","human","threedog"],["Тридогнайт Радио","Голос персонажа Тридогнайт версия по радио из Fallout 3","Fallout 3","male","human","threedog_radio"],["Мистер Помощник","Голос персонажа Мистер Помощник из Fallout 3","Fallout 3","male","silicon","mister_handy_fl3"],["Мистер Храбрец","Голос персонажа Мистер Храбрец из Fallout 3","Fallout 3","male","silicon","mister_gutsy_fl3"],["Джерико","Голос персонажа Джерико из Fallout 3","Fallout 3","male","human","jericho_fl3"],["Старейшина Лайонс","Голос персонажа Старейшина Лайонс из Fallout 3","Fallout 3","male","human","elder_lyons_fl3"],["Сара Лайонс","Голос персонажа Сара Лайонс из Fallout 3","Fallout 3","female","human","sarah_lyons_fl3"],["Колин Мориарти","Голос персонажа Колин Мориарти из Fallout 3","Fallout 3","male","human","colin_moriarty_fl3"],["Джон Генри Эдем","Голос персонажа Джон Генри Эдем из Fallout 3","Fallout 3","male","human","john_henry_eden_fl3"],["Супер-Мутант","Голос персонажа Супер-Мутант из Fallout 3","Fallout 3","male","human","super_mutant_fl3"],["Полина Морозова","Голос персонажа Полина Морозова из игры Tiny Bunny","Tiny Bunny","female","human","polina"],["Рома Пятифанов","Голос персонажа Рома Пятифанов из игры Tiny Bunny","Tiny Bunny","male","human","romka"],["Борис Петров","Голос персонажа Борис Петров из игры Tiny Bunny","Tiny Bunny","male","human","boris_petrov_father_tb"],["Карина Петрова","Голос персонажа Карина Петрова из игры Tiny Bunny","Tiny Bunny","female","human","karina_petrova_tb"],["Катя Смирнова","Голос персонажа Катя Смирнова из игры Tiny Bunny","Tiny Bunny","female","human","kate_smirnova_tb"],["Семён Бабурин","Голос персонажа Семён Бабурин из игры Tiny Bunny","Tiny Bunny","male","human","semen_baburin_tb"],["Лейтенант Тихонов","Голос персонажа Лейтенант Тихонов из игры Tiny Bunny","Tiny Bunny","male","human","tihonov_tb"],["Цицерон","Голос персонажа Цицерон из игры TES 5 Skyrim","TES 5 Skyrim","male","human","cicero"],["Шеогорат","Голос персонажа Шеогорат из игры TES 5 Skyrim","TES 5 Skyrim","male","human","sheogorath"],["Кодлак Белая Грива","Голос персонажа Кодлак Белая Грива из игры TES 5 Skyrim","TES 5 Skyrim","male","human","kodlakwhitemane"],["Каджит","Голос персонажа Каджит из игры TES 5 Skyrim","TES 5 Skyrim","male","human","khajiit"],["Эленвен","Голос персонажа Эленвен из игры TES 5 Skyrim","TES 5 Skyrim","female","human","elenwen"],["Тит Мид II","Голос персонажа Тит Мид II из игры TES 5 Skyrim","TES 5 Skyrim","male","human","emperor"],["Стражник","Голос Стражников из игры TES 5 Skyrim","TES 5 Skyrim","male","human","guard"],["Ворожея","Голос Ворожей из игры TES 5 Skyrim","TES 5 Skyrim","male","human","hagraven"],["Хермеус Мора","Голос персонажа Хермеус Мора из игры TES 5 Skyrim","TES 5 Skyrim","male","human","hermaeus_mora"],["Норд","Голос Нордов из игры TES 5 Skyrim","TES 5 Skyrim","male","human","nord"],["Ульфрик Буревестник","Голос персонажа Ульфрик Буревестник из игры TES 5 Skyrim","TES 5 Skyrim","male","human","ulfric"],["Астрид","Голос персонажа Астрид из игры TES 5 Skyrim","TES 5 Skyrim","female","human","astrid"],["Мавен Чёрный Вереск","Голос персонажа Мавен Чёрный Вереск из игры TES 5 Skyrim","TES 5 Skyrim","female","human","maven"],["Назир","Голос персонажа Назир из игры TES 5 Skyrim","TES 5 Skyrim","male","human","nazir"],["Женщина командир","Голос женских персонажей командиров из игры TES 5 Skyrim","TES 5 Skyrim","female","human","female_commander"],["Лорд Харкон","Голос персонажа Лорд Харкон из игры TES 5 Skyrim","TES 5 Skyrim","male","human","lord_harkon"],["Серана","Голос персонажа Серана из игры TES 5 Skyrim","TES 5 Skyrim","female","human","serana"],["GLaDOS","Голос персонажа GLaDOS из игры Portal 2","Portal 2","female","silicon","glados"],["Модуль Приключений","Голос персонажа Модуль Приключений из игры Portal 2","Portal 2","male","silicon","adventure_core"],["Модуль Фактов","Голос персонажа Модуль Фактов из игры Portal 2","Portal 2","male","silicon","fact_core"],["Модуль Космоса","Голос персонажа Модуль Космоса из игры Portal 2","Portal 2","male","silicon","space_core"],["Турель","Голос персонажа Турель из игры Portal 2","Portal 2","female","silicon","turret_floor"],["Геральт из Ривии","Голос персонажа Геральт из Ривии из игры The Witcher 3","The Witcher 3","male","human","geralt"],["Цирилла","Голос персонажа Цирилла из игры The Witcher 3","The Witcher 3","female","human","cirilla"],["Керис ан Крайт","Голос персонажа Керис ан Крайт из игры The Witcher 3","The Witcher 3","female","human","cerys"],["Ламберт","Голос персонажа Ламберт из игры The Witcher 3","The Witcher 3","male","human","lambert"],["Трисс","Голос персонажа Трисс из игры The Witcher 3","The Witcher 3","female","human","triss"],["Ковир Ноблеман","Голос персонажа Ковир Ноблеман из игры The Witcher 3","The Witcher 3","male","human","kovir_nobleman"],["Золтан Хивай","Голос персонажа Золтан Хивай из игры The Witcher 3","The Witcher 3","male","human","zoltan_chivay"],["Весемир","Голос персонажа Весемир из игры The Witcher 3","The Witcher 3","male","human","vesemir"],["Гильом де Лонфаль","Голос персонажа Гильом де Лонфаль из игры The Witcher 3","The Witcher 3","male","human","guillaume_de_launfal"],["Филиппа Эйльхарт","Голос персонажа Филиппа Эйльхарт из игры The Witcher 3","The Witcher 3","female","human","philippa_eilhart"],["Эвальд Борсоди","Голос персонажа Эвальд Борсоди из игры The Witcher 3","The Witcher 3","male","human","ewald_borsodi"],["Лютик","Голос персонажа Лютик из игры The Witcher 3","The Witcher 3","male","human","dandelion"],["Шани","Голос персонажа Шани из игры The Witcher 3","The Witcher 3","female","human","shani"],["Азир","Голос персонажа Азир из игры League of Legends","League of Legends","male","human","azir"],["Экко","Голос персонажа Экко из игры League of Legends","League of Legends","male","human","ekko"],["Твич","Голос персонажа Твич из игры League of Legends","League of Legends","male","human","twitch"],["Зиггс","Голос персонажа Зиггс из игры League of Legends","League of Legends","male","human","ziggs"],["Кэйтлин","Голос персонажа Кэйтлин из игры League of Legends","League of Legends","female","human","caitlyn"],["Артас Менетил","Голос персонажа Артас Менетил из игры Warcraft 3","Warcraft 3","male","human","arthas"],["Иллидан Ярость Бури","Голос персонажа Иллидан Ярость Бури из игры Warcraft 3","Warcraft 3","male","human","illidan"],["Рексар","Голос персонажа Рексар из игры Warcraft 3","Warcraft 3","male","human","rexxar"],["Вол'джин","Голос персонажа Вол'джин из игры Warcraft 3","Warcraft 3","male","human","voljin"],["Бандит","Голос персонажа Бандита из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","bandit"],["Лесник","Голос персонажа Лесник из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","forester"],["Сидорович","Голос персонажа Сидорович из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","sidorovich"],["Стрелок","Голос персонажа Стрелок из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","strelok"],["Трэйсер","Голос персонажа Трэйсер из игры Overwatch","Overwatch","female","human","tracer"],["Солдат","Голос персонажа Солдат из Team Fortress 2 из английской озвучки","Team Fortress 2","male","human","soldier"],["Инженер","Голос персонажа Инженер из игры Team Fortress 2","Team Fortress 2","male","human","engineer"],["Хэви","Голос персонажа Хэви из игры Team Fortress 2","Team Fortress 2","male","human","heavy"],["Медик","Голос персонажа Медик из игры Team Fortress 2","Team Fortress 2","male","human","medic"],["Подрывник","Голос персонажа Подрывник из игры Team Fortress 2","Team Fortress 2","male","human","demoman"],["Снайпер","Голос персонажа Снайпер из игры Team Fortress 2","Team Fortress 2","male","human","sniper"],["Шпион","Голос персонажа Шпион из игры Team Fortress 2","Team Fortress 2","male","human","spy"],["Каратель","Голос персонажа Каратель из игры The Punisher","The Punisher","male","human","punisher"],["Джонни Сильверхенд","Голос персонажа Джонни Сильверхенд из игры Cyberpunk 2077","Cyberpunk 2077","male","human","johnny"],["Панам Палмер","Голос персонажа Панам Палмер из игры Cyberpunk 2077","Cyberpunk 2077","female","human","panam"],["Ви","Голос персонажа Ви из игры Cyberpunk 2077","Cyberpunk 2077","female","human","v_female"],["Джуди Альварес","Голос персонажа Джуди Альварес из игры Cyberpunk 2077","Cyberpunk 2077","female","human","judy"],["Митч Андерсон","Голос персонажа Митч Андерсон из игры Cyberpunk 2077","Cyberpunk 2077","male","human","mitch"],["Скиппи","Голос персонажа Скиппи из игры Cyberpunk 2077","Cyberpunk 2077","male","silicon","skippy"],["Джеки Уэллс","Голос персонажа Джеки Уэллс из игры Cyberpunk 2077","Cyberpunk 2077","male","human","jackie"],["Майко Маэда","Голос персонажа Майко Маэда из игры Cyberpunk 2077","Cyberpunk 2077","female","human","maiko"],["Брендан","Голос персонажа Брендан из игры Cyberpunk 2077","Cyberpunk 2077","male","silicon","brendan"],["Нэнси Хартли","Голос персонажа Нэнси Хартли из игры Cyberpunk 2077","Cyberpunk 2077","female","human","nancy_hartley"],["Освальд Форрест","Голос персонажа Освальд Форрест из игры Cyberpunk 2077","Cyberpunk 2077","male","human","oswald_forrest"],["Стив Санчес","Голос персонажа Стив Санчес из игры Cyberpunk 2077","Cyberpunk 2077","male","human","steve"],["Сержант Дорнан","Голос персонажа Сержант Дорнан из игры Fallout 2","Fallout 2","male","human","dornan"],["Офицер Анклава","Голос персонажа Офицер Анклава из игры Fallout 2","Fallout 2","male","human","officer_enclave"],["Дик Ричардсон","Голос персонажа Ричард «Дик» Ричардсон из игры Fallout 2","Fallout 2","male","human","richardson"],["Бутч Харрис","Голос персонажа Бутч Харрис из игры Fallout 2","Fallout 2","male","human","butch"],["Маркус","Голос персонажа Маркус из игры Fallout 2","Fallout 2","male","human","marcus"],["Сулик","Голос персонажа Сулик из игры Fallout 2","Fallout 2","male","human","sulik"],["Майрон","Голос персонажа Майрон из игры Fallout 2","Fallout 2","male","human","myron"],["Добрая Талия","Голос персонажа Добрая Талия из игры Dungeons 3","Dungeons 3","female","human","good_thalya"],["Злая Талия","Голос персонажа Злая Талия из игры Dungeons 3","Dungeons 3","female","human","evil_thalya"],["Рассказчик","Голос персонажа Рассказчик из игры Dungeons 3","Dungeons 3","male","human","narrator_d3"],["Чувак","Голос персонажа Чувак из игры Postal 2","Postal 2","male","human","dude"],["Андуин Ринн","Голос персонажа Андуин Ринн из игры Hearthstone","Hearthstone","male","human","anduin"],["Бру'кан","Голос персонажа Бру'кан из игры Hearthstone","Hearthstone","male","human","brukan"],["Гаррош Адский Крик","Голос персонажа Гаррош Адский Крик из игры Hearthstone","Hearthstone","male","human","garrosh"],["Джайна Праудмур","Голос персонажа Джайна Праудмур из игры Hearthstone","Hearthstone","female","human","jaina"],["Утер Светоносный","Голос персонажа Утер Светоносный из игры Hearthstone","Hearthstone","male","human","uther_hs"],["Адъютант","Голос персонажа Адъютант из игры StarCraft 2","StarCraft 2","female","silicon","adjutant"],["Ариэль Хэнсон","Голос персонажа Ариэль Хэнсон из игры StarCraft 2","StarCraft 2","female","human","hanson"],["Бралик","Голос персонажа Бралик из игры StarCraft 2","StarCraft 2","male","human","bralik"],["Мэтт Хорнер","Голос персонажа Мэтт Хорнер из игры StarCraft 2","StarCraft 2","male","human","horner"],["Габриэль Тош","Голос персонажа Габриэль Тош из игры StarCraft 2","StarCraft 2","male","human","tosh"],["Тайкус Финдли","Голос персонажа Тайкус Финдли из игры StarCraft 2","StarCraft 2","male","human","tychus"],["Амит Таккар","Голос персонажа Амит Таккар из игры Hogwarts Legacy","Hogwarts Legacy","male","human","amitkakkar"],["Элеазар Фиг","Голос персонажа Элеазар Фиг из игры Hogwarts Legacy","Hogwarts Legacy","male","human","eleazarfig"],["Эрни Ларк","Голос персонажа Эрни Ларк из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ernielark"],["Игнатия Уайлдсмит","Голос персонажа Игнатия Уайлдсмит из игры Hogwarts Legacy","Hogwarts Legacy","female","human","ignatiaflootravel"],["Лодгок","Голос персонажа Лодгок из игры Hogwarts Legacy","Hogwarts Legacy","male","human","lodgok"],["Финеас Найджелус Блэк","Голос персонажа Финеас Найджелус Блэк из игры Hogwarts Legacy","Hogwarts Legacy","male","human","phineasblack"],["Ранрок","Голос персонажа Ранрок из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ranrak"],["Виктор Руквуд","Голос персонажа Виктор Руквуд из игры Hogwarts Legacy","Hogwarts Legacy","male","human","victorrookwood"],["Зенобия Ноук","Голос персонажа Зенобия Ноук из игры Hogwarts Legacy","Hogwarts Legacy","female","human","zenobianoke"],["Глэдвин Мун","Голос персонажа Глэдвин Мун из игры Hogwarts Legacy","Hogwarts Legacy","male","human","gladwinmoon"],["Матильда Уизли","Голос персонажа Матильда Уизли из игры Hogwarts Legacy","Hogwarts Legacy","female","human","matildaweasley"],["Натсай Онай","Голос персонажа Натсай Онай из игры Hogwarts Legacy","Hogwarts Legacy","female","human","natsaionai"],["Оминис Мракс","Голос персонажа Оминис Мракс из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ominisgaunt"],["Поппи Добринг","Голос персонажа Поппи Добринг из игры Hogwarts Legacy","Hogwarts Legacy","female","human","poppysweeting"],["Гоблин В","Голос персонажа Гоблин В из игры Hogwarts Legacy","Hogwarts Legacy","male","human","generic_goblin_c"],["Дина Гекат","Голос персонажа Дина Гекат из игры Hogwarts Legacy","Hogwarts Legacy","female","human","dinah_hecat"],["Эзоп Шарп","Голос персонажа Эзоп Шарп из игры Hogwarts Legacy","Hogwarts Legacy","male","human","aesop_sharp"],["Абрахам Ронен","Голос персонажа Абрахам Ронен из игры Hogwarts Legacy","Hogwarts Legacy","male","human","abraham_ronen"],["Саманта Дейл","Голос персонажа Саманта Дейл из игры Hogwarts Legacy","Hogwarts Legacy","female","human","samantha_dale"],["Сирона Райан","Голос персонажа Сирона Райан из игры Hogwarts Legacy","Hogwarts Legacy","female","human","sirona_ryan"],["Софрония Франклин","Голос персонажа Софрония Франклин из игры Hogwarts Legacy","Hogwarts Legacy","female","human","sophronia_franklin"],["Эверетт Клоптон","Голос персонажа Эверетт Клоптон из игры Hogwarts Legacy","Hogwarts Legacy","male","human","everett_clopton"],["Гоблин Б","Голос персонажа Гоблин Б из игры Hogwarts Legacy","Hogwarts Legacy","male","human","generic_goblin_b"],["Домовой эльф из святилища","Голос персонажа Домовой эльф из святилища из игры Hogwarts Legacy","Hogwarts Legacy","male","human","sanctuary_house_elf"],["Abaddon","Голос персонажа Abaddon из игры Dota 2","Dota 2","male","human","abaddon_dota_2"],["Achemist","Голос персонажа Achemist из игры Dota 2","Dota 2","male","human","alchemist_dota_2"],["Anti-Mage","Голос персонажа Anti-Mage из игры Dota 2","Dota 2","male","human","anti-mage_dota_2"],["Arc Warden","Голос персонажа Arc Warden из игры Dota 2","Dota 2","male","human","arc_warden_dota_2"],["Batrider","Голос персонажа Batrider из игры Dota 2","Dota 2","male","human","batrider_dota_2"],["Bloodseeker","Голос персонажа Bloodseeker из игры Dota 2","Dota 2","male","human","bloodseeker_dota_2"],["Bounty Hunter","Голос персонажа Bounty Hunter из игры Dota 2","Dota 2","male","human","bounty_hunter_dota_2"],["Bristleback","Голос персонажа Bristleback из игры Dota 2","Dota 2","male","human","bristleback_dota_2"],["Broodmother","Голос персонажа Broodmother из игры Dota 2","Dota 2","female","human","broodmother_dota_2"],["Centaur Warrunner","Голос персонажа Centaur Warrunner из игры Dota 2","Dota 2","male","human","centaur_warrunner_dota_2"],["Clinkz","Голос персонажа Clinkz из игры Dota 2","Dota 2","male","human","clinkz_dota_2"],["Clockwerk","Голос персонажа Clockwerk из игры Dota 2","Dota 2","male","human","clockwerk_dota_2"],["Crystal Maiden","Голос персонажа Crystal Maiden из игры Dota 2","Dota 2","female","human","crystal_maiden_dota_2"],["Dazzle","Голос персонажа Dazzle из игры Dota 2","Dota 2","male","human","dazzle_dota_2"],["Disruptor","Голос персонажа Disruptor из игры Dota 2","Dota 2","male","human","disruptor_dota_2"],["Doom","Голос персонажа Doom из игры Dota 2","Dota 2","male","human","doom_dota_2"],["Dragon Knight","Голос персонажа Dragon Knight из игры Dota 2","Dota 2","male","human","dragon_knight_dota_2"],["Dragon Knight Dragon","Голос персонажа Dragon Knight Dragon из игры Dota 2","Dota 2","male","human","dragon_knight_dragon_dota_2"],["Drow Ranger","Голос персонажа Drow Ranger из игры Dota 2","Dota 2","female","human","drow_ranger_dota_2"],["Earthshaker","Голос персонажа Earthshaker из игры Dota 2","Dota 2","male","human","earthshaker_dota_2"],["Ember Spirit","Голос персонажа Ember Spirit из игры Dota 2","Dota 2","male","human","ember_spirit_dota_2"],["Enigma","Голос персонажа Enigma из игры Dota 2","Dota 2","male","human","enigma_dota_2"],["Gyrocopter","Голос персонажа Gyrocopter из игры Dota 2","Dota 2","male","human","gyrocopter_dota_2"],["Huskar","Голос персонажа Huskar из игры Dota 2","Dota 2","male","human","huskar_dota_2"],["Invoker","Голос персонажа Invoker из игры Dota 2","Dota 2","male","human","invoker_dota_2"],["Juggernaut","Голос персонажа Juggernaut из игры Dota 2","Dota 2","male","human","juggernaut_dota_2"],["Keeper Of The Light","Голос персонажа Keeper Of The Light из игры Dota 2","Dota 2","male","human","keeper_of_the_light_dota_2"],["Kunkka","Голос персонажа Kunkka из игры Dota 2","Dota 2","male","human","kunkka_dota_2"],["Legion Commander Demon","Голос персонажа Legion Commander Demon из игры Dota 2","Dota 2","female","human","legion_commander_demon_dota_2"],["Legion Commander","Голос персонажа Legion Commander из игры Dota 2","Dota 2","female","human","legion_commander_dota_2"],["Lich","Голос персонажа Lich из игры Dota 2","Dota 2","male","human","lich_dota_2"],["Lina","Голос персонажа Lina из игры Dota 2","Dota 2","female","human","lina_dota_2"],["Luna","Голос персонажа Luna из игры Dota 2","Dota 2","female","human","luna_dota_2"],["Lycan","Голос персонажа Lycan из игры Dota 2","Dota 2","male","human","lycan_dota_2"],["Lycan Wolf","Голос персонажа Lycan Wolf из игры Dota 2","Dota 2","male","human","lycan_wolf_dota_2"],["Meepo","Голос персонажа Meepo из игры Dota 2","Dota 2","male","human","meepo_dota_2"],["Mirana","Голос персонажа Mirana из игры Dota 2","Dota 2","female","human","mirana_dota_2"],["Monkey King Crown","Голос персонажа Monkey King Crown из игры Dota 2","Dota 2","male","human","monkey_king_crown_dota_2"],["Monkey King","Голос персонажа Monkey King из игры Dota 2","Dota 2","male","human","monkey_king_dota_2"],["Necrophos","Голос персонажа Necrophos из игры Dota 2","Dota 2","male","human","necrophos_dota_2"],["Nyx Assassin","Голос персонажа Nyx Assassin из игры Dota 2","Dota 2","male","human","nyx_assassin_dota_2"],["Omniknight","Голос персонажа Omniknight из игры Dota 2","Dota 2","male","human","omniknight_dota_2"],["Outworld Destroyer","Голос персонажа Outworld Destroyer из игры Dota 2","Dota 2","male","human","outworld_destroyer_dota_2"],["Phantom Assassin Arcana","Голос персонажа Phantom Assassin Arcana из игры Dota 2","Dota 2","female","human","phantom_assassin_arcana_dota_2"],["Phantom Assassin","Голос персонажа Phantom Assassin из игры Dota 2","Dota 2","female","human","phantom_assassin_dota_2"],["Phantom Lancer","Голос персонажа Phantom Lancer из игры Dota 2","Dota 2","male","human","phantom_lancer_dota_2"],["Pudge","Голос персонажа Pudge из игры Dota 2","Dota 2","male","human","pudge_dota_2"],["Queen Of Pain","Голос персонажа Queen Of Pain из игры Dota 2","Dota 2","female","human","queen_of_pain_dota_2"],["Razor","Голос персонажа Razor из игры Dota 2","Dota 2","male","human","razor_dota_2"],["Riki","Голос персонажа Riki из игры Dota 2","Dota 2","male","human","riki_dota_2"],["Rubick","Голос персонажа Rubick из игры Dota 2","Dota 2","male","human","rubick_dota_2"],["Sand King","Голос персонажа Sand King из игры Dota 2","Dota 2","male","human","sand_king_dota_2"],["Shadow Fiend","Голос персонажа Shadow Fiend из игры Dota 2","Dota 2","male","human","shadow_fiend_dota_2"],["Shadow Shaman","Голос персонажа Shadow Shaman из игры Dota 2","Dota 2","male","human","shadow_shaman_dota_2"],["Skywrath Mage","Голос персонажа Skywrath Mage из игры Dota 2","Dota 2","male","human","skywrath_mage_dota_2"],["Slardar","Голос персонажа Slardar из игры Dota 2","Dota 2","male","human","slardar_dota_2"],["Slark","Голос персонажа Slark из игры Dota 2","Dota 2","male","human","slark_dota_2"],["Spirit Breaker","Голос персонажа Spirit Breaker из игры Dota 2","Dota 2","male","human","spirit_breaker_dota_2"],["Storm Spirit","Голос персонажа Storm Spirit из игры Dota 2","Dota 2","male","human","storm_spirit_dota_2"],["Sven","Голос персонажа Sven из игры Dota 2","Dota 2","male","human","sven_dota_2"],["Templar Assassin","Голос персонажа Templar Assassin из игры Dota 2","Dota 2","female","human","templar_assassin_dota_2"],["Tidehunter","Голос персонажа Tidehunter из игры Dota 2","Dota 2","male","human","tidehunter_dota_2"],["Treant Protector","Голос персонажа Treant Protector из игры Dota 2","Dota 2","male","human","treant_protector_dota_2"],["Underlord","Голос персонажа Underlord из игры Dota 2","Dota 2","male","human","underlord_dota_2"],["Ursa","Голос персонажа Ursa из игры Dota 2","Dota 2","male","human","ursa_dota_2"],["Windranger","Голос персонажа Windranger из игры Dota 2","Dota 2","female","human","windranger_dota_2"],["Winter Wyvern","Голос персонажа Winter Wyvern из игры Dota 2","Dota 2","female","human","winter_wyvern_dota_2"],["Witch Doctor","Голос персонажа Witch Doctor из игры Dota 2","Dota 2","male","human","witch_doctor_dota_2"],["Wraith King","Голос персонажа Wraith King из игры Dota 2","Dota 2","male","human","wraith_king_dota_2"],["Zeus","Голос персонажа Zeus из игры Dota 2","Dota 2","male","human","zeus_dota_2"],["Мита","Голос персонажа Мита из игры MiSide","MiSide","female","human","mita"],["Сонная Мита","Голос персонажа Сонная Мита из игры MiSide","MiSide","female","human","mitadream"],["Мита Призрак","Голос персонажа Мита Призрак из игры MiSide","MiSide","female","human","mitaghost"],["Добрая Мита","Голос персонажа Добрая Мита из игры MiSide","MiSide","female","human","mitakind"],["Коротковолосая Мита","Голос персонажа Коротковолосая Мита из игры MiSide","MiSide","female","human","mitashorthairs"],["Культисты Хаоса","Голос юнита Культисты Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_cultists_dow"],["Космодесантники Хаоса","Голос юнита Космодесантники Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_dow"],["Лорд Хаоса","Голос юнита Лорд Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_lord_dow"],["Колдун Хаоса","Голос юнита Колдун Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_sorceror_dow"],["Архон Тёмных Эльдар","Голос юнита Архон Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_archon_dow"],["Мандрагор Тёмных Эльдар","Голос юнита Мандрагор Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_mandrake_dow"],["Воин Тёмных Эльдар","Голос юнита Воин Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_warrior_dow"],["Ведьма Тёмных Эльдар","Голос юнита Ведьма Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","dark_eldar_wych_dow"],["Стражи Эльдар","Голос юнита Стражи Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_dow"],["Провидец Эльдар","Голос юнита Провидец Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_farseer_dow"],["Огненный Дракон Эльдар","Голос юнита Огненный Дракон Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_fire_dragon_dow"],["Колдун Эльдар","Голос юнита Колдун Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_warlock_dow"],["Ассасин Имперской Гвардии","Голос юнита Ассасин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_assassin_dow"],["Капитан Имперской Гвардии","Голос юнита Капитан Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_captain_dow"],["Комиссар Имперской Гвардии","Голос юнита Комиссар Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_commissar_dow"],["Техножрец Имперской Гвардии","Голос юнита Техножрец Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_enginseer_dow"],["Сержант Имперской Гвардии","Голос юнита Сержант Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_guardsman_sergeant_dow"],["Команда тяжёлого оружия Имперской Гвардии","Голос юнита Команда тяжёлого оружия Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_heavy_weapons_platoon_dow"],["Касркин Имперской Гвардии","Голос юнита Касркин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_karskin_dow"],["Огрин Имперской Гвардии","Голос юнита Огрин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_ogryn_dow"],["Священник Имперской Гвардии","Голос юнита Священник Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_priest_dow"],["Псайкер Имперской Гвардии","Голос юнита Псайкер Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_psyker_dow"],["Бойзы Орков","Голос юнита Бойзы Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_dow"],["Флэш Гитз и Нобы Орков","Голос юнитов Флэш Гитз и Нобы Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_flashgitznobs_dow"],["Гретчины Орков","Голос юнита Гретчины Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_grots_dow"],["Варбосс Орков","Голос юнита Варбосс Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_warboss_dow"],["Сестры Битвы","Голос юнита Сестры Битвы из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","sisters_battle_sister_dow"],["Миссионер Сестёр Битвы","Голос юнита Миссионер Сестёр Битвы из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","sisters_missionary_dow"],["Космодесантники 2","Голос юнита Космодесантники 2 из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_2_dow"],["Капеллан Космодесантников","Голос юнита Капеллан Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_chaplain_dow"],["Космодесантники","Голос юнита Космодесантники из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_dow"],["Командир Сил Космодесантников","Голос юнита Командир Сил Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_force_commander_dow"],["Библиарий Космодесантников","Голос юнита Библиарий Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_librarian_dow"],["Эфирный Тау","Голос юнита Эфирный Тау из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tau_ethereal_dow"],["Крууты Тау","Голос юнита Крууты Тау из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tau_kroot_dow"],["Инструкторша DOW","Женский голос инструктора из туториала игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","tutorial_f_dow"],["Инструктор DOW","Мужской голос из туториала игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tutorial_m_dow"],["Кингпин","Голос Кингпина из игры Kingpin: Life of Crime","Kingpin: Life of Crime","male","human","kingpin"]];
+
+  /* Популярность для голосов, которые есть в эталонной библиотеке; остальные получают
+     порядковый вес по позиции в каталоге API. */
+  const VL_FEATURED_POP = {
+    kleiner: 1100, glados: 198, papich: 175, puchkow: 170, geralt: 164,
+    trump: 143, biden: 136, obama: 130, bebey: 120, charlotte: 112,
+    planya: 105, mana: 98, amina: 92, moriarti: 86, playboyztv: 80,
+    threedog: 74, mister_handy_fl3: 68, sentrybot: 62, serana: 58,
+    cirilla: 54, triss: 50, dandelion: 46, villager: 42, soldier: 38,
+  };
+
+  /* Категории для голосов из раздела Media (стримеры, блогеры, известные люди). */
+  const VL_MEDIA_CATS = {
+    papich: 'streamers', bebey: 'streamers', playboyztv: 'streamers',
+    charlotte: 'bloggers', planya: 'bloggers', mana: 'bloggers', amina: 'bloggers',
+    dbkn2: 'bloggers', xrenoid: 'bloggers',
+    puchkow: 'people', moriarti: 'people', biden: 'people', obama: 'people', trump: 'people',
+  };
+
+  function vlMapApiVoice(v, i) {
+    const speakers = Array.isArray(v.speakers) ? v.speakers : (v.speaker ? [v.speaker] : []);
+    const speaker = String(speakers[0] || '').trim();
+    if (!speaker) return null;
+    const source = String(v.source || 'Media');
+    const gender = v.gender === 'female' ? 'female' : 'male';
+    const silicon = v.voice_type === 'silicon';
+    let cat;
+    if (source === 'Media') cat = VL_MEDIA_CATS[speaker] || 'bloggers';
+    else if (silicon) cat = 'neural';
+    else cat = 'games';
+    const rawDesc = String(v.description || '').trim();
+    const desc = source === 'Media'
+      ? (rawDesc || (gender === 'female' ? 'Женский голос' : 'Мужской голос'))
+      : (gender === 'female' ? 'Женский голос' : 'Мужской голос');
+    const pop = VL_FEATURED_POP[speaker] || Math.max(1, 180 - i);
+    return {
+      id: 'ntts-' + speaker,
+      speaker,
+      name: String(v.name || speaker),
+      desc,
+      author: source === 'Media' ? '/N/TTS · Media' : `/N/TTS · ${source}`,
+      source,
+      gender,
+      silicon,
+      pop,
+      cat,
+    };
+  }
+
+  function vlParseApiResponse(d) {
+    const voices = Array.isArray(d && d.voices) ? d.voices : (Array.isArray(d) ? d : []);
+    const out = [];
+    const seen = new Set();
+    voices.forEach((v, i) => {
+      const m = vlMapApiVoice(v, i);
+      if (m && !seen.has(m.speaker)) { seen.add(m.speaker); out.push(m); }
+    });
+    return out;
+  }
+
+  let vlCatalog = null;
+  let vlCatalogPromise = null;
+
+  function vlSeedCatalog() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(VL_CACHE_KEY) || 'null');
+      if (Array.isArray(cached) && cached.length && cached.every(x => x && x.speaker && x.id)) return cached;
+    } catch (_) {}
+    return VL_API_SNAPSHOT.map((r, i) => vlMapApiVoice({
+      name: r[0], description: r[1], source: r[2], gender: r[3], voice_type: r[4], speakers: [r[5]],
+    }, i)).filter(Boolean);
+  }
+
+  function vlCatalogData() {
+    if (!vlCatalog) vlCatalog = vlSeedCatalog();
+    return vlCatalog;
+  }
+
+  function vlLoadCatalog() {
+    if (vlCatalogPromise) return vlCatalogPromise;
+    vlCatalogPromise = fetch(VL_API_URL, { cache: 'no-store' })
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(d => {
+        const list = vlParseApiResponse(d);
+        if (!list.length) throw new Error('Пустой список голосов');
+        vlCatalog = list;
+        try { localStorage.setItem(VL_CACHE_KEY, JSON.stringify(list)); } catch (_) {}
+        return list;
+      })
+      .catch(() => null)
+      .finally(() => { vlCatalogPromise = null; });
+    return vlCatalogPromise;
+  }
+
+  let vlState = null;
+
+  function vlDefaultState() {
+    return {
+      enabled: {},
+      custom: [],
+      settings: {
+        command: 'tts',
+        defaultVoice: 'random',
+        volume: 75,
+        repeatSec: 5,
+        autoRoles: { all: true, mods: false, vip: false },
+        autoUsers: [],
+        autoStreamers: true,
+        ignoreReplies: true,
+        skipPrefixes: [],
+        accessRoles: { all: false, mods: true, vip: false },
+        allowedUsers: [],
+        ignoredUsers: [],
+        bannedWords: [],
+        globalWordMappings: true,
+        wordMappings: [],
+      },
+      ui: { tab: 'all', search: '', sort: 'popular', page: 1 },
+    };
+  }
+
+  function vlGetState() {
+    if (vlState) return vlState;
+    const base = vlDefaultState();
+    try {
+      const raw = localStorage.getItem(VL_STORAGE_KEY);
+      if (!raw) { vlState = base; return vlState; }
+      const d = JSON.parse(raw) || {};
+      const s = d.settings || {};
+      vlState = {
+        enabled: d.enabled && typeof d.enabled === 'object' ? d.enabled : {},
+        // демо-голос «Старый бог» больше не нужен — вычищаем его и из старых сохранений
+        custom: Array.isArray(d.custom) ? d.custom.filter(v => v && v.id !== 'staryi-bog') : base.custom,
+        settings: {
+          ...base.settings, ...s,
+          autoRoles: { ...base.settings.autoRoles, ...(s.autoRoles || {}) },
+          accessRoles: { ...base.settings.accessRoles, ...(s.accessRoles || {}) },
+          autoUsers: Array.isArray(s.autoUsers) ? s.autoUsers : [],
+          skipPrefixes: Array.isArray(s.skipPrefixes) ? s.skipPrefixes : [],
+          allowedUsers: Array.isArray(s.allowedUsers) ? s.allowedUsers : [],
+          ignoredUsers: Array.isArray(s.ignoredUsers) ? s.ignoredUsers : [],
+          bannedWords: Array.isArray(s.bannedWords) ? s.bannedWords : [],
+          globalWordMappings: s.globalWordMappings !== false,
+          wordMappings: Array.isArray(s.wordMappings)
+            ? s.wordMappings.filter(m => m && typeof m.from === 'string' && typeof m.to === 'string')
+            : [],
+        },
+        ui: { ...base.ui, ...(d.ui || {}) },
+      };
+    } catch (_) {
+      vlState = base;
+    }
+    return vlState;
+  }
+
+  function vlSave() {
+    try { localStorage.setItem(VL_STORAGE_KEY, JSON.stringify(vlGetState())); } catch (_) {}
+  }
+
+  function vlAll() {
+    const st = vlGetState();
+    return [...st.custom, ...vlCatalogData()];
+  }
+
+  function vlIsOn(v) {
+    return vlGetState().enabled[v.id] !== false;
+  }
+
+  function vlFormatPop(n) {
+    if (n >= 1000) return (Math.round(n / 100) / 10).toFixed(1).replace('.', ',') + '\u00a0тыс.';
+    return String(n);
+  }
+
+  function vlFiltered() {
+    const st = vlGetState();
+    const { tab, search, sort } = st.ui;
+    const q = String(search || '').trim().toLowerCase();
+    const list = vlAll().filter(v => {
+      if (tab !== 'all' && v.cat !== tab) return false;
+      if (!q) return true;
+      return `${v.name} ${v.desc || ''} ${v.author || ''} ${v.source || ''} ${v.speaker || ''} ${v.id}`.toLowerCase().includes(q);
+    });
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    else if (sort === 'new') list.sort((a, b) => (b.created || 0) - (a.created || 0) || (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (b.pop || 0) - (a.pop || 0));
+    else if (sort === 'category') list.sort((a, b) => a.cat.localeCompare(b.cat) || (b.pop || 0) - (a.pop || 0));
+    else list.sort((a, b) => (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (b.pop || 0) - (a.pop || 0));
+    return list;
+  }
+
+  function vlMetaHtml(v) {
+    const authorText = String(v.author || '').replace(/ \/ /g, ' · ');
+    if (!authorText) return '';
+    const isUsername = authorText.startsWith('@');
+    return `<p class="${isUsername ? 'vl-username' : 'vl-author'}" title="${escapeHtml(authorText)}">${escapeHtml(authorText)}</p>`;
+  }
+
+  function voiceCardHtml(v) {
+    const on = vlIsOn(v);
+    const canPreview = !!(v.speaker || v.previewUrl);
+    const pop = Math.max(0, +v.pop || 0);
+    const popTitle = `Озвучено сообщений: ${pop}`;
+    return `<article class="vl-card${on ? '' : ' off'}" data-vl-id="${escapeHtml(v.id)}">
+      <div class="vl-cover${canPreview ? '' : ' no-preview'}" data-vl-preview="${escapeHtml(v.id)}" role="button" tabindex="0" aria-label="Прослушать голос «${escapeHtml(v.name)}»">
+        <span class="vl-mic">${ttsIconT('microphone-filled', 40)}</span>
+        ${canPreview ? `<span class="vl-play-ico">${ttsIcon('playFilled', 12)}</span>
+        <span class="vl-pause-ico">${ttsIcon('pause', 12)}</span>` : ''}
+      </div>
+      <div class="vl-badges">
+        ${v.custom ? `<span class="vl-badge custom" data-slot="tts-voice-custom">Кастом</span>` : ''}
+        <span class="vl-badge uses" data-slot="tts-voice-uses" title="${escapeHtml(popTitle)}" aria-label="${escapeHtml(popTitle)}">${ttsIconT('volume', 14)}<span aria-hidden="true">${vlFormatPop(pop)}</span></span>
+      </div>
+      ${v.custom ? `<div class="vl-cover-actions">
+        <button class="vl-cover-btn" type="button" data-vl-edit="${escapeHtml(v.id)}" aria-label="Изменить голос «${escapeHtml(v.name)}»" title="Редактировать">${ttsIconT('pencil-filled', 16)}</button>
+        <button class="vl-cover-btn danger" type="button" data-vl-delete="${escapeHtml(v.id)}" aria-label="Удалить голос «${escapeHtml(v.name)}»" title="Удалить">${ttsIconT('trash-filled', 16)}</button>
+      </div>` : ''}
+      <div class="vl-info">
+        <h3 class="vl-name" title="${escapeHtml(v.name)}">${escapeHtml(v.name)}</h3>
+        ${v.desc ? `<p class="vl-desc" title="${escapeHtml(v.desc)}">${escapeHtml(v.desc)}</p>` : ''}
+      </div>
+      <div class="vl-foot">
+        <div class="vl-foot-meta">${vlMetaHtml(v)}</div>
+        <button class="sc-switch${on ? ' on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="${on ? 'Выключить' : 'Включить'} голос «${escapeHtml(v.name)}»" data-vl-toggle="${escapeHtml(v.id)}"></button>
+      </div>
+    </article>`;
+  }
+
+  /* ---------------- реальный синтез /N/TTS для прослушивания ---------------- */
+  const NTTS_BASE = 'https://ntts.fdev.team';
+  const NTTS_WASM_URL = NTTS_BASE + '/_app/immutable/assets/hashwx.DwdtTlyk.wasm';
+  const NTTS_WORKER_SRC = 'let M=null;function hb(h){const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}function cc(a,b){const c=new Uint8Array(a.length+b.length);c.set(a);c.set(b,a.length);return c}self.onmessage=async function(ev){const d=ev.data;try{const x=(await WebAssembly.instantiate(d.module,{})).exports;const ctx=x.hashwx_alloc(1),seed=x.hashwx_seed(ctx),regs=x.hashwx_registers(ctx),mem=x.hashwx_memory(ctx);const T=BigInt(d.target),A=BigInt(d.attempts),cb=hb(d.challenge);for(let u=0n;;u++){const b=new Uint8Array(8);new DataView(b.buffer).setBigUint64(0,u,true);const dg=new Uint8Array(await crypto.subtle.digest("SHA-256",cc(cb,b)));new Uint8Array(x.memory.buffer,seed,32).set(dg);x.hashwx_make(ctx,seed);const mb=new Uint8Array(x.memory.buffer,x.hashwx_module(ctx),x.hashwx_module_size(ctx));const nested=new WebAssembly.Instance(new WebAssembly.Module(mb),{env:{memory:x.memory}}).exports.exec;const base=u*A;for(let o=0n;o<A;o++){const n=base+o;x.hashwx_exec_begin(ctx,n);nested(regs,mem);if(BigInt.asUintN(64,BigInt(x.hashwx_exec_final(ctx)))<T){self.postMessage({solution:n.toString()});return}}}}catch(e){self.postMessage({error:String(e&&e.message||e)})}};';
+  const vlNttsCache = new Map();
+  let vlNttsWorkerUrl = '', vlNttsModuleP = null, vlNttsState = null, vlNttsStateAt = 0;
+
+  function vlNttsCompile() {
+    if (!vlNttsModuleP) {
+      vlNttsModuleP = fetch(NTTS_WASM_URL, { cache: 'force-cache' })
+        .then(r => { if (!r.ok) throw new Error('wasm ' + r.status); return r.arrayBuffer(); })
+        .then(b => WebAssembly.compile(b))
+        .catch(e => { vlNttsModuleP = null; throw e; });
+    }
+    return vlNttsModuleP;
+  }
+  function vlNttsWorker() {
+    if (!vlNttsWorkerUrl) vlNttsWorkerUrl = URL.createObjectURL(new Blob([NTTS_WORKER_SRC], { type: 'text/javascript' }));
+    return vlNttsWorkerUrl;
+  }
+  async function vlNttsStatus(force) {
+    if (!force && vlNttsState && Date.now() - vlNttsStateAt < 60000) return vlNttsState;
+    try {
+      const r = await fetch(NTTS_BASE + '/api/v1/tts/free/status', { cache: 'no-store' });
+      if (!r.ok) throw new Error('status ' + r.status);
+      vlNttsState = (await r.json()).data || null;
+    } catch (e) { vlNttsState = null; }
+    vlNttsStateAt = Date.now();
+    return vlNttsState;
+  }
+  async function vlNttsSolve(challenges, target, attempts) {
+    const module = await vlNttsCompile();
+    const url = vlNttsWorker();
+    return await Promise.all(challenges.map(ch => new Promise((resolve, reject) => {
+      let w;
+      try { w = new Worker(url); } catch (e) { reject(e); return; }
+      w.onmessage = ev => { try { w.terminate(); } catch (_) {}; ev.data && ev.data.solution ? resolve(ev.data.solution) : reject(new Error((ev.data && ev.data.error) || 'solver')); };
+      w.onerror = () => { try { w.terminate(); } catch (_) {}; reject(new Error('worker')); };
+      try { w.postMessage({ module, challenge: ch, target, attempts }); } catch (e) { try { w.terminate(); } catch (_) {}; reject(e); }
+    })));
+  }
+  async function vlNttsGenerate(text, speaker) {
+    if ([...text].length > 170) throw new Error('текст длиннее 170 символов');
+    const st = await vlNttsStatus(false);
+    if (!st || !st.enabled || !st.available) throw new Error('гостевой режим недоступен');
+    const cr = await fetch(NTTS_BASE + '/api/v1/tts/free/challenge?chars=' + [...text].length, { cache: 'no-store' });
+    if (!cr.ok) throw new Error('challenge ' + cr.status);
+    const d = (await cr.json()).data;
+    const sols = await vlNttsSolve(d.challenges, d.target, d.attempts);
+    const u = new URL(NTTS_BASE + '/api/v1/tts/free');
+    u.searchParams.set('speaker', speaker);
+    u.searchParams.set('text', text);
+    u.searchParams.set('ext', 'ogg');
+    const r = await fetch(u, { headers: { 'X-Work-Token': d.token, 'X-Work-Solution': sols.join(',') } });
+    if (!r.ok) throw new Error('tts ' + r.status);
+    return URL.createObjectURL(await r.blob());
+  }
+  function vlNttsAudio(text, speaker) {
+    const key = speaker + '\n' + text;
+    let p = vlNttsCache.get(key);
+    if (p) return p;
+    p = vlNttsGenerate(text, speaker).catch(e => { vlNttsCache.delete(key); throw e; });
+    vlNttsCache.set(key, p);
+    if (vlNttsCache.size > 30) vlNttsCache.delete(vlNttsCache.keys().next().value);
+    return p;
+  }
+
+  let vlAudio = null;
+  let vlSpeakingId = null;
+  function vlSyncPlaying() {
+    $$('.vl-cover[data-vl-preview]').forEach(c => c.classList.toggle('playing', c.dataset.vlPreview === vlSpeakingId));
+  }
+  function vlStopPreview() {
+    if (vlAudio) {
+      try { vlAudio.pause(); } catch (_) {}
+      vlAudio.onended = vlAudio.onerror = null;
+      vlAudio = null;
+    }
+    vlSpeakingId = null;
+    vlSyncPlaying();
+  }
+  function vlPreviewVoice(v) {
+    if (!v.speaker) {
+      toast('У кастомного голоса пока нет образца речи', true);
+      return;
+    }
+    const id = v.id;
+    if (vlSpeakingId === id) { vlStopPreview(); return; }
+    vlStopPreview();
+    vlSpeakingId = id;
+    vlSyncPlaying();
+    const text = `Привет! Это голос ${v.name}.`.slice(0, 170);
+    vlNttsAudio(text, v.speaker).then(url => {
+      if (vlSpeakingId !== id) return;
+      const a = new Audio(url);
+      vlAudio = a;
+      a.onended = () => { if (vlAudio === a) { vlAudio = null; vlSpeakingId = null; vlSyncPlaying(); } };
+      a.onerror = () => {
+        if (vlAudio === a) { vlAudio = null; vlSpeakingId = null; vlSyncPlaying(); }
+        toast('Не удалось воспроизвести голос', true);
+      };
+      return a.play();
+    }).catch(err => {
+      if (vlSpeakingId === id) { vlSpeakingId = null; vlSyncPlaying(); }
+      toast('N/TTS: ' + ((err && err.message) || 'ошибка синтеза'), true);
+    });
+  }
+
+  function vlRoleChecks(group, roles) {
+    return ['all', 'mods', 'vip'].map(r => {
+      const label = r === 'all' ? 'Все' : r === 'mods' ? 'Модераторы' : 'VIP';
+      const dim = r !== 'all' && roles.all;
+      const on = r === 'all' ? roles.all : (!roles.all && !!roles[r]);
+      return `<button type="button" class="vl-check${on ? ' on' : ''}${dim ? ' dim' : ''}" data-vl-role-group="${group}" data-vl-role="${r}" role="checkbox" aria-checked="${on}"><span class="vl-box">${ttsIconT('check-filled', 14)}</span><span>${label}</span></button>`;
+    }).join('');
+  }
+
+  function vlUserChips(arr, kind) {
+    const isUserList = kind === 'autoUsers' || kind === 'allowedUsers';
+    if (!arr.length) return `<span class="vl-list-empty">${isUserList ? 'Пользователи ещё не добавлены.' : 'Список пуст.'}</span>`;
+    return `<div class="vl-chips">${arr.map(x => `<span class="vl-chipx"><span>${escapeHtml(x)}</span><button type="button" data-vl-remove="${kind}" data-vl-value="${escapeHtml(x)}" aria-label="Удалить ${escapeHtml(x)}">${ttsIcon('x', 10)}</button></span>`).join('')}</div>`;
+  }
+
+  function vlMappingsHtml(arr) {
+    if (!arr.length) return `<span class="vl-list-empty">Своих замен пока нет.</span>`;
+    return `<div class="vl-chips">${arr.map(m => `<span class="vl-chipx"><span title="${escapeHtml(m.from)} → ${escapeHtml(m.to)}">${escapeHtml(m.from)} → ${escapeHtml(m.to)}</span><button type="button" data-vl-remove="wordMappings" data-vl-value="${escapeHtml(m.from)}" aria-label="Удалить замену ${escapeHtml(m.from)}">${ttsIcon('x', 10)}</button></span>`).join('')}</div>`;
+  }
+
+  function vlGlobalMappingsHtml(enabled) {
+    return `<div class="vl-map-pills${enabled ? '' : ' off'}" aria-label="Глобальные замены слов">${VL_GLOBAL_WORD_MAPPINGS.map(([from, to]) => `<span class="vl-map-pill" title="${escapeHtml(from)} → ${escapeHtml(to)}"><span class="vl-map-pair"><span class="vl-pill-from">${escapeHtml(from)}</span>${ttsIconT('arrow-right', 12)}<span class="vl-pill-to">${escapeHtml(to)}</span></span></span>`).join('')}</div>`;
+  }
+
+  function renderVlSideHtml() {
+    const st = vlGetState();
+    const s = st.settings;
+    const enabledVoices = vlAll().filter(vlIsOn).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    const def = s.defaultVoice || 'random';
+    const defVal = def === 'random' || enabledVoices.some(v => v.id === def) ? def : 'random';
+    const voiceOpts = `<option value="random"${defVal === 'random' ? ' selected' : ''}>Случайный голос</option>` +
+      enabledVoices.map(v => `<option value="${escapeHtml(v.id)}"${defVal === v.id ? ' selected' : ''}>${escapeHtml(v.name)}</option>`).join('');
+    const vol = Math.max(0, Math.min(150, +s.volume || 0));
+    const volPct = (vol / 150 * 100).toFixed(2);
+    const repeat = Math.max(0, Math.min(3600, Math.round(+s.repeatSec || 0)));
+
+    return `
+      <section class="vl-panel gcard" data-section="general">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${ttsIconT('settings-filled', 20)}</span><h2>Основные</h2></div>
+        <div class="vl-field">
+          <label for="vlCmd">Команда TTS</label>
+          <div class="vl-cmd">
+            <span class="vl-cmd-bang" aria-hidden="true">!</span>
+            <input id="vlCmd" value="${escapeHtml(s.command || 'tts')}" maxlength="12" spellcheck="false" autocomplete="off" placeholder="tts" aria-label="Команда TTS" style="width:${Math.max(22, (s.command || 'tts').length * 9 + 4)}px">
+            <span class="vl-cmd-tag">это сообщение будет озвучено</span>
+          </div>
+        </div>
+        <div class="vl-field">
+          <label for="vlDefaultVoice">Голос по умолчанию</label>
+          <div class="chat-select-wrap"><select id="vlDefaultVoice">${voiceOpts}</select></div>
+        </div>
+        <div class="vl-field">
+          <div class="vl-range-head"><label for="vlVolume">Громкость по умолчанию</label><span id="vlVolumeVal">${vol}%</span></div>
+          <div class="range vl-range" id="vlVolumeRange" style="--p:${volPct}%">
+            <input type="range" id="vlVolume" min="0" max="150" step="1" value="${vol}" aria-label="Громкость по умолчанию">
+          </div>
+        </div>
+        <div class="vl-field">
+          <label for="vlRepeat">Защита от повтора, секунд</label>
+          <input class="sc-input vl-num" id="vlRepeat" type="number" inputmode="numeric" min="0" max="3600" step="1" value="${repeat}" aria-label="Защита от повтора, секунд">
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="automatic">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${ttsIconT('volume', 20)}</span><h2>Автоозвучивание</h2></div>
+        <div class="vl-field">
+          <div class="vl-label">Автоматически озвучивать</div>
+          <div class="vl-checks">${vlRoleChecks('autoRoles', s.autoRoles)}</div>
+        </div>
+        <div class="vl-row">
+          <div class="vl-row-head">
+            <div class="vl-row-t vl-h4">Автоматически озвучивать пользователей</div>
+            <button class="vl-add" type="button" data-vl-add="autoUsers">${ttsIconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.autoUsers, 'autoUsers')}
+        </div>
+        <div class="vl-toggle-row">
+          <span>Автоматически озвучивать стримеров <span class="vl-info-ico" title="Стримеры из библиотеки голосов (голоса в категории «Стримеры» с ником) озвучиваются своим голосом, когда пишут в чат, даже если их нет в списках выше.">${ttsIconT('info-circle-filled', 16)}</span></span>
+          <button class="sc-switch${s.autoStreamers ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.autoStreamers}" data-vl-switch="autoStreamers" aria-label="Автоматически озвучивать стримеров"></button>
+        </div>
+        <div class="vl-toggle-row">
+          <span>Игнорировать ответы <span class="vl-info-ico" title="Автоозвучивание пропускает сообщения, которые отвечают на другое сообщение в чате.">${ttsIconT('info-circle-filled', 16)}</span></span>
+          <button class="sc-switch${s.ignoreReplies ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.ignoreReplies}" data-vl-switch="ignoreReplies" aria-label="Игнорировать ответы"></button>
+        </div>
+        <div class="vl-row">
+          <div class="vl-row-t">Не озвучивать, если начинается с <span class="vl-info-ico" title="Сообщения с таким началом не озвучиваются автоматически. Например, «!» убирает команды других ботов. Команда TTS продолжает работать.">${ttsIconT('info-circle-filled', 16)}</span></div>
+          <div class="vl-add-line">
+            <input class="sc-input" id="vlPrefixInput" type="text" maxlength="100" placeholder="Например, !" spellcheck="false" autocomplete="off" aria-label="Не озвучивать, если начинается с">
+            <button class="vl-add" type="button" data-vl-add="skipPrefixes">${ttsIconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.skipPrefixes, 'skipPrefixes')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="allowed">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${ttsIconT('shield-check-filled', 20)}</span><h2>Доступ к команде</h2></div>
+        <div class="vl-field">
+          <div class="vl-label">Кому разрешена команда</div>
+          <div class="vl-checks">${vlRoleChecks('accessRoles', s.accessRoles)}</div>
+        </div>
+        <div class="vl-row">
+          <div class="vl-row-head">
+            <div class="vl-row-t vl-h4">Разрешено использовать TTS</div>
+            <button class="vl-add" type="button" data-vl-add="allowedUsers">${ttsIconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.allowedUsers, 'allowedUsers')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="ignoredUsers">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${ttsIconT('user-x', 20)}</span><h2>Игнорируемые пользователи</h2></div>
+        <div class="vl-row">
+          <div class="vl-add-line">
+            <input class="sc-input" id="vlIgnoredInput" type="text" maxlength="100" placeholder="Введите ник" spellcheck="false" autocomplete="off" aria-label="Введите ник">
+            <button class="vl-add" type="button" data-vl-add="ignoredUsers">${ttsIconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.ignoredUsers, 'ignoredUsers')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="bannedWords">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${ttsIconT('forbid-2-filled', 20)}</span><h2>Запрещённые слова</h2></div>
+        <div class="vl-row">
+          <div class="vl-add-line">
+            <input class="sc-input" id="vlBannedInput" type="text" maxlength="100" placeholder="Введите слово" spellcheck="false" autocomplete="off" aria-label="Введите слово">
+            <button class="vl-add" type="button" data-vl-add="bannedWords">${ttsIconT('plus-filled', 16)}Добавить</button>
+          </div>
+          ${vlUserChips(s.bannedWords, 'bannedWords')}
+        </div>
+      </section>
+
+      <section class="vl-panel gcard" data-section="wordMappings">
+        <div class="vl-panel-head"><span class="vl-panel-ico">${ttsIconT('language', 20)}</span><h2>Замены слов</h2></div>
+        <div class="vl-field">
+          <div class="vl-toggle-row">
+            <span>Использовать глобальные замены <span class="vl-info-ico" title="Замены, которые Stream Overlay задал для всех. Своя замена для того же слова важнее.">${ttsIconT('info-circle-filled', 16)}</span></span>
+            <button class="sc-switch${s.globalWordMappings ? ' on' : ''}" type="button" role="switch" aria-checked="${!!s.globalWordMappings}" data-vl-switch="globalWordMappings" aria-label="Использовать глобальные замены"></button>
+          </div>
+          ${vlGlobalMappingsHtml(s.globalWordMappings)}
+        </div>
+        <form class="vl-map-form" id="vlMapForm">
+          <input class="sc-input" id="vlMapFrom" type="text" maxlength="60" placeholder="Слово" spellcheck="false" autocomplete="off" aria-label="Слово">
+          <input class="sc-input" id="vlMapTo" type="text" maxlength="100" placeholder="Как произносить" spellcheck="false" autocomplete="off" aria-label="Как произносить">
+          <button class="vl-add" type="submit">${ttsIconT('plus-filled', 16)}Добавить</button>
+        </form>
+        ${vlMappingsHtml(s.wordMappings)}
+      </section>`;
+  }
+
+  function vlRefreshSide() {
+    const side = $('#vlSide');
+    if (side) side.innerHTML = renderVlSideHtml();
+  }
+
+  function openVlAddPopover(anchor, kind) {
+    const isAuto = kind === 'autoUsers';
+    const title = isAuto ? 'Автоматически озвучивать' : 'Разрешено использовать TTS';
+    const el = ttsPopover(anchor, `
+      <div class="pop-title">${title}</div>
+      <div class="vl-pop-add">
+        <input class="sc-input vl-pop-input" type="text" maxlength="32" placeholder="Ник на Twitch" spellcheck="false" autocomplete="off" aria-label="Ник на Twitch">
+        <button class="bp vl-pop-btn" type="button">Добавить</button>
+      </div>`, 'right');
+    const input = $('.vl-pop-input', el);
+    const add = () => {
+      const raw = input.value.trim().replace(/^@+/, '');
+      if (!raw) { input.focus(); return; }
+      const st = vlGetState();
+      const arr = isAuto ? st.settings.autoUsers : st.settings.allowedUsers;
+      if (arr.includes(raw)) { toast('Пользователь уже в списке', true); return; }
+      arr.push(raw);
+      vlSave();
+      ttsClosePopover();
+      vlRefreshSide();
+      toast(`Пользователь @${raw} добавлен`);
+    };
+    $('.vl-pop-btn', el).addEventListener('click', add);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    setTimeout(() => input.focus(), 40);
+  }
+
+  function voiceLibraryHtml() {
+    const st = vlGetState();
+    const { tab, search, sort } = st.ui;
+    const sortOpts = [
+      ['popular', 'По популярности'],
+      ['name', 'По алфавиту'],
+      ['new', 'Сначала новые'],
+      ['category', 'По категории'],
+    ];
+    return `
+      <div class="vl-layout">
+        <section class="vl-main gcard">
+          <div class="vl-head">
+            <h1 class="page-title vl-title">Библиотека голосов</h1>
+            <button class="sc-btn-brand vl-create" id="vlCreate" type="button"><span>${ttsIconT('plus-filled', 16)}Создать голос</span></button>
+          </div>
+          <div class="vl-toolbar">
+            <div class="vl-count-wrap">
+              <span class="vl-count" id="vlCount"></span>
+              <button class="vl-link" id="vlToggleAll" type="button"></button>
+            </div>
+            <div class="vl-tools">
+              <label class="vl-search">${ttsIconT('search-filled', 16)}<input id="vlSearch" type="search" placeholder="Найти голос" value="${escapeHtml(search || '')}" autocomplete="off" spellcheck="false" aria-label="Найти голос"></label>
+              <div class="vl-sort">
+                <select id="vlSort" aria-label="Сортировка голосов">
+                  ${sortOpts.map(([val, label]) => `<option value="${val}"${sort === val ? ' selected' : ''}>${label}</option>`).join('')}
+                </select>
+                ${ttsIconT('selector', 24, 'vl-sort-chev')}
+              </div>
+            </div>
+          </div>
+          <div class="vl-tabs" id="vlTabs" role="tablist" aria-label="Категории голосов">
+            ${VOICE_CATS.map(c => `<button type="button" role="tab" data-vl-tab="${c.id}" class="${tab === c.id ? 'on' : ''}" aria-selected="${tab === c.id}">${c.label}</button>`).join('')}
+          </div>
+          <div class="vl-grid" id="vlGrid"></div>
+          <div class="vl-empty" id="vlEmpty">
+            <span class="e-ico">${ttsIconT('microphone-filled', 24)}</span>
+            <div class="e-t">Голоса не найдены</div>
+            <div class="e-d" id="vlEmptyDesc">Попробуйте изменить запрос или сбросить фильтр.</div>
+          </div>
+          <div class="vl-pager" id="vlPager"></div>
+        </section>
+        <aside class="vl-side" id="vlSide">${renderVlSideHtml()}</aside>
+      </div>`;
+  }
+
+  function bindVoiceLibrary() {
+    const root = $('#pg');
+    const grid = $('#vlGrid', root);
+    const pager = $('#vlPager', root);
+    const side = $('#vlSide', root);
+    const search = $('#vlSearch', root);
+    const sort = $('#vlSort', root);
+    const tabs = $('#vlTabs', root);
+    if (!grid || !side) return;
+
+    const render = () => {
+      const st = vlGetState();
+      const all = vlAll();
+      const onCount = all.filter(vlIsOn).length;
+      const countEl = $('#vlCount', root);
+      if (countEl) countEl.textContent = `Включено ${onCount} из ${all.length}`;
+      const toggleAll = $('#vlToggleAll', root);
+      if (toggleAll) toggleAll.textContent = onCount > 0 ? 'Выключить все' : 'Включить все';
+      $$('[data-vl-tab]', tabs).forEach(b => {
+        const on = b.dataset.vlTab === st.ui.tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      const list = vlFiltered();
+      const pages = Math.max(1, Math.ceil(list.length / VL_PAGE_SIZE));
+      if (st.ui.page > pages) st.ui.page = pages;
+      if (st.ui.page < 1) st.ui.page = 1;
+      const pageList = list.slice((st.ui.page - 1) * VL_PAGE_SIZE, st.ui.page * VL_PAGE_SIZE);
+      grid.innerHTML = pageList.map(voiceCardHtml).join('');
+      grid.style.display = pageList.length ? '' : 'none';
+      const empty = $('#vlEmpty', root);
+      if (empty) empty.classList.toggle('show', !pageList.length);
+      const emptyD = $('#vlEmptyDesc', root);
+      if (emptyD && !pageList.length) {
+        emptyD.textContent = String(st.ui.search || '').trim() ? 'Попробуйте изменить запрос или сбросить фильтр.' : 'В этой категории пока нет голосов.';
+      }
+      pager.innerHTML = `
+        <span class="vl-page-label">Страница ${st.ui.page} из ${pages}</span>
+        <button class="vl-page-btn" type="button" data-vl-page="first" aria-label="Первая страница"${st.ui.page <= 1 ? ' disabled' : ''}>${ttsIconT('chevrons-left', 16)}</button>
+        <button class="vl-page-btn" type="button" data-vl-page="prev" aria-label="Предыдущая страница"${st.ui.page <= 1 ? ' disabled' : ''}>${ttsIconT('chevron-left', 16)}</button>
+        <button class="vl-page-btn" type="button" data-vl-page="next" aria-label="Следующая страница"${st.ui.page >= pages ? ' disabled' : ''}>${ttsIconT('chevron-right-filled', 16)}</button>
+        <button class="vl-page-btn" type="button" data-vl-page="last" aria-label="Последняя страница"${st.ui.page >= pages ? ' disabled' : ''}>${ttsIconT('chevrons-right', 16)}</button>`;
+    };
+
+    grid.addEventListener('click', e => {
+      const st = vlGetState();
+      const editBtn = e.target.closest('[data-vl-edit]');
+      if (editBtn) {
+        const v = vlAll().find(x => x.id === editBtn.dataset.vlEdit);
+        if (v) openVoiceModal(v);
+        return;
+      }
+      const delBtn = e.target.closest('[data-vl-delete]');
+      if (delBtn) {
+        const v = vlAll().find(x => x.id === delBtn.dataset.vlDelete);
+        if (v) openDeleteVoiceModal(v);
+        return;
+      }
+      const tog = e.target.closest('[data-vl-toggle]');
+      if (tog) {
+        const id = tog.dataset.vlToggle;
+        const v = vlAll().find(x => x.id === id);
+        if (!v) return;
+        const next = !vlIsOn(v);
+        st.enabled[id] = next;
+        if (!next && st.settings.defaultVoice === id) {
+          st.settings.defaultVoice = 'random';
+          vlRefreshSide();
+          toast(`Голос «${v.name}» выключен и убран из голоса по умолчанию`);
+        }
+        vlSave();
+        render();
+        return;
+      }
+      const cover = e.target.closest('[data-vl-preview]');
+      if (cover) {
+        const v = vlAll().find(x => x.id === cover.dataset.vlPreview);
+        if (v) vlPreviewVoice(v);
+      }
+    });
+    grid.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const cover = e.target.closest('[data-vl-preview]');
+      if (!cover) return;
+      e.preventDefault();
+      const v = vlAll().find(x => x.id === cover.dataset.vlPreview);
+      if (v) vlPreviewVoice(v);
+    });
+
+    $('#vlCreate', root)?.addEventListener('click', () => openVoiceModal());
+    $('#vlToggleAll', root)?.addEventListener('click', () => {
+      const st = vlGetState();
+      const all = vlAll();
+      const anyOn = all.some(vlIsOn);
+      all.forEach(v => { st.enabled[v.id] = !anyOn; });
+      if (anyOn) st.settings.defaultVoice = 'random';
+      vlSave();
+      vlRefreshSide();
+      render();
+      toast(anyOn ? 'Все голоса выключены' : 'Все голоса включены');
+    });
+
+    search?.addEventListener('input', () => {
+      const st = vlGetState();
+      st.ui.search = search.value;
+      st.ui.page = 1;
+      vlSave();
+      render();
+    });
+    sort?.addEventListener('change', () => {
+      const st = vlGetState();
+      st.ui.sort = sort.value;
+      st.ui.page = 1;
+      vlSave();
+      render();
+    });
+    tabs?.addEventListener('click', e => {
+      const b = e.target.closest('[data-vl-tab]');
+      if (!b) return;
+      const st = vlGetState();
+      st.ui.tab = b.dataset.vlTab;
+      st.ui.page = 1;
+      vlSave();
+      render();
+    });
+    pager?.addEventListener('click', e => {
+      const b = e.target.closest('[data-vl-page]');
+      if (!b || b.disabled) return;
+      const st = vlGetState();
+      const pages = Math.max(1, Math.ceil(vlFiltered().length / VL_PAGE_SIZE));
+      const dir = b.dataset.vlPage;
+      if (dir === 'first') st.ui.page = 1;
+      else if (dir === 'last') st.ui.page = pages;
+      else if (dir === 'prev') st.ui.page = Math.max(1, st.ui.page - 1);
+      else if (dir === 'next') st.ui.page = Math.min(pages, st.ui.page + 1);
+      vlSave();
+      render();
+    });
+
+    side.addEventListener('click', e => {
+      const st = vlGetState();
+      const roleBtn = e.target.closest('[data-vl-role]');
+      if (roleBtn) {
+        const group = roleBtn.dataset.vlRoleGroup;
+        const role = roleBtn.dataset.vlRole;
+        const roles = st.settings[group];
+        if (!roles) return;
+        if (role === 'all') {
+          const now = !roles.all;
+          roles.all = now;
+          if (now) { roles.mods = false; roles.vip = false; }
+        } else if (roles.all) {
+          roles.all = false;
+          roles.mods = false;
+          roles.vip = false;
+          roles[role] = true;
+        } else {
+          roles[role] = !roles[role];
+        }
+        vlSave();
+        vlRefreshSide();
+        return;
+      }
+      const sw = e.target.closest('[data-vl-switch]');
+      if (sw) {
+        const key = sw.dataset.vlSwitch;
+        st.settings[key] = !st.settings[key];
+        vlSave();
+        vlRefreshSide();
+        return;
+      }
+      const rm = e.target.closest('[data-vl-remove]');
+      if (rm) {
+        const kind = rm.dataset.vlRemove;
+        const val = rm.dataset.vlValue;
+        if (kind === 'wordMappings') {
+          st.settings.wordMappings = st.settings.wordMappings.filter(m => m.from !== val);
+        } else {
+          const key = ['autoUsers', 'allowedUsers', 'skipPrefixes', 'ignoredUsers', 'bannedWords'].includes(kind) ? kind : null;
+          const arr = key ? st.settings[key] : null;
+          if (arr) {
+            const i = arr.indexOf(val);
+            if (i >= 0) arr.splice(i, 1);
+          }
+        }
+        vlSave();
+        vlRefreshSide();
+        return;
+      }
+      const add = e.target.closest('[data-vl-add]');
+      if (add) {
+        const kind = add.dataset.vlAdd;
+        if (kind === 'skipPrefixes') {
+          const input = $('#vlPrefixInput', side);
+          if (!input) return;
+          const raw = input.value.trim();
+          if (!raw) { input.focus(); return; }
+          const parts = raw.split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
+          parts.forEach(p => { if (!st.settings.skipPrefixes.includes(p)) st.settings.skipPrefixes.push(p); });
+          vlSave();
+          vlRefreshSide();
+          $('#vlPrefixInput', side)?.focus();
+          toast(parts.length > 1 ? 'Префиксы добавлены' : `Префикс «${parts[0]}» добавлен`);
+          return;
+        }
+        if (kind === 'ignoredUsers' || kind === 'bannedWords') {
+          const input = $(kind === 'ignoredUsers' ? '#vlIgnoredInput' : '#vlBannedInput', side);
+          if (!input) return;
+          let raw = input.value.trim();
+          if (kind === 'ignoredUsers') raw = raw.replace(/^@+/, '');
+          if (!raw) { input.focus(); return; }
+          const arr = st.settings[kind];
+          if (arr.some(x => x.toLowerCase() === raw.toLowerCase())) {
+            toast(kind === 'ignoredUsers' ? 'Пользователь уже в списке' : 'Слово уже в списке', true);
+            return;
+          }
+          arr.push(raw);
+          vlSave();
+          vlRefreshSide();
+          $(kind === 'ignoredUsers' ? '#vlIgnoredInput' : '#vlBannedInput', side)?.focus();
+          toast(kind === 'ignoredUsers' ? `Пользователь @${raw} добавлен в игнорируемые` : `Слово «${raw}» добавлено в запрещённые`);
+          return;
+        }
+        openVlAddPopover(add, kind);
+      }
+    });
+
+    side.addEventListener('submit', e => {
+      const form = e.target.closest('#vlMapForm');
+      if (!form) return;
+      e.preventDefault();
+      const st = vlGetState();
+      const fromEl = $('#vlMapFrom', side);
+      const toEl = $('#vlMapTo', side);
+      const from = (fromEl?.value || '').trim();
+      const to = (toEl?.value || '').trim();
+      if (!from) { fromEl?.focus(); return; }
+      if (!to) { toEl?.focus(); return; }
+      const maps = st.settings.wordMappings;
+      const idx = maps.findIndex(m => m.from.toLowerCase() === from.toLowerCase());
+      if (idx >= 0) maps[idx].to = to; else maps.push({ from, to });
+      vlSave();
+      vlRefreshSide();
+      toast(`Замена «${from}» → «${to}» ${idx >= 0 ? 'обновлена' : 'добавлена'}`);
+    });
+
+    side.addEventListener('change', e => {
+      const st = vlGetState();
+      if (e.target.id === 'vlDefaultVoice') {
+        st.settings.defaultVoice = e.target.value;
+        vlSave();
+      } else if (e.target.id === 'vlRepeat') {
+        const v = Math.max(0, Math.min(3600, Math.round(+e.target.value || 0)));
+        e.target.value = v;
+        st.settings.repeatSec = v;
+        vlSave();
+        toast('Настройка сохранена');
+      }
+    });
+
+    side.addEventListener('input', e => {
+      const st = vlGetState();
+      if (e.target.id === 'vlCmd') {
+        const raw = e.target.value.toLowerCase().replace(/[^a-zа-я0-9!_]/gi, '').slice(0, 12);
+        if (e.target.value !== raw) e.target.value = raw;
+        e.target.style.width = Math.max(22, Math.max(1, raw.length) * 9 + 4) + 'px';
+        st.settings.command = raw || 'tts';
+        vlSave();
+      } else if (e.target.id === 'vlVolume') {
+        const v = Math.max(0, Math.min(150, +e.target.value || 0));
+        st.settings.volume = v;
+        const val = $('#vlVolumeVal', side);
+        if (val) val.textContent = v + '%';
+        const wrap = $('#vlVolumeRange', side);
+        if (wrap) wrap.style.setProperty('--p', (v / 150 * 100).toFixed(2) + '%');
+        vlSave();
+      }
+    });
+
+    side.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const map = { vlPrefixInput: 'skipPrefixes', vlIgnoredInput: 'ignoredUsers', vlBannedInput: 'bannedWords' };
+      const kind = map[e.target.id];
+      if (kind) {
+        e.preventDefault();
+        side.querySelector(`[data-vl-add="${kind}"]`)?.click();
+      }
+    });
+
+    side.addEventListener('focusout', e => {
+      if (e.target.id !== 'vlCmd') return;
+      const st = vlGetState();
+      if (!e.target.value.trim()) {
+        e.target.value = 'tts';
+        e.target.style.width = '31px';
+        st.settings.command = 'tts';
+        vlSave();
+      }
+    });
+
+    render();
+    vlLoadCatalog().then(list => {
+      if (!list || !document.body.contains(grid)) return;
+      vlRefreshSide();
+      render();
+    });
+  }
+
+
+  /* ---------------- modals ---------------- */
+  const modalRoot = () => { let r = $('#modalRoot'); if (!r) { r = document.createElement('div'); r.id = 'modalRoot'; document.body.appendChild(r); } return r; };
+  let modalCloseTimer = null;
+
+  function openModal(html, onMount) {
+    if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+    const root = modalRoot();
+    root.innerHTML = `
+      <div class="modal-root">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal" role="dialog" aria-modal="true">
+          <button class="m-close" data-close aria-label="Закрыть">${ttsIcon('x', 18)}</button>
+          ${html}
+        </div>
+      </div>`;
+    root.dataset.open = '1';
+    $$('[data-close]', root).forEach(b => b.addEventListener('click', closeModal));
+    onMount?.(root);
+    setTimeout(() => $('.modal input, .modal select', root)?.focus(), 60);
+  }
+
+  function closeModalNow() { clearTimeout(modalCloseTimer); const root = modalRoot(); root.innerHTML = ''; delete root.dataset.open; modalCloseTimer = null; }
+  function closeModal() {
+    const root = modalRoot();
+    const wrap = $('.modal-root', root);
+    if (!wrap) return;
+    wrap.classList.add('closing');
+    if (modalCloseTimer) clearTimeout(modalCloseTimer);
+    modalCloseTimer = setTimeout(() => { root.innerHTML = ''; delete root.dataset.open; modalCloseTimer = null; }, 180);
+  }
+
+  function openVoiceModal(existing) {
+    const isEdit = !!existing;
+    const cats = VOICE_CATS.filter(c => c.id !== 'all');
+    const currentCat = existing?.cat || 'streamers';
+    openModal(`
+      <h3 class="m-title">${isEdit ? 'Редактировать голос' : 'Создать голос'}</h3>
+      <p class="m-sub">${isEdit ? 'Измените название, описание или категорию голоса.' : 'Опишите голос и добавьте короткий образец речи.'}</p>
+      <div class="m-body">
+        <div class="field"><label for="voiceName">Название голоса</label><input class="input" id="voiceName" placeholder="Например, Геральт" maxlength="48" value="${escapeHtml(existing?.name || '')}"></div>
+        <div class="field"><label for="voiceDesc">Описание</label><input class="input" id="voiceDesc" placeholder="Низкий, спокойный, с хрипотцой" maxlength="120" value="${escapeHtml(existing?.desc || '')}"></div>
+        <div class="field"><label for="voiceCat">Категория</label><select class="select" id="voiceCat">${cats.map(c => `<option value="${c.id}"${currentCat === c.id ? ' selected' : ''}>${c.label}</option>`).join('')}</select></div>
+        <div class="field"><label for="voiceSample">Текст образца</label><input class="input" id="voiceSample" maxlength="160" value="${escapeHtml(existing?.sample || 'Привет! Это проверка нового голоса.')}"></div>
+      </div>
+      <div class="m-foot">
+        <button class="bs" data-close>Отмена</button>
+        <button class="bp" id="voiceSave">${isEdit ? 'Сохранить' : 'Создать голос'}</button>
+      </div>`, root => {
+      const save = () => {
+        const name = $('#voiceName', root).value.trim();
+        if (!name) { $('#voiceName', root).focus(); return; }
+        const desc = $('#voiceDesc', root).value.trim();
+        const cat = $('#voiceCat', root).value;
+        const sample = $('#voiceSample', root).value.trim();
+        if (isEdit) {
+          existing.name = name;
+          existing.desc = desc;
+          existing.cat = cat;
+          existing.sample = sample;
+          vlSave();
+          closeModal();
+          toast(`Голос «${name}» обновлён`);
+          route();
+        } else {
+          const st = vlGetState();
+          const id = 'c-' + Date.now().toString(36);
+          st.custom.push({
+            id, name, desc, cat: cat || 'streamers', sample,
+            author: '@' + (S.own || S.name || 'you'),
+            pop: 1, custom: true, created: Date.now(),
+          });
+          st.ui.tab = 'all';
+          st.ui.search = '';
+          st.ui.sort = 'new';
+          st.ui.page = 1;
+          vlSave();
+          closeModal();
+          toast(`Голос «${name}» создан`);
+          route();
+        }
+      };
+      $('#voiceSave', root).addEventListener('click', save);
+      $$('.modal input', root).forEach(inp => inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); save(); }
+      }));
+    });
+  }
+
+  function openDeleteVoiceModal(v) {
+    openModal(`
+      <h3 class="m-title">Удалить голос?</h3>
+      <p class="m-sub">Голос «${escapeHtml(v.name)}» будет удалён из библиотеки. Это действие нельзя отменить.</p>
+      <div class="m-foot">
+        <button class="bs" data-close>Отмена</button>
+        <button class="bp" id="voiceDeleteConfirm">Удалить</button>
+      </div>`, root => {
+      $('#voiceDeleteConfirm', root).addEventListener('click', () => {
+        const st = vlGetState();
+        st.custom = st.custom.filter(x => x.id !== v.id);
+        delete st.enabled[v.id];
+        if (st.settings.defaultVoice === v.id) st.settings.defaultVoice = 'random';
+        vlSave();
+        closeModal();
+        toast(`Голос «${v.name}» удалён`);
+        route();
+      });
+    });
+  }
+
+  /* ---------------- popovers ---------------- */
+  let ttsOpenPop = null;
+
+  function ttsClosePopover() {
+    if (!ttsOpenPop) return;
+    const el = ttsOpenPop;
+    ttsOpenPop = null;
+    el.classList.add('closing');
+    setTimeout(() => el.remove(), 130);
+  }
+
+  function ttsPopover(anchor, html, align = 'right') {
+    ttsClosePopover();
+    const el = document.createElement('div');
+    el.className = 'popover';
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    const r = anchor.getBoundingClientRect();
+    const w = el.offsetWidth, h = el.offsetHeight;
+    let left = align === 'right' ? r.right - w : r.left;
+    left = Math.max(12, Math.min(left, innerWidth - w - 12));
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 12) top = r.top - h - 8;
+    el.style.left = left + 'px';
+    el.style.top = Math.max(12, top) + 'px';
+    ttsOpenPop = el;
+    requestAnimationFrame(() => $('.vl-pop-input', el)?.focus?.());
+    return el;
+  }
+
+let ttsToastTimer = null;
+function ttsCleanup(){ try{vlStopPreview()}catch(_){} ttsClosePopover(); closeModalNow(); }
+
+document.addEventListener('click', e => { if (!e.target.closest('.popover') && !e.target.closest('[data-vl-add]')) ttsClosePopover(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ttsClosePopover(); });
+window.addEventListener('resize', ttsClosePopover);
+
 function main(){
   try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}})}catch(e){}
   $$('[data-ic]').forEach(e=>{e.innerHTML=ico(e.dataset.ic,+e.dataset.s||18);e.style.display='inline-flex'});
