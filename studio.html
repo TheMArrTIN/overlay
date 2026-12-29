@@ -2580,22 +2580,12 @@ function sync(c){
   els=[...c.children].filter(e=>e.classList.contains('it'));
 }
 const fmt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
-let loopT=0;
 function loop(now){
   if(!loopRunning)return;
-  // сглаживание с учётом реального времени кадра: скорость не зависит от FPS/рывков OBS
-  const dt=Math.min(120,Math.max(1,now-(loopT||now)));loopT=now;
-  const f=ov?(1-Math.exp(-dt/34)):(dragFast?1:(1-Math.exp(-dt/20)));
   for(let j=0;j<els.length;j++){
     const el=els[j],t=el._t;if(!t)continue;
-    if(el._cx!==t.x)el._cx=Math.abs(t.x-el._cx)<.05?t.x:el._cx+(t.x-el._cx)*f;
-    if(el._cy!==t.y)el._cy=Math.abs(t.y-el._cy)<.05?t.y:el._cy+(t.y-el._cy)*f;
-    // в оверлее плавно догоняем и масштаб/поворот: иначе при ресайзе OBS дёргается
-    if(ov){
-      if(el._cs==null){el._cs=t.s;el._cr=t.rot||0}
-      if(el._cs!==t.s)el._cs=Math.abs(t.s-el._cs)<.001?t.s:el._cs+(t.s-el._cs)*f;
-      if(el._cr!==(t.rot||0))el._cr=Math.abs((t.rot||0)-el._cr)<.05?(t.rot||0):el._cr+((t.rot||0)-el._cr)*f;
-    }else{el._cs=t.s;el._cr=t.rot||0}
+    // без сглаживания/задержек: элемент сразу в целевой позиции, масштабе и повороте
+    el._cx=t.x;el._cy=t.y;el._cs=t.s;el._cr=t.rot||0;
     const tr='translate('+el._cx+'px,'+el._cy+'px) rotate('+el._cr+'deg) scale('+(el._cs*(t.flipX?-1:1))+','+(el._cs*(t.flipY?-1:1))+')';
     if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
     if(!ov&&t.id===sel){const hs=(1/(view.k*t.s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
@@ -2605,7 +2595,7 @@ function loop(now){
   loopId=requestAnimationFrame(loop);
 }
 function stopLoop(){loopRunning=false;if(loopId){cancelAnimationFrame(loopId);loopId=0}}
-function startLoop(){if(!loopRunning){loopRunning=true;loopT=0;loopId=requestAnimationFrame(loop)}}
+function startLoop(){if(!loopRunning){loopRunning=true;loopId=requestAnimationFrame(loop)}}
 
 // ---- модальные окна (порт modal из app.html): prompt / confirm / copy / info ----
 const modal=(()=>{
@@ -2687,26 +2677,13 @@ if(ov){
   const apply=()=>{world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';const zp=$('#zPct');if(zp)zp.textContent=Math.round(view.k*100)+'%';
     // ручки выделения всегда одного размера на экране, независимо от зума
     world.querySelectorAll('.it.sel').forEach(el=>{const t=el._t;if(t)el.style.setProperty('--hs',(1/(view.k*(t.s||1))).toFixed(4))})};
-  // плавный зум: колесо и кнопки задают цель, а вид догоняет её по кадрам (без рывков)
-  let tv=null,tvRaf=0,tvPrev=0;
+  // зум мгновенный: колесо/кнопки сразу меняют масштаб вокруг курсора/центра
   const clampZoom=k=>Math.min(3,Math.max(.1,k));
-  const viewStop=()=>{if(tvRaf){cancelAnimationFrame(tvRaf);tvRaf=0}tv=null;tvPrev=0};
-  const viewTick=now=>{
-    tvRaf=0;if(!tv)return;
-    const dt=Math.min(64,Math.max(1,now-(tvPrev||now)));tvPrev=now;
-    const f=1-Math.exp(-dt/45);
-    view.k+=(tv.k-view.k)*f;view.x+=(tv.x-view.x)*f;view.y+=(tv.y-view.y)*f;
-    const done=Math.abs(tv.k-view.k)<Math.max(.0004,tv.k*.001)&&Math.abs(tv.x-view.x)<.15&&Math.abs(tv.y-view.y)<.15;
-    if(done){view.k=tv.k;view.x=tv.x;view.y=tv.y}
-    apply();
-    if(done){tv=null;tvPrev=0;setMoving(false)}else tvRaf=requestAnimationFrame(viewTick);
-  };
+  const viewStop=()=>{};
   const zoomTo=(k,ax,ay)=>{
-    const b=tv||{k:view.k,x:view.x,y:view.y};
-    k=clampZoom(k);const r=k/b.k;
-    tv={k,x:ax-(ax-b.x)*r,y:ay-(ay-b.y)*r};
-    setMoving(true);
-    if(!tvRaf){tvPrev=0;tvRaf=requestAnimationFrame(viewTick)}
+    k=clampZoom(k);const r=k/view.k;
+    view.x=ax-(ax-view.x)*r;view.y=ay-(ay-view.y)*r;view.k=k;
+    apply();
   };
   const fitView=()=>{
     viewStop();
@@ -3722,7 +3699,7 @@ if(ov){
     }
     dy=Math.max(-240,Math.min(240,Math.abs(dy)>=Math.abs(dx)?dy:dx));
     const vr=vpRect();
-    zoomTo((tv?tv.k:view.k)*Math.exp(-dy*.004),e.clientX-vr.left,e.clientY-vr.top);
+    zoomTo(view.k*Math.exp(-dy*.004),e.clientX-vr.left,e.clientY-vr.top);
     if(drawMode)brushRingMove(e);
   },{passive:false});
   // ---- добавление элементов ----
@@ -3829,7 +3806,7 @@ if(ov){
   };
   $('#fit').onclick=fitView;
   // ---- масштаб, боковая рейка и меню правой кнопки ----
-  const zoomBy=f=>{userView=true;const vr=vpRect(),cx=vr.width/2,cy=vr.height/2;zoomTo((tv?tv.k:view.k)*f,cx,cy)};
+  const zoomBy=f=>{userView=true;const vr=vpRect(),cx=vr.width/2,cy=vr.height/2;zoomTo(view.k*f,cx,cy)};
   $('#zOut').onclick=()=>zoomBy(1/1.25);$('#zIn').onclick=()=>zoomBy(1.25);apply();
   [['rWs','#curWs'],['rLayers','#menuB'],['rLink','#link'],['rFit','#fit']].forEach(([a,b])=>{$('#'+a).onclick=()=>$(b).click()});
   addEventListener('message',e=>{if(!EMB||e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(!d||d.type!=='so-cmd')return;const m={ws:'#curWs',layers:'#menuB',link:'#link',fit:'#fit'}[d.cmd];if(m)$(m).click()});
