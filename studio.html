@@ -33,7 +33,7 @@ body.ov #vp,body.ov .box,body.ov #hint,body.ov #toast,body.ov dialog,body.ov .mo
 #vp{position:absolute;inset:0;z-index:1;overflow:hidden;touch-action:none;cursor:default;background:#262626}
 #vp.pan{cursor:grabbing}
 #vp.pan *{cursor:grabbing!important}
-#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #zone{position:absolute;left:0;top:0;width:1920px;height:1080px;box-sizing:border-box;border:0;border-radius:0;background:#13372b;box-shadow:inset 0 0 0 2px #2ee07f;pointer-events:none}
 #vp.moving #zone{box-shadow:none}
 #vp.moving #zoneTag{visibility:hidden}
@@ -2664,7 +2664,29 @@ if(ov){
   const apply=()=>{world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';const zp=$('#zPct');if(zp)zp.textContent=Math.round(view.k*100)+'%';
     // ручки выделения всегда одного размера на экране, независимо от зума
     world.querySelectorAll('.it.sel').forEach(el=>{const t=el._t;if(t)el.style.setProperty('--hs',(1/(view.k*(t.s||1))).toFixed(4))})};
+  // плавный зум: колесо и кнопки задают цель, а вид догоняет её по кадрам (без рывков)
+  let tv=null,tvRaf=0,tvPrev=0;
+  const clampZoom=k=>Math.min(3,Math.max(.1,k));
+  const viewStop=()=>{if(tvRaf){cancelAnimationFrame(tvRaf);tvRaf=0}tv=null;tvPrev=0};
+  const viewTick=now=>{
+    tvRaf=0;if(!tv)return;
+    const dt=Math.min(64,Math.max(1,now-(tvPrev||now)));tvPrev=now;
+    const f=1-Math.exp(-dt/45);
+    view.k+=(tv.k-view.k)*f;view.x+=(tv.x-view.x)*f;view.y+=(tv.y-view.y)*f;
+    const done=Math.abs(tv.k-view.k)<Math.max(.0004,tv.k*.001)&&Math.abs(tv.x-view.x)<.15&&Math.abs(tv.y-view.y)<.15;
+    if(done){view.k=tv.k;view.x=tv.x;view.y=tv.y}
+    apply();
+    if(done){tv=null;tvPrev=0;setMoving(false)}else tvRaf=requestAnimationFrame(viewTick);
+  };
+  const zoomTo=(k,ax,ay)=>{
+    const b=tv||{k:view.k,x:view.x,y:view.y};
+    k=clampZoom(k);const r=k/b.k;
+    tv={k,x:ax-(ax-b.x)*r,y:ay-(ay-b.y)*r};
+    setMoving(true);
+    if(!tvRaf){tvPrev=0;tvRaf=requestAnimationFrame(viewTick)}
+  };
   const fitView=()=>{
+    viewStop();
     if(innerWidth<=700){const k=Math.max(.1,(innerWidth-24)/1920);view={k,x:12,y:Math.max(60,(innerHeight-130-1080*k)/2+40)}}
     else{view={k:.4,x:322,y:Math.max(80,Math.round((innerHeight-432)/2)-4)}}
     userView=false;apply()};
@@ -3602,6 +3624,7 @@ if(ov){
     else if(d.m==='item'){(d.group||[{it:d.it}]).forEach(g=>{g.it.x=Math.round(g.it.x);g.it.y=Math.round(g.it.y)});if(d.moved)hist.pushRaw(d.pre);commit()}
   }
   vp.addEventListener('pointerdown',e=>{
+    viewStop();
     if(drawMode){
       if(e.pointerType==='mouse'&&e.button!==0)return;
       e.preventDefault();try{vp.setPointerCapture(e.pointerId)}catch(_){}
@@ -3646,7 +3669,7 @@ if(ov){
     if(erasing){eraseAt(e);return}
     const p=ptrs.get(e.pointerId);if(p){p.x=e.clientX;p.y=e.clientY}
     if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d),r=k/pinch.k,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,vr=vpRect();
-      userView=true;setMoving(true);view.k=k;view.x=(cx-vr.left)-((pinch.mx-vr.left)-pinch.vx)*r;view.y=(cy-vr.top)-((pinch.my-vr.top)-pinch.vy)*r;apply();return}
+      userView=true;setMoving(true);viewStop();view.k=k;view.x=(cx-vr.left)-((pinch.mx-vr.left)-pinch.vx)*r;view.y=(cy-vr.top)-((pinch.my-vr.top)-pinch.vy)*r;apply();return}
     if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(drag.m==='rs'){drag.moved=true;doResize(drag,dx,dy,e.shiftKey);return}
     if(drag.m==='crop'){drag.moved=true;doCrop(drag,dx,dy);return}
@@ -3657,7 +3680,7 @@ if(ov){
       (drag.group||[{it:drag.it,x:drag.ox,y:drag.oy}]).forEach(o=>{o.it.x=o.x+dx/k;o.it.y=o.y+dy/k});
       if(!drag.q){const dd=drag;dd.q=1;setTimeout(()=>{dd.q=0;lastLive=Date.now();(dd.group||[{it:dd.it}]).forEach(o=>send('pos',{id:o.it.id,x:o.it.x,y:o.it.y}))},50)}return}
     if(drag.m==='marquee'){drag.cx=e.clientX;drag.cy=e.clientY;mqShow(drag.sx,drag.sy,drag.cx,drag.cy);return}
-    userView=true;view.x=drag.ox+dx;view.y=drag.oy+dy;apply()
+    userView=true;viewStop();view.x=drag.ox+dx;view.y=drag.oy+dy;apply()
   });
   const pend=e=>{if(stroke){finishStroke();return}if(erasing){finishErase();return}ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2){pinch=null;setMoving(false)};return}finishDrag()};
   vp.addEventListener('pointerup',pend);vp.addEventListener('pointercancel',pend);
@@ -3669,8 +3692,9 @@ if(ov){
     if(e.deltaMode===1){dx*=16;dy*=33}else if(e.deltaMode===2){dx*=innerWidth;dy*=innerHeight}
     if(e.ctrlKey||e.metaKey){
       dy=Math.max(-240,Math.min(240,dy));
-      const k=clampK(view.k*Math.exp(-dy*.004)),r=k/view.k,vr=vpRect(),px=e.clientX-vr.left,py=e.clientY-vr.top;
-      view.x=px-(px-view.x)*r;view.y=py-(py-view.y)*r;view.k=k;apply();if(drawMode)brushRingMove(e);flashMoving();return;
+      const vr=vpRect();
+      zoomTo((tv?tv.k:view.k)*Math.exp(-dy*.004),e.clientX-vr.left,e.clientY-vr.top);
+      if(drawMode)brushRingMove(e);return;
     }
     if(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&sel){
       const list=selected().filter(it=>!it.locked),wd=Math.abs(dy)>=Math.abs(dx)?dy:dx;
@@ -3681,6 +3705,7 @@ if(ov){
     }
     if(e.shiftKey&&!dx){dx=dy;dy=0}
     const m=e.altKey?2:1;
+    viewStop();
     view.x-=dx*m;view.y-=dy*m;apply();if(drawMode)brushRingMove(e);flashMoving();
   },{passive:false});
   // ---- добавление элементов ----
@@ -3787,7 +3812,7 @@ if(ov){
   };
   $('#fit').onclick=fitView;
   // ---- масштаб, боковая рейка и меню правой кнопки ----
-  const zoomBy=f=>{userView=true;const k=clampK(view.k*f),r=k/view.k,vr=vpRect(),cx=vr.width/2,cy=vr.height/2;view.x=cx-(cx-view.x)*r;view.y=cy-(cy-view.y)*r;view.k=k;apply();flashMoving()};
+  const zoomBy=f=>{userView=true;const vr=vpRect(),cx=vr.width/2,cy=vr.height/2;zoomTo((tv?tv.k:view.k)*f,cx,cy)};
   $('#zOut').onclick=()=>zoomBy(1/1.25);$('#zIn').onclick=()=>zoomBy(1.25);apply();
   [['rWs','#curWs'],['rLayers','#menuB'],['rLink','#link'],['rFit','#fit']].forEach(([a,b])=>{$('#'+a).onclick=()=>$(b).click()});
   addEventListener('message',e=>{if(!EMB||e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(!d||d.type!=='so-cmd')return;const m={ws:'#curWs',layers:'#menuB',link:'#link',fit:'#fit'}[d.cmd];if(m)$(m).click()});
