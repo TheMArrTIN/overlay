@@ -1649,6 +1649,19 @@ function send(e,p){
 }
 function sendRefresh(){pendingRefresh=false;if(DEMO||!(ch&&chReady))return;try{ch.send({type:'broadcast',event:'refresh',payload:{ts:Date.now()}})}catch(_){}}
 let sT=null;function sendScene(){if(sT)return;sT=setTimeout(()=>{sT=null;send('scene',items)},80)}
+// живые обновления (перетаскивание/масштаб) — раз в кадр, а не раз в 50–60 мс: в OBS движение плавное
+let lq=null,lqRaf=0;
+function flushLive(){
+  lqRaf=0;const q=lq;lq=null;if(!q||DEMO)return;
+  lastLive=Date.now();
+  q.map.forEach(p=>send(q.e,p));
+}
+function liveSend(e,p){
+  if(DEMO||!p)return;
+  if(!lq||lq.e!==e){flushLive();lq={e,map:new Map()}}
+  lq.map.set(p.id,p);
+  if(!lqRaf)lqRaf=requestAnimationFrame(flushLive);
+}
 let fT=0;
 function queueFetch(){if(fT)return;fT=setTimeout(()=>{fT=0;fetchOverlay()},250)}
 function onMsg(e,p){
@@ -1658,9 +1671,10 @@ function onMsg(e,p){
   else if(e==='pos'){lastLive=Date.now();const it=items.find(i=>i.id===p.id);if(it){it.x=num(p.x,it.x,-20000,20000);it.y=num(p.y,it.y,-20000,20000)}}
   else if(e==='geo'){lastLive=Date.now();const it=items.find(i=>i.id===p.id);if(it){
     it.x=num(p.x,it.x,-20000,20000);it.y=num(p.y,it.y,-20000,20000);it.s=num(p.s,it.s,.05,20);
-    if(p.cw!=null){it.cx=num(p.cx,it.cx||0,0,1);it.cy=num(p.cy,it.cy||0,0,1);it.cw=num(p.cw,it.cw||1,.02,1);it.ch=num(p.ch,it.ch||1,.02,1)}
-    if(it.type==='web'||it.type==='twitch'){it.w=num(p.w,it.w,60,4000);it.h=num(p.h,it.h,40,4000)}
-    const el=$('#ovz').querySelector('[data-id="'+it.id+'"]');if(el)fill(el,it)}}
+    let need=false;
+    if(p.cw!=null){it.cx=num(p.cx,it.cx||0,0,1);it.cy=num(p.cy,it.cy||0,0,1);it.cw=num(p.cw,it.cw||1,.02,1);it.ch=num(p.ch,it.ch||1,.02,1);need=true}
+    if(it.type==='web'||it.type==='twitch'){it.w=num(p.w,it.w,60,4000);it.h=num(p.h,it.h,40,4000);need=true}
+    if(need){const el=$('#ovz').querySelector('[data-id="'+it.id+'"]');if(el)fill(el,it)}}}
   else if(e==='cur'){lastLive=Date.now();curShow(p)}
   else if(e==='alert'){fireAlert(p)}
   else if(e==='tts'){ttsSay(p)}
@@ -2566,14 +2580,23 @@ function sync(c){
   els=[...c.children].filter(e=>e.classList.contains('it'));
 }
 const fmt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
+let loopT=0;
 function loop(now){
   if(!loopRunning)return;
-  const f=ov?.45:(dragFast?1:.8);
+  // сглаживание с учётом реального времени кадра: скорость не зависит от FPS/рывков OBS
+  const dt=Math.min(120,Math.max(1,now-(loopT||now)));loopT=now;
+  const f=ov?(1-Math.exp(-dt/34)):(dragFast?1:(1-Math.exp(-dt/20)));
   for(let j=0;j<els.length;j++){
     const el=els[j],t=el._t;if(!t)continue;
     if(el._cx!==t.x)el._cx=Math.abs(t.x-el._cx)<.05?t.x:el._cx+(t.x-el._cx)*f;
     if(el._cy!==t.y)el._cy=Math.abs(t.y-el._cy)<.05?t.y:el._cy+(t.y-el._cy)*f;
-    const tr='translate('+el._cx+'px,'+el._cy+'px) rotate('+t.rot+'deg) scale('+(t.s*(t.flipX?-1:1))+','+(t.s*(t.flipY?-1:1))+')';
+    // в оверлее плавно догоняем и масштаб/поворот: иначе при ресайзе OBS дёргается
+    if(ov){
+      if(el._cs==null){el._cs=t.s;el._cr=t.rot||0}
+      if(el._cs!==t.s)el._cs=Math.abs(t.s-el._cs)<.001?t.s:el._cs+(t.s-el._cs)*f;
+      if(el._cr!==(t.rot||0))el._cr=Math.abs((t.rot||0)-el._cr)<.05?(t.rot||0):el._cr+((t.rot||0)-el._cr)*f;
+    }else{el._cs=t.s;el._cr=t.rot||0}
+    const tr='translate('+el._cx+'px,'+el._cy+'px) rotate('+el._cr+'deg) scale('+(el._cs*(t.flipX?-1:1))+','+(el._cs*(t.flipY?-1:1))+')';
     if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
     if(!ov&&t.id===sel){const hs=(1/(view.k*t.s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
     if(t.type==='widget'&&(!el._wt||now-el._wt>200)){el._wt=now;const v=fmt(t.t0);if(el.firstChild.textContent!==v)el.firstChild.textContent=v}
@@ -2582,7 +2605,7 @@ function loop(now){
   loopId=requestAnimationFrame(loop);
 }
 function stopLoop(){loopRunning=false;if(loopId){cancelAnimationFrame(loopId);loopId=0}}
-function startLoop(){if(!loopRunning){loopRunning=true;loopId=requestAnimationFrame(loop)}}
+function startLoop(){if(!loopRunning){loopRunning=true;loopT=0;loopId=requestAnimationFrame(loop)}}
 
 // ---- модальные окна (порт modal из app.html): prompt / confirm / copy / info ----
 const modal=(()=>{
@@ -3575,7 +3598,7 @@ if(ov){
     }
     const el=world.querySelector('[data-id="'+it.id+'"]');
     if(el){el._cx=it.x;el._cy=it.y;fill(el,it)}
-    if(!dr.q){dr.q=1;setTimeout(()=>{dr.q=0;lastLive=Date.now();send('geo',{id:it.id,x:it.x,y:it.y,s:it.s,w:it.w,h:it.h,cx:it.cx,cy:it.cy,cw:it.cw,ch:it.ch})},60)}
+    liveSend('geo',{id:it.id,x:it.x,y:it.y,s:it.s,w:it.w,h:it.h,cx:it.cx,cy:it.cy,cw:it.cw,ch:it.ch});
   }
   function doCrop(dr,dx,dy){
     const it=dr.it,d=dr.d,th=(it.rot||0)*Math.PI/180,c=Math.cos(th),sn=Math.sin(th),os=dr.os;
@@ -3592,7 +3615,7 @@ if(ov){
     it.cx=x;it.cy=y;it.cw=w;it.ch=h;it.x=dr.ox+ddx*c-ddy*sn;it.y=dr.oy+ddx*sn+ddy*c;
     const el=world.querySelector('[data-id="'+it.id+'"]');
     if(el){el._cx=it.x;el._cy=it.y;fill(el,it)}
-    if(!dr.q){dr.q=1;setTimeout(()=>{dr.q=0;lastLive=Date.now();send('geo',{id:it.id,x:it.x,y:it.y,s:it.s,w:it.w,h:it.h,cx:it.cx,cy:it.cy,cw:it.cw,ch:it.ch})},60)}
+    liveSend('geo',{id:it.id,x:it.x,y:it.y,s:it.s,w:it.w,h:it.h,cx:it.cx,cy:it.cy,cw:it.cw,ch:it.ch});
   }
   // ---- указатели: перетаскивание, выделение рамкой, панорама средней кнопкой, щипок ----
   const ptrs=new Map();let pinch=null;
@@ -3677,8 +3700,7 @@ if(ov){
       let deg=drag.or+(a-drag.a0)*180/Math.PI;deg=((deg+180)%360+360)%360-180;it.rot=deg;
       const el2=world.querySelector('[data-id="'+it.id+'"]');if(el2)fill(el2,it);return}
     if(drag.m==='item'){drag.moved=drag.moved||Math.abs(dx)+Math.abs(dy)>0;const k=view.k;
-      (drag.group||[{it:drag.it,x:drag.ox,y:drag.oy}]).forEach(o=>{o.it.x=o.x+dx/k;o.it.y=o.y+dy/k});
-      if(!drag.q){const dd=drag;dd.q=1;setTimeout(()=>{dd.q=0;lastLive=Date.now();(dd.group||[{it:dd.it}]).forEach(o=>send('pos',{id:o.it.id,x:o.it.x,y:o.it.y}))},50)}return}
+      (drag.group||[{it:drag.it,x:drag.ox,y:drag.oy}]).forEach(o=>{o.it.x=o.x+dx/k;o.it.y=o.y+dy/k;liveSend('pos',{id:o.it.id,x:o.it.x,y:o.it.y})});return}
     if(drag.m==='marquee'){drag.cx=e.clientX;drag.cy=e.clientY;mqShow(drag.sx,drag.sy,drag.cx,drag.cy);return}
     userView=true;viewStop();view.x=drag.ox+dx;view.y=drag.oy+dy;apply()
   });
