@@ -3712,23 +3712,18 @@ if(ov){
   vp.addEventListener('wheel',e=>{e.preventDefault();userView=true;
     let dx=e.deltaX||0,dy=e.deltaY||0;
     if(e.deltaMode===1){dx*=16;dy*=33}else if(e.deltaMode===2){dx*=innerWidth;dy*=innerHeight}
-    if(e.ctrlKey||e.metaKey){
-      dy=Math.max(-240,Math.min(240,dy));
-      const vr=vpRect();
-      zoomTo((tv?tv.k:view.k)*Math.exp(-dy*.004),e.clientX-vr.left,e.clientY-vr.top);
-      if(drawMode)brushRingMove(e);return;
-    }
+    // Shift+колесо по выделенному элементу — масштаб самого элемента; обычное колесо — зум сцены (без Ctrl)
     if(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&sel){
       const list=selected().filter(it=>!it.locked),wd=Math.abs(dy)>=Math.abs(dx)?dy:dx;
-      if(list.length&&wd){e.preventDefault();const fct=Math.exp(-Math.max(-240,Math.min(240,wd))*.0015);
+      if(list.length&&wd){const fct=Math.exp(-Math.max(-240,Math.min(240,wd))*.0015);
         snap('wheelS'+list[0].id);
         list.forEach(it=>{it.s=Math.min(12,Math.max(.1,Math.round(it.s*fct*100)/100))});
         commit();flashMoving();return}
     }
-    if(e.shiftKey&&!dx){dx=dy;dy=0}
-    const m=e.altKey?2:1;
-    viewStop();
-    view.x-=dx*m;view.y-=dy*m;apply();if(drawMode)brushRingMove(e);flashMoving();
+    dy=Math.max(-240,Math.min(240,Math.abs(dy)>=Math.abs(dx)?dy:dx));
+    const vr=vpRect();
+    zoomTo((tv?tv.k:view.k)*Math.exp(-dy*.004),e.clientX-vr.left,e.clientY-vr.top);
+    if(drawMode)brushRingMove(e);
   },{passive:false});
   // ---- добавление элементов ----
   const urlErr=v=>!v?'Вставьте ссылку':okUrl(v)?'':/^http:\/\//i.test(v)?'Нужна ссылка с https:// (http не поддерживается)':'Нужна ссылка вида https://…';
