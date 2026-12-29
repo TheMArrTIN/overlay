@@ -1201,7 +1201,7 @@ body.ed.mosaic-site .hd .hlbl{position:absolute;left:0;bottom:calc(100% + 6px*va
 <hr><button type="button" data-a="#fLock" data-need data-ic="lock"><span>Заблокировать / разблокировать</span></button><button type="button" data-a="#fEye" data-need data-ic="eye"><span>Показывать в оверлее / скрыть</span></button><button type="button" data-a="#fDup" data-need data-ic="copy"><span>Копия</span></button>
 <hr><button type="button" data-a="#undoB" data-ic="undo"><span>Отменить</span></button><button type="button" class="del" data-a="#fDel" data-need data-ic="trash"><span>Удалить</span></button></div>
 <div id="panel" class="box" role="region" aria-label="Свойства элемента">
-  <div id="pGrip" title="Перетащите панель влево или вправо" aria-label="Перетащить панель настроек"><i></i></div>
+  <div id="pGrip" title="Перетащите панель влево или вправо" aria-label="Перетащить панель настроек"></div>
   <div id="pNameW"><label for="pName">Название источника</label><input id="pName" type="text" maxlength="80" placeholder="Например, Камера" autocomplete="off" spellcheck="false"></div>
   <div id="ph"><h3 id="pT">Элемент</h3><button id="pClose" type="button" data-ic="x" title="Закрыть панель (Esc)" aria-label="Закрыть панель"></button></div>
   <div id="fields"></div>
@@ -2677,11 +2677,19 @@ if(ov){
   const apply=()=>{world.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.k+')';const zp=$('#zPct');if(zp)zp.textContent=Math.round(view.k*100)+'%';
     // ручки выделения всегда одного размера на экране, независимо от зума
     world.querySelectorAll('.it.sel').forEach(el=>{const t=el._t;if(t)el.style.setProperty('--hs',(1/(view.k*(t.s||1))).toFixed(4))})};
-  // зум мгновенный: колесо/кнопки сразу меняют масштаб вокруг курсора/центра
+  // зум мгновенный по фиксированным точкам остановки (5% до 100%, дальше реже)
   const clampZoom=k=>Math.min(3,Math.max(.1,k));
+  const ZOOM_STOPS=(()=>{const a=[];for(let k=10;k<=100;k+=5)a.push(k/100);for(let k=110;k<=200;k+=10)a.push(k/100);for(let k=220;k<=300;k+=20)a.push(k/100);return a})();
+  const zoomStopStep=dir=>{
+    const k=view.k;
+    if(dir>0){for(const z of ZOOM_STOPS)if(z>k+.0005)return z;return ZOOM_STOPS[ZOOM_STOPS.length-1]}
+    for(let i=ZOOM_STOPS.length-1;i>=0;i--)if(ZOOM_STOPS[i]<k-.0005)return ZOOM_STOPS[i];
+    return ZOOM_STOPS[0];
+  };
   const viewStop=()=>{};
   const zoomTo=(k,ax,ay)=>{
     k=clampZoom(k);const r=k/view.k;
+    if(Math.abs(k-view.k)<1e-6)return;
     view.x=ax-(ax-view.x)*r;view.y=ay-(ay-view.y)*r;view.k=k;
     apply();
   };
@@ -3413,20 +3421,68 @@ if(ov){
     const el=$(sel);if(!el)return;panApply(el,k);panDrag(el,el.querySelector('.scp-h'),k);
   });
   const propPanel=$('#panel'),drawPanel=$('#dbar'),panelGrip=$('#pGrip');
-  // настройки: свободное перетаскивание по горизонтали, в том числе за левый край
-  const PANEL_X_KEY='hs-panelx';
-  let panelX=null;try{const pv=parseFloat(lsg(PANEL_X_KEY));if(isFinite(pv))panelX=pv}catch(_){}
+  // настройки: свободное перетаскивание по горизонтали (в т.ч. за левый край) и изменение ширины за левую кромку
+  const PANEL_X_KEY='hs-panelx',PANEL_W_KEY='hs-panelw';
+  let panelX=null,panelW=null;
+  try{const pv=parseFloat(lsg(PANEL_X_KEY));if(isFinite(pv))panelX=pv;const pw=parseFloat(lsg(PANEL_W_KEY));if(isFinite(pw)&&pw>=220)panelW=pw}catch(_){}
   const panelClampX=x=>{const w=propPanel.offsetWidth||400;const min=-(w-60);const max=Math.max(min,innerWidth-w-24);return Math.max(min,Math.min(max,x))};
+  const panelClampW=w=>Math.max(220,Math.min(1400,w));
+  const pEdge=document.createElement('div');pEdge.id='pResize';pEdge.title='Потяните, чтобы изменить ширину';document.body.append(pEdge);
+  function panelSyncEdge(){
+    if(!propPanel||!propPanel.classList.contains('on')){pEdge.style.display='none';return}
+    const r=propPanel.getBoundingClientRect();
+    pEdge.style.display='block';
+    pEdge.style.left=Math.round(r.left-5)+'px';
+    pEdge.style.top=Math.round(r.top)+'px';
+    pEdge.style.height=Math.round(r.height)+'px';
+  }
   function panelApplyX(){
     if(!propPanel)return;
-    if(panelX===null){propPanel.style.removeProperty('left');propPanel.style.removeProperty('right');propPanel.style.removeProperty('transform');return}
-    propPanel.style.setProperty('left',Math.round(panelClampX(panelX))+'px','important');
-    propPanel.style.setProperty('right','auto','important');
-    propPanel.style.setProperty('transform','none','important');
+    if(panelW!==null){
+      propPanel.style.setProperty('width',Math.round(panelClampW(panelW))+'px','important');
+      propPanel.style.setProperty('max-width','none','important');
+    }else{propPanel.style.removeProperty('width');propPanel.style.removeProperty('max-width');}
+    if(panelX!==null){
+      propPanel.style.setProperty('left',Math.round(panelClampX(panelX))+'px','important');
+      propPanel.style.setProperty('right','auto','important');
+      propPanel.style.setProperty('transform','none','important');
+    }else if(panelW===null){
+      propPanel.style.removeProperty('left');propPanel.style.removeProperty('right');propPanel.style.removeProperty('transform');
+    }
+    panelSyncEdge();
   }
   if(propPanel&&panelGrip){
     requestAnimationFrame(panelApplyX);
     addEventListener('load',panelApplyX);
+    if(window.MutationObserver)new MutationObserver(panelSyncEdge).observe(propPanel,{attributes:true,attributeFilter:['class']});
+    try{new ResizeObserver(panelSyncEdge).observe(propPanel)}catch(_){}
+    pEdge.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      e.preventDefault();
+      const r=propPanel.getBoundingClientRect(),right=r.right,sl=r.left,sx=e.clientX;
+      propPanel.style.setProperty('transition','none','important');
+      const mv=ev=>{
+        const nl=sl+(ev.clientX-sx);
+        const nw=panelClampW(right-nl),left=right-nw;
+        panelX=left;panelW=nw;
+        propPanel.style.setProperty('left',Math.round(left)+'px','important');
+        propPanel.style.setProperty('right','auto','important');
+        propPanel.style.setProperty('transform','none','important');
+        propPanel.style.setProperty('width',Math.round(nw)+'px','important');
+        propPanel.style.setProperty('max-width','none','important');
+        panelSyncEdge();
+      };
+      const up=()=>{
+        document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+        try{pEdge.releasePointerCapture(e.pointerId)}catch(_){}
+        propPanel.style.removeProperty('transition');
+        panelX=propPanel.getBoundingClientRect().left;panelW=propPanel.getBoundingClientRect().width;
+        try{lss(PANEL_X_KEY,String(Math.round(panelX)));lss(PANEL_W_KEY,String(Math.round(panelW)))}catch(_){}
+        panelApplyX();
+      };
+      try{pEdge.setPointerCapture(e.pointerId)}catch(_){}
+      document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+    });
     panelGrip.addEventListener('pointerdown',e=>{
       if(e.button!==0)return;
       e.preventDefault();
@@ -3439,17 +3495,19 @@ if(ov){
         propPanel.style.setProperty('left',Math.round(x)+'px','important');
         propPanel.style.setProperty('right','auto','important');
         propPanel.style.setProperty('transform','none','important');
+        panelSyncEdge();
       };
       const up=()=>{
         document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
         try{panelGrip.releasePointerCapture(e.pointerId)}catch(_){}
         propPanel.style.removeProperty('transition');
         if(moved){panelX=propPanel.getBoundingClientRect().left;try{lss(PANEL_X_KEY,String(Math.round(panelX)))}catch(_){}}
+        panelSyncEdge();
       };
       try{panelGrip.setPointerCapture(e.pointerId)}catch(_){}
       document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
     });
-    panelGrip.addEventListener('dblclick',()=>{panelX=null;try{localStorage.removeItem(PANEL_X_KEY)}catch(_){};panelApplyX();});
+    panelGrip.addEventListener('dblclick',()=>{panelX=null;panelW=null;try{localStorage.removeItem(PANEL_X_KEY);localStorage.removeItem(PANEL_W_KEY)}catch(_){};panelApplyX();});
   }
   if(drawPanel){panApply(drawPanel,'dbar');panDrag(drawPanel,drawPanel.querySelector('.dp-h'),'dbar')}
   addEventListener('resize',()=>{
@@ -3686,6 +3744,7 @@ if(ov){
   vp.addEventListener('pointerleave',brushRingHide);
   vp.addEventListener('pointerenter',e=>{if(drawMode)brushRingMove(e)});
   vp.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
+  let zAcc=0;
   vp.addEventListener('wheel',e=>{e.preventDefault();userView=true;
     let dx=e.deltaX||0,dy=e.deltaY||0;
     if(e.deltaMode===1){dx*=16;dy*=33}else if(e.deltaMode===2){dx*=innerWidth;dy*=innerHeight}
@@ -3697,9 +3756,20 @@ if(ov){
         list.forEach(it=>{it.s=Math.min(12,Math.max(.1,Math.round(it.s*fct*100)/100))});
         commit();flashMoving();return}
     }
-    dy=Math.max(-240,Math.min(240,Math.abs(dy)>=Math.abs(dx)?dy:dx));
-    const vr=vpRect();
-    zoomTo(view.k*Math.exp(-dy*.004),e.clientX-vr.left,e.clientY-vr.top);
+    const wd=Math.abs(dy)>=Math.abs(dx)?dy:dx;
+    const vr=vpRect(),ax=e.clientX-vr.left,ay=e.clientY-vr.top;
+    if(e.ctrlKey||e.metaKey){
+      // пинч/ctrl+колесо — мелкий непрерывный зум
+      zoomTo(view.k*Math.exp(-Math.max(-240,Math.min(240,wd))*.0015),ax,ay);
+      if(drawMode)brushRingMove(e);return;
+    }
+    // обычное колесо — шаг по точкам остановки (один щелчок = одна точка)
+    zAcc+=wd;
+    if(Math.abs(zAcc)>=40){
+      const dir=zAcc>0?-1:1;zAcc=0;
+      zoomTo(zoomStopStep(dir),ax,ay);
+      flashMoving();
+    }
     if(drawMode)brushRingMove(e);
   },{passive:false});
   // ---- добавление элементов ----
@@ -3806,7 +3876,7 @@ if(ov){
   };
   $('#fit').onclick=fitView;
   // ---- масштаб, боковая рейка и меню правой кнопки ----
-  const zoomBy=f=>{userView=true;const vr=vpRect(),cx=vr.width/2,cy=vr.height/2;zoomTo(view.k*f,cx,cy)};
+  const zoomBy=f=>{userView=true;const vr=vpRect(),cx=vr.width/2,cy=vr.height/2;zoomTo(zoomStopStep(f>=1?1:-1),cx,cy)};
   $('#zOut').onclick=()=>zoomBy(1/1.25);$('#zIn').onclick=()=>zoomBy(1.25);apply();
   [['rWs','#curWs'],['rLayers','#menuB'],['rLink','#link'],['rFit','#fit']].forEach(([a,b])=>{$('#'+a).onclick=()=>$(b).click()});
   addEventListener('message',e=>{if(!EMB||e.origin!==location.origin||e.source!==parent)return;const d=e.data;if(!d||d.type!=='so-cmd')return;const m={ws:'#curWs',layers:'#menuB',link:'#link',fit:'#fit'}[d.cmd];if(m)$(m).click()});
@@ -5277,10 +5347,9 @@ body.ed.mosaic-site .cur-prev{background:rgba(0,0,0,.22)!important}
 #scWsPop .ws-top{background:rgba(255,255,255,.04)!important}
 
 /* ===== drag handle for settings panel (slides off the left edge) ===== */
-#pGrip{display:flex;align-items:center;justify-content:flex-end;height:18px;padding:0 16px;box-sizing:border-box;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#pGrip{display:block;height:12px;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 #pGrip:active{cursor:grabbing}
-#pGrip i{display:block;width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.16);transition:background .15s ease,width .15s ease}
-#pGrip:hover i{background:rgba(255,255,255,.32);width:48px}
+#pResize{position:fixed;z-index:59;width:10px;display:none;cursor:ew-resize;touch-action:none}
 
 /* ===== widgets sheet (ref: full-screen dark overlay) ===== */
 #scWidgetsP.sc-side{position:fixed!important;inset:10px!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;display:none;flex-direction:column;background:rgba(13,13,14,.92)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:22px!important;box-shadow:0 30px 90px rgba(0,0,0,.64),inset 0 1px 0 rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(28px) saturate(1.1)!important;backdrop-filter:blur(28px) saturate(1.1)!important;color:#e6e6e9;z-index:150;animation:wsIn .2s cubic-bezier(.2,.75,.2,1) both}
@@ -5387,7 +5456,7 @@ body.ed.mosaic-site #scMixP .scp-b.mx-body{padding:10px 16px 16px!important;gap:
 }
 
 /* ===== OBS overlay: hide every piece of editor chrome (ID rules must beat body.ov .box) ===== */
-html.ov body #rail,html.ov body #brand,html.ov body #scTopRow,html.ov body #tl,html.ov body #top,html.ov body #zw,html.ov body #bar,html.ov body #dbar,html.ov body #ctx,html.ov body #panel,html.ov body #scLeft,html.ov body #scMenuL,html.ov body #scWsPop,html.ov body #panSnap,html.ov body .sc-side,html.ov body .scpanel,html.ov body #scPrev,html.ov body #hint,html.ov body #toast,html.ov body .mo,html.ov body .cur-mo,html.ov body #curPop,html.ov body dialog,html.ov body #auth,html.ov body #chs,html.ov body #tour,html.ov body #cp,html.ov body #diag{display:none!important}
+html.ov body #rail,html.ov body #brand,html.ov body #scTopRow,html.ov body #tl,html.ov body #top,html.ov body #zw,html.ov body #bar,html.ov body #dbar,html.ov body #ctx,html.ov body #panel,html.ov body #scLeft,html.ov body #scMenuL,html.ov body #pResize,html.ov body #scWsPop,html.ov body #panSnap,html.ov body .sc-side,html.ov body .scpanel,html.ov body #scPrev,html.ov body #hint,html.ov body #toast,html.ov body .mo,html.ov body .cur-mo,html.ov body #curPop,html.ov body dialog,html.ov body #auth,html.ov body #chs,html.ov body #tour,html.ov body #cp,html.ov body #diag{display:none!important}
 html.ov,html.ov body{background:transparent!important;overflow:hidden!important}
 html.ov body #ovz{display:block!important}
 
