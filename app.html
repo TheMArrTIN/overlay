@@ -628,7 +628,7 @@ h3.sh{margin:32px 0 4px;font:600 20px/28px Manrope,sans-serif;color:#fff}
 </div>
 </aside>
 <div id="bd"></div>
-<main id="mn"><div class="mh"><button id="burger" type="button" aria-expanded="false" aria-controls="sb" aria-label="Открыть меню"><i data-ic="menu"></i>Меню</button><b>Stream Overlay</b></div><div id="pg" aria-live="polite"></div><iframe id="stf" title="Студия оверлея" allow="clipboard-write; fullscreen" referrerpolicy="same-origin"></iframe></main>
+<main id="mn"><div class="mh"><button id="burger" type="button" aria-expanded="false" aria-controls="sb" aria-label="Открыть меню"><i data-ic="menu"></i>Меню</button><b>Stream Overlay</b></div><div id="pg" aria-live="polite"></div><iframe id="stf" title="Студия оверлея" allow="clipboard-write; fullscreen; autoplay" referrerpolicy="same-origin"></iframe></main>
 </div>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -1434,7 +1434,7 @@ const ttsIconT = (n, s = 20, cls = '') => {
 
   function voiceCardHtml(v) {
     const on = vlIsOn(v);
-    const canPreview = !!(v.speaker || v.previewUrl);
+    const canPreview = !!(v.speaker || v.previewUrl || v.sample || v.custom);
     const pop = Math.max(0, +v.pop || 0);
     const popTitle = `Озвучено сообщений: ${pop}`;
     return `<article class="vl-card${on ? '' : ' off'}" data-vl-id="${escapeHtml(v.id)}">
@@ -1492,30 +1492,46 @@ const ttsIconT = (n, s = 20, cls = '') => {
     vlNttsStateAt = Date.now();
     return vlNttsState;
   }
-  async function vlNttsSolve(challenges, target, attempts) {
+  async function vlNttsSolve(challenges, target, attempts, signal) {
     const module = await vlNttsCompile();
     const url = vlNttsWorker();
     return await Promise.all(challenges.map(ch => new Promise((resolve, reject) => {
-      let w;
-      try { w = new Worker(url); } catch (e) { reject(e); return; }
-      w.onmessage = ev => { try { w.terminate(); } catch (_) {}; ev.data && ev.data.solution ? resolve(ev.data.solution) : reject(new Error((ev.data && ev.data.error) || 'solver')); };
-      w.onerror = () => { try { w.terminate(); } catch (_) {}; reject(new Error('worker')); };
-      try { w.postMessage({ module, challenge: ch, target, attempts }); } catch (e) { try { w.terminate(); } catch (_) {}; reject(e); }
+      let w = null, done = false;
+      const finish = (fn, value) => {
+        if (done) return;
+        done = true;
+        if (signal) signal.removeEventListener('abort', onAbort);
+        if (w) { try { w.terminate(); } catch (_) {} }
+        fn(value);
+      };
+      const onAbort = () => finish(reject, new DOMException('Aborted', 'AbortError'));
+      if (signal) {
+        if (signal.aborted) { onAbort(); return; }
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+      try { w = new Worker(url); } catch (e) { finish(reject, e); return; }
+      w.onmessage = ev => {
+        if (ev.data && ev.data.solution) finish(resolve, ev.data.solution);
+        else finish(reject, new Error((ev.data && ev.data.error) || 'solver'));
+      };
+      w.onerror = () => finish(reject, new Error('worker'));
+      try { w.postMessage({ module, challenge: ch, target, attempts }); } catch (e) { finish(reject, e); }
     })));
   }
-  async function vlNttsGenerate(text, speaker) {
+  async function vlNttsGenerate(text, speaker, signal) {
     if ([...text].length > 170) throw new Error('текст длиннее 170 символов');
     const st = await vlNttsStatus(false);
     if (!st || !st.enabled || !st.available) throw new Error('гостевой режим недоступен');
-    const cr = await fetch(NTTS_BASE + '/api/v1/tts/free/challenge?chars=' + [...text].length, { cache: 'no-store' });
+    const fopt = signal ? { cache: 'no-store', signal } : { cache: 'no-store' };
+    const cr = await fetch(NTTS_BASE + '/api/v1/tts/free/challenge?chars=' + [...text].length, fopt);
     if (!cr.ok) throw new Error('challenge ' + cr.status);
     const d = (await cr.json()).data;
-    const sols = await vlNttsSolve(d.challenges, d.target, d.attempts);
+    const sols = await vlNttsSolve(d.challenges, d.target, d.attempts, signal);
     const u = new URL(NTTS_BASE + '/api/v1/tts/free');
     u.searchParams.set('speaker', speaker);
     u.searchParams.set('text', text);
     u.searchParams.set('ext', 'ogg');
-    const r = await fetch(u, { headers: { 'X-Work-Token': d.token, 'X-Work-Solution': sols.join(',') } });
+    const r = await fetch(u, { headers: { 'X-Work-Token': d.token, 'X-Work-Solution': sols.join(',') }, signal });
     if (!r.ok) throw new Error('tts ' + r.status);
     return URL.createObjectURL(await r.blob());
   }
@@ -1529,44 +1545,176 @@ const ttsIconT = (n, s = 20, cls = '') => {
     return p;
   }
 
+  const VL_PREVIEW_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
   let vlAudio = null;
   let vlSpeakingId = null;
+  let vlPreviewAbort = null;
+  let vlPreviewSeq = 0;
+  let vlPreviewTimer = 0;
+  const vlPreviewUrls = new Map();
   function vlSyncPlaying() {
     $$('.vl-cover[data-vl-preview]').forEach(c => c.classList.toggle('playing', c.dataset.vlPreview === vlSpeakingId));
   }
+  // Разблокируем воспроизведение синхронно внутри клика: после асинхронного
+  // синтеза браузер уже не считает play() пользовательским жестом.
+  function vlPrimePreviewAudio() {
+    if (!vlAudio) {
+      try {
+        vlAudio = new Audio();
+        vlAudio.preload = 'auto';
+      } catch (_) { vlAudio = null; }
+    }
+    if (!vlAudio) return null;
+    try {
+      vlAudio.pause();
+      vlAudio.onended = vlAudio.onerror = null;
+      vlAudio.src = VL_PREVIEW_SILENT;
+      const p = vlAudio.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
+    return vlAudio;
+  }
   function vlStopPreview() {
+    vlPreviewSeq++;
+    if (vlPreviewTimer) { clearTimeout(vlPreviewTimer); vlPreviewTimer = 0; }
+    if (vlPreviewAbort) { try { vlPreviewAbort.abort(); } catch (_) {} vlPreviewAbort = null; }
     if (vlAudio) {
       try { vlAudio.pause(); } catch (_) {}
       vlAudio.onended = vlAudio.onerror = null;
-      vlAudio = null;
     }
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
     vlSpeakingId = null;
     vlSyncPlaying();
   }
-  function vlPreviewVoice(v) {
-    if (!v.speaker) {
-      toast('У кастомного голоса пока нет образца речи', true);
-      return;
+  function vlSpeakSystem(text, onend) {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text || ''));
+      const ru = /[А-Яа-яЁё]/.test(u.text);
+      u.lang = ru ? 'ru-RU' : 'en-US';
+      u.volume = 0.9;
+      u.rate = 0.95;
+      try {
+        const list = window.speechSynthesis.getVoices() || [];
+        const voice = list.find(x => new RegExp('^' + (ru ? 'ru' : 'en'), 'i').test(x.lang || ''));
+        if (voice) u.voice = voice;
+      } catch (_) {}
+      let done = false, guard = 0;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (guard) clearTimeout(guard);
+        try { if (onend) onend(); } catch (_) {}
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      guard = setTimeout(finish, 30000);
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (_) { return false; }
+  }
+  function vlPreviewSleep(ms, signal) {
+    return new Promise((resolve, reject) => {
+      if (signal && signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return; }
+      const onAbort = () => { clearTimeout(t); if (signal) signal.removeEventListener('abort', onAbort); reject(new DOMException('Aborted', 'AbortError')); };
+      const t = setTimeout(() => { if (signal) signal.removeEventListener('abort', onAbort); resolve(); }, ms);
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+  async function vlPreviewSynth(text, speaker, signal) {
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        if (attempt) {
+          const st = await vlNttsStatus(true);
+          const wait = Math.max(0, Math.min(3500, Number(st && st.retry_after_ms) || 0));
+          if (wait) await vlPreviewSleep(wait, signal);
+        }
+        return await vlNttsGenerate(text, speaker, signal);
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        lastErr = e;
+      }
     }
+    throw lastErr || new Error('ошибка синтеза');
+  }
+  function vlPreviewVoice(v) {
+    if (!v) return;
     const id = v.id;
     if (vlSpeakingId === id) { vlStopPreview(); return; }
     vlStopPreview();
+    // Вызывается прямо из обработчика клика/клавиши — успевает разблокировать звук.
+    vlPrimePreviewAudio();
+    const seq = vlPreviewSeq;
     vlSpeakingId = id;
     vlSyncPlaying();
-    const text = `Привет! Это голос ${v.name}.`.slice(0, 170);
-    vlNttsAudio(text, v.speaker).then(url => {
-      if (vlSpeakingId !== id) return;
-      const a = new Audio(url);
-      vlAudio = a;
-      a.onended = () => { if (vlAudio === a) { vlAudio = null; vlSpeakingId = null; vlSyncPlaying(); } };
-      a.onerror = () => {
-        if (vlAudio === a) { vlAudio = null; vlSpeakingId = null; vlSyncPlaying(); }
-        toast('Не удалось воспроизвести голос', true);
+    const custom = !v.speaker;
+    const baseText = custom
+      ? String(v.sample || ('Привет! Это голос ' + v.name + '.')).trim().slice(0, 240)
+      : String('Привет! Это голос ' + v.name + '.').slice(0, 170);
+    const text = baseText || 'Привет!';
+    const end = () => {
+      if (seq !== vlPreviewSeq || vlSpeakingId !== id) return;
+      vlSpeakingId = null;
+      vlSyncPlaying();
+    };
+    const fallback = () => {
+      if (seq !== vlPreviewSeq || vlSpeakingId !== id) return;
+      const ok = vlSpeakSystem(text, end);
+      if (!ok) {
+        end();
+        toast(custom ? 'Не удалось озвучить голос' : 'N/TTS: ошибка синтеза', true);
+      }
+    };
+    if (custom) { fallback(); return; }
+    const cacheKey = v.speaker + '\n' + text;
+    const cached = vlPreviewUrls.get(cacheKey);
+    let ctl = null;
+    let work;
+    if (cached) {
+      work = Promise.resolve(cached);
+    } else {
+      ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      vlPreviewAbort = ctl;
+      if (ctl) vlPreviewTimer = setTimeout(() => { try { ctl.abort(); } catch (_) {} }, 20000);
+      work = vlPreviewSynth(text, v.speaker, ctl && ctl.signal).then(url => {
+        vlPreviewUrls.set(cacheKey, url);
+        while (vlPreviewUrls.size > 40) {
+          const k0 = vlPreviewUrls.keys().next().value;
+          const u0 = vlPreviewUrls.get(k0);
+          vlPreviewUrls.delete(k0);
+          try { URL.revokeObjectURL(u0); } catch (_) {}
+        }
+        return url;
+      });
+    }
+    const clearPending = () => {
+      if (vlPreviewTimer) { clearTimeout(vlPreviewTimer); vlPreviewTimer = 0; }
+      if (ctl && vlPreviewAbort === ctl) vlPreviewAbort = null;
+    };
+    work.then(url => {
+      clearPending();
+      if (seq !== vlPreviewSeq || vlSpeakingId !== id) return;
+      const a = vlAudio || vlPrimePreviewAudio();
+      if (!a) { fallback(); return; }
+      const fail = () => {
+        a.onended = a.onerror = null;
+        try { a.pause(); } catch (_) {}
+        if (seq !== vlPreviewSeq || vlSpeakingId !== id) return;
+        fallback();
       };
-      return a.play();
-    }).catch(err => {
-      if (vlSpeakingId === id) { vlSpeakingId = null; vlSyncPlaying(); }
-      toast('N/TTS: ' + ((err && err.message) || 'ошибка синтеза'), true);
+      a.volume = 0.9;
+      a.onended = () => { if (seq === vlPreviewSeq && vlSpeakingId === id) end(); };
+      a.onerror = fail;
+      try { a.src = url; } catch (_) { fail(); return; }
+      let pr;
+      try { pr = a.play(); } catch (_) { fail(); return; }
+      if (pr && pr.catch) pr.catch(fail);
+    }).catch(() => {
+      clearPending();
+      if (seq !== vlPreviewSeq || vlSpeakingId !== id) return;
+      fallback();
     });
   }
 
@@ -1806,6 +1954,9 @@ const ttsIconT = (n, s = 20, cls = '') => {
     const sort = $('#vlSort', root);
     const tabs = $('#vlTabs', root);
     if (!grid || !side) return;
+    // Заранее готовим WASM-решатель и статус, чтобы первый клик по голосу
+    // не ждал загрузку модуля.
+    try { vlNttsCompile().catch(() => {}); vlNttsStatus(false); } catch (_) {}
 
     const render = () => {
       const st = vlGetState();
