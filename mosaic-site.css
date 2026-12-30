@@ -266,8 +266,8 @@ body.mosaic-site #mn .lb{text-transform:uppercase;letter-spacing:.08em;font:600 
 .gvx-p{position:relative;isolation:isolate;min-width:0;padding:24px;
   --edge:polygon(0 6px,6px 6px,6px 0,62% 0,62% 6px,68% 6px,68% 0,84% 0,84% 6px,86% 6px,86% 0,calc(100% - 6px) 0,calc(100% - 6px) 12px,100% 12px,100% 30%,calc(100% - 6px) 30%,calc(100% - 6px) 36%,100% 36%,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,30% 100%,30% calc(100% - 6px),23% calc(100% - 6px),23% 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px),0 46%,6px 46%,6px 38%,0 38%,0 22%,6px 22%,6px 16%,0 16%,0 6px)}
 .gvx-p::before,.gvx-p::after{content:"";position:absolute;z-index:-1;clip-path:var(--edge)}
-.gvx-p::before{inset:-1px;z-index:-2;background:var(--mz-line)}
-.gvx-p::after{inset:0;background-color:var(--mz-panel);background-image:var(--mz-grid);background-size:8px 8px}
+.gvx-p::before{top:-1px;right:-1px;bottom:-1px;left:-1px;z-index:-2;background:var(--mz-line)}
+.gvx-p::after{top:0;right:0;bottom:0;left:0;background-color:var(--mz-panel);background-image:var(--mz-grid);background-size:8px 8px}
 .gvx .bt-fm,.gvx .bt-fm::before,.gvx .bt-fm::after{background:none!important;border:0!important}
 .gvx .bt-fm{padding:0!important;margin:0!important;clip-path:none!important}
 .gvx-hero{text-align:center;min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:24px}

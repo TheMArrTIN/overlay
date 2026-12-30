@@ -48,7 +48,7 @@
 }
 .cpx-mz { isolation: isolate; --cpx-c: 4px; --cpx-fill: transparent; --cpx-rim: transparent; --cpx-mz-o: none; }
 .cpx-mz::before,
-.cpx-mz::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.cpx-mz::after { content: ""; position: absolute; top:0;right:0;bottom:0;left:0; z-index: -1; pointer-events: none; }
 .cpx-mz::before { background: var(--cpx-rim); clip-path: var(--cpx-mz-o); }
 .cpx-mz::after {
   background-color: var(--cpx-fill);
@@ -68,7 +68,7 @@
 .cpx-k1::after,
 .cpx-k2::after,
 .cpx-k21::after,
-.cpx-mzj:not([data-cpx-shaped])::after { inset: 1px; }
+.cpx-mzj:not([data-cpx-shaped])::after { top:1px;right:1px;bottom:1px;left:1px; }
 .cpx-k1 {
   --cpx-mz-o: polygon(0 var(--cpx-c), var(--cpx-c) var(--cpx-c), var(--cpx-c) 0, calc(100% - var(--cpx-c)) 0, calc(100% - var(--cpx-c)) var(--cpx-c), 100% var(--cpx-c), 100% calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c)) calc(100% - var(--cpx-c)), calc(100% - var(--cpx-c)) 100%, var(--cpx-c) 100%, var(--cpx-c) calc(100% - var(--cpx-c)), 0 calc(100% - var(--cpx-c)));
 }
@@ -115,7 +115,10 @@
    («двойная подсветка», владелец). Проверка: при наведении браузер не запускает ни одной анимации (animationstart),
    снимки кнопки через 30 и 600 мс совпадают. */
 .cpx-mzb { cursor: pointer; }
-.cpx-mzb:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: color-mix(in srgb, var(--cpx-rim-hot) 45%, var(--cpx-raised-r)); }
+.cpx-mzb:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: #5f5d67; }
+@supports (color: color-mix(in srgb, #000, #fff)) {
+  .cpx-mzb:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: color-mix(in srgb, var(--cpx-rim-hot) 45%, var(--cpx-raised-r)); }
+}
 .cpx-mzb.cpx-t-acc:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: #9d8ee0; }
 .cpx-mzb.cpx-t-bad:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-rim: #a4515c; }
 .cpx-mzb.cpx-t-bads:hover:not(:disabled):not([aria-disabled="true"]) { --cpx-fill: #b8394a; --cpx-rim: #ff7a86; }
