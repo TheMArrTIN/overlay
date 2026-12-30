@@ -1498,18 +1498,18 @@ body.ove-mode #app{visibility:hidden}
 .ove-elements{ z-index:2; }
 .ove-guide{
   z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:14px; padding-top:18px; pointer-events:none; text-align:center;
+  gap:14px; padding-top:0; padding-bottom:0; pointer-events:none; text-align:center;
 }
-.ove-guide-cam{ display:grid; place-items:center; color:#2a6846; }
-.ove-guide-cam svg{ width:78px; height:78px; }
+.ove-guide-cam{ display:grid; place-items:center; color:#286341; }
+.ove-guide-cam svg{ width:87px; height:87px; transform:translate(-2.5px,-1px); }
 .ove-guide .ove-obs-badge{
   display:inline-flex; align-items:center; justify-content:center;
-  height:67px; padding:0 16px; border-radius:13px; background:#27ae60; color:#fff;
-  font:700 22px/1 'Arial Narrow', 'Roboto Condensed', var(--font), sans-serif; letter-spacing:.01em; text-transform:uppercase; box-shadow:none;
+  height:42px; padding:0 16px; border-radius:4px; background:#27ae60; color:#fff;
+  font:700 22px/1 'Arial Narrow', 'Roboto Condensed', var(--font), sans-serif; letter-spacing:0; text-transform:uppercase; box-shadow:none;
 }
 .ove-guide .ove-obs-dims{
-  margin-top:-4px; font:600 25px/1 var(--font); letter-spacing:.07em;
-  color:rgba(255,255,255,.19);
+  margin-top:-4px; font:600 16.5px/1 var(--font); letter-spacing:.03em;
+  color:#27ae60;
 }
 
 /* ---- left icon rail ---- */
@@ -1591,47 +1591,48 @@ body.ove-mode #app{visibility:hidden}
 .ove-hide-in svg{ width:17px; height:17px; }
 .ove-hidebtn:hover .ove-hide-in{ background:#323232; color:#ccc; }
 .ove-mainbar{
-  position:absolute; left:72px; top:14px; height:44px; display:flex; align-items:center; gap:5px;
-  padding:0 7px; border-radius:22px; background:#1d1d1e; border:1px solid #2f2f30;
+  position:absolute; left:72px; top:14px; height:44px; display:flex; align-items:center; gap:6px;
+  padding:0 6.5px 0 6px; border-radius:22px; background:#1d1d1e; border:1px solid #2f2f30;
   box-shadow:none; box-sizing:border-box;
 }
 .ove-mb-btn{
-  display:flex; align-items:center; gap:4px; height:30px; padding:0 8.5px;
+  display:flex; align-items:center; gap:6px; height:30px; padding:0 9.5px;
   border-radius:15px; background:#2f2f30; color:#d5d5d5;
-  font:600 13px/1 var(--font); letter-spacing:.005em; white-space:nowrap;
+  font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif; letter-spacing:.005em; white-space:nowrap;
   transition:background-color .14s ease, color .14s ease, scale .12s ease;
 }
+.ove .ove-mb-btn{ font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
 .ove-mb-btn:hover, .ove-mb-btn.pop-open{ background:#3a3a3c; color:#f0f0f1; }
 .ove-mb-btn:active{ scale:.97; }
 .ove-mb-btn.icon{ width:30px; padding:0; justify-content:center; }
-.ove-mb-btn svg{ width:16px; height:16px; flex:none; color:#acacad; }
+.ove-mb-btn svg{ width:14px; height:14px; flex:none; color:#acacad; }
 .ove-mb-btn svg.chev{ width:13px; height:13px; margin-left:0; color:#acacad; transition:transform .18s var(--ease); }
 .ove-mb-btn.pop-open svg.chev{ transform:rotate(180deg); }
 .ove-mb-btn span{ color:inherit; }
 .ove-statusbar{
   position:absolute; left:50%; top:14px; transform:translateX(-50%);
-  display:flex; align-items:center; gap:4px; height:44px; padding:0 6px;
+  display:flex; align-items:center; gap:6px; height:44px; padding:0 6px;
   border-radius:22px; background:#1d1d1e; border:1px solid #2f2f30;
   box-shadow:none; box-sizing:border-box;
 }
 .ove-obs{
-  width:32px; height:32px; flex:none; padding:0; border-radius:50%; display:grid; place-items:center;
-  background:transparent; border:2px solid #fb2c36; color:#fb2c36;
-  font:700 10px/1 var(--font); letter-spacing:.015em; box-sizing:border-box;
+  width:29px; height:29px; flex:none; padding:0; border-radius:50%; display:grid; place-items:center;
+  background:transparent; border:1px solid #fb2c36; color:#fb2c36;
+  font:700 7.5px/1 var(--font); letter-spacing:.01em; box-sizing:border-box;
   transition:background-color .14s ease, color .14s ease, scale .12s ease;
 }
 .ove-obs:hover{ background:rgba(251,44,54,.1); color:#ff4b54; box-shadow:none; }
 .ove-obs:active{ scale:.94; }
 .ove-status{
-  display:flex; align-items:center; gap:5px; height:30px; padding:0 9px 0 8px;
-  border-radius:15px; background:#333539; border:0; color:#d5d5d5;
-  font:600 12.5px/1 var(--font); box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; gap:6px; min-width:91px; height:29px; padding:0 10px;
+  border-radius:15px; background:#333539; border:0; color:#aeafb0;
+  font:600 13px/1 var(--font); letter-spacing:.01em; box-sizing:border-box;
   transition:background-color .14s ease, color .14s ease;
 }
 .ove-status:hover{ background:#3e4044; color:#fff; }
-.ove-status svg{ width:15px; height:15px; color:#aeafb0; flex:none; }
+.ove-status svg{ width:13px; height:13px; color:#aeafb0; flex:none; }
 .ove-avatar{
-  position:relative; width:30px; height:30px; flex:none; padding:2px; display:grid; place-items:center;
+  position:relative; width:28px; height:28px; flex:none; padding:2px; display:grid; place-items:center;
   border-radius:50%; background:transparent; border:2px solid #df3939; box-sizing:border-box;
   transition:scale .12s ease;
 }
@@ -1719,13 +1720,13 @@ body.ove-mode #app{visibility:hidden}
 .ove-comp-ico{ width:26px; height:26px; border-radius:8px; }
 
 /* overlay popover */
-.ove-ov-list{ min-height:140px; max-height:290px; gap:1px; }
+.ove-ov-list{ min-height:156px; max-height:290px; gap:1px; }
 .ove-ov-row{ min-height:40px; padding:0 4px 0 2px; border-radius:11px; }
 .ove-ov-row:hover{ background:rgba(255,255,255,.05); }
 .ove-ov-pick{ height:36px; padding:0 8px; gap:8px; font:600 13.5px/1 var(--font); color:#e7e7e8; }
 .ove-ov-acts button{ width:27px; height:27px; color:rgba(255,255,255,.58); }
 .ove-ov-acts button svg{ width:15px; height:15px; }
-.ove-pc-row{ height:38px; padding:0 8px 0 30px; border-radius:11px; font:600 12.5px/1 var(--font); color:#8a8a8c; }
+.ove-pc-row{ height:38px; padding:0 8px 0 30px; border-radius:11px; font:600 12.5px/1 var(--font); color:#7d7d80; }
 .ove-pc-row svg{ width:17px; height:17px; margin-left:auto; color:#8a8a8c; }
 .ove-add-row{ height:40px; padding:0 8px; gap:9px; border-radius:11px; font:600 13.5px/1 var(--font); color:#e3e3e4; }
 .ove-add-row svg{ width:17px; height:17px; color:#c9c9cb; }
@@ -1756,7 +1757,11 @@ body.ove-mode #app{visibility:hidden}
 }
 .ove-voice-search svg{ width:14px; height:14px; }
 .ove-voice-search input{ font:500 12.5px/1.2 var(--font); color:#eee; }
-.ove-voice-list{ max-height:184px; gap:0; padding:1px 0 2px; }
+.ove-voice-list{ max-height:184px; gap:0; padding:1px 0 2px; scrollbar-width:thin; scrollbar-color:#df3939 transparent; }
+.ove-voice-list::-webkit-scrollbar{ width:4px; }
+.ove-voice-list::-webkit-scrollbar-track{ background:transparent; }
+.ove-voice-list::-webkit-scrollbar-thumb{ background:#df3939; border-radius:4px; }
+.ove-voice-list::-webkit-scrollbar-button{ display:none; width:0; height:0; }
 .ove-voice-row{
   position:relative; min-height:26px; height:26px; padding:0 30px 0 10px; border-radius:0;
   font:500 12.5px/1.2 var(--font); color:#e4e4e6; gap:6px;
@@ -1840,6 +1845,7 @@ body.ove-mode #app{visibility:hidden}
 .ove-tts-body::-webkit-scrollbar{ width:4px; }
 .ove-tts-body::-webkit-scrollbar-track{ background:transparent; }
 .ove-tts-body::-webkit-scrollbar-thumb{ background:#df3939; border-radius:4px; }
+.ove-tts-body::-webkit-scrollbar-button{ display:none; width:0; height:0; }
 .ove-tts-item{ padding:10px 11px 9px; border-radius:12px; background:#2b2b2d; border:0; }
 .ove-tts-item-top b{ font:600 12.5px/1.35 var(--font); color:#fff; }
 .ove-tts-item-top time{ font-size:10.5px; color:rgba(255,255,255,.55); }
@@ -1931,14 +1937,15 @@ body.ove-mode #app{visibility:hidden}
 /* ---- context menu (shot-9) ---- */
 .ove-ctx{
   width:185px; padding:8px; border-radius:18px;
-  background:rgba(48,84,66,.38); border:1px solid rgba(255,255,255,.07);
+  background:rgba(36,56,46,.52); border:1px solid rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(14px) saturate(1.12); backdrop-filter:blur(14px) saturate(1.12);
   box-shadow:0 20px 46px rgba(0,0,0,.36);
 }
 .ove-ctx-title{ padding:6px 9px 7px; font:700 10px/1.2 var(--font); letter-spacing:.1em; color:rgba(255,255,255,.42); }
 .ove-ctx-item{
   display:flex; align-items:flex-start; gap:9px; width:100%; min-height:36px; padding:9px 9px;
   border:0; border-radius:11px; background:transparent; color:#d2d8d4;
-  font:600 12.5px/1.32 var(--font); text-align:left;
+  font:600 13px/1.32 var(--font); text-align:left;
   transition:background-color .13s ease, color .13s ease;
 }
 .ove-ctx-item svg{ width:17px; height:17px; flex:none; margin-top:1px; color:#aab3ad; }
@@ -1956,15 +1963,16 @@ body.ove-mode #app{visibility:hidden}
 .ove-ctx-item.add:hover, .ove-ctx-item.add.open{ background:rgba(255,255,255,.15); }
 .ove-ctx-sep{ height:1px; margin:5px 5px; background:rgba(255,255,255,.08); }
 .ove-ctx-sub, .ove-ctx-sub2{
-  width:178px; padding:6px; border-radius:16px; background:rgba(48,84,66,.38);
+  width:178px; padding:6px; border-radius:16px; background:rgba(36,56,46,.52);
   border:1px solid rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(14px) saturate(1.12); backdrop-filter:blur(14px) saturate(1.12);
   box-shadow:0 20px 46px rgba(0,0,0,.36);
 }
 .ove-ctx-sub{ left:calc(100% + 6px); top:40px; }
 .ove-ctx.sub-left .ove-ctx-sub{ right:calc(100% + 6px); }
 .ove-ctx-sub .ove-ctx-item, .ove-ctx-sub2 .ove-ctx-item{
-  align-items:center; min-height:36px; height:36px; padding:0 9px; gap:9px;
-  border-radius:10px; font:600 12px/1.2 var(--font); color:#d6dcd8;
+  align-items:center; min-height:38px; height:38px; padding:0 9px; gap:9px;
+  border-radius:10px; font:600 12.5px/1.2 var(--font); color:#d6dcd8;
 }
 .ove-ctx-sub .ove-ctx-item svg, .ove-ctx-sub2 .ove-ctx-item svg{ width:17px; height:17px; margin-top:0; color:#aab3ad; }
 .ove-ctx-sub .ove-ctx-item .ctx-arrow{ margin-top:0; }
@@ -1984,11 +1992,24 @@ body.ove-mode #app{visibility:hidden}
 @media (max-height: 960px){
   .ove-tts-panel{ top:62px; max-height:calc(100% - 78px); }
 }
+@media (max-width: 1220px){
+  .ove-statusbar{ left:auto; right:16px; transform:none; }
+}
 @media (max-width: 1100px){
   .ove-media-sort{ width:150px; }
   .ove-media-shell{ width:calc(100vw - 36px); height:calc(100vh - 36px); }
 }
 
+
+/* ---- clean scrollbars in floating studio UI ---- */
+.ove .ove-tts-body, .ove .ove-tts-body *, .popover.ove-pop .ove-voice-list,
+.ove-ctx-sub, .ove-ctx-sub2 {
+  scrollbar-width: none !important;
+}
+.ove .ove-tts-body::-webkit-scrollbar, .popover.ove-pop .ove-voice-list::-webkit-scrollbar,
+.ove-ctx-sub::-webkit-scrollbar, .ove-ctx-sub2::-webkit-scrollbar {
+  width: 0 !important; height: 0 !important; display: none !important;
+}
 </style>
 </head>
 <body>
@@ -3754,6 +3775,7 @@ function main(){
     link: '<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1"/>',
     video: '<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10 6-3v10l-6-3z"/>',
     videoFill: '<path d="M3.4 5.2h10.4a2.6 2.6 0 0 1 2.6 2.6v8.4a2.6 2.6 0 0 1-2.6 2.6H3.4A2.6 2.6 0 0 1 .8 16.2V7.8a2.6 2.6 0 0 1 2.6-2.6z" transform="translate(1.6 0)" fill="currentColor" stroke="none"/><path d="m18.2 10 4.1-2.7a.9.9 0 0 1 1.4.75v7.9a.9.9 0 0 1-1.4.75L18.2 14z" fill="currentColor" stroke="none"/>',
+    videoGuide: '<rect x="2" y="4.42" width="14.48" height="15.17" rx="3.3" fill="currentColor" stroke="none"/><path d="M16.48 9.24 22 7.86v8.97l-5.52-2.07z" fill="currentColor" stroke="none"/>',
     pause: '<rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/>',
     stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
     reload: '<path d="M19.933 13.041a8 8 0 1 1-9.925-8.788c3.899-1 7.935 1.007 9.425 4.747"/><path d="M20 4v5h-5"/>',
@@ -4377,7 +4399,7 @@ function main(){
       <div class="ove-workspace" id="oveWorkspace">
         <div class="ove-canvas" id="oveCanvas">
           <div class="ove-guide" aria-hidden="true">
-            <span class="ove-guide-cam">${oveIcon('videoFill', 104)}</span>
+            <span class="ove-guide-cam">${oveIcon('videoGuide', 87)}</span>
             <span class="ove-obs-badge">Видимая область OBS</span>
             <span class="ove-obs-dims">1920 × 1080</span>
           </div>
@@ -4391,7 +4413,7 @@ function main(){
       <div class="ove-props" id="oveProps"></div>
 
       <div class="ove-toprow">
-        <button class="ove-hidebtn" id="oveHide" type="button" title="Скрыть панели (H)" aria-label="Скрыть панели"><span class="ove-hide-in">${oveIcon('slashDots', 21)}</span></button>
+        <button class="ove-hidebtn" id="oveHide" type="button" title="Скрыть панели (H)" aria-label="Скрыть панели"><span class="ove-hide-in">${oveIcon('eyeOff', 20)}</span></button>
         <div class="ove-mainbar">
           <button class="ove-mb-btn icon" id="oveRailToggle" type="button" title="Боковая панель" aria-label="Боковая панель">${oveIcon('lines2', 19)}</button>
           <button class="ove-mb-btn" id="oveOverlayBtn" type="button" title="Выбрать оверлей">${oveIcon('palette', 17)}<span id="oveOverlayName">${escapeHtml(ov.name)}</span>${oveIcon('chevronDown', 15, 'chev')}</button>
@@ -4401,7 +4423,7 @@ function main(){
         </div>
         <div class="ove-statusbar">
           <button class="ove-obs" id="oveObsBtn" type="button" title="Подключение OBS">OBS</button>
-          <button class="ove-status" id="oveStatusBtn" type="button" title="Статус эфира">${oveIcon('userFill', 17)}<span>Оффлайн</span></button>
+          <button class="ove-status" id="oveStatusBtn" type="button" title="Статус эфира">${oveIcon('userFill', 17)}<span>Офлайн</span></button>
           <button class="ove-avatar" id="oveAccountBtn" type="button" title="Аккаунт" aria-label="Аккаунт"><span>${_avInner}</span></button>
         </div>
       </div>
@@ -4598,7 +4620,7 @@ function main(){
     const pop = oveShowPop(anchor, `<div class="ove-ov-list">${rows}</div>
       <div class="ove-pop-sep"></div>
       <button class="ove-pc-row" type="button" data-ov-pc><span class="ove-pop-grow">ПК оверлей</span>${oveIcon('monitor', 17)}</button>
-      <button class="ove-add-row" type="button" data-ov-add>${oveIcon('plus', 18)}<span>Добавить оверлей</span></button>`, 316, 'left');
+      <button class="ove-add-row" type="button" data-ov-add>${oveIcon('plus', 18)}<span>Добавить оверлей</span></button>`, 260, 'left');
     if (!pop) return;
     pop.addEventListener('click', e => {
       e.stopPropagation();
@@ -4759,10 +4781,9 @@ function main(){
       <div class="ove-voice-list" id="oveVoiceList" role="listbox"></div>
       <div class="ove-voice-empty" id="oveVoiceEmpty" style="display:none">Ничего не найдено</div>`, 'left');
     pop.classList.add('ove-pop', 'ove-voice-pop');
-    pop.style.width = '314px';
     {
       const _r = anchor.getBoundingClientRect();
-      const _w = Math.min(314, innerWidth - 20);
+      const _w = Math.min(Math.max(240, anchor.clientWidth || 302), innerWidth - 20);
       const _h = pop.offsetHeight;
       pop.style.width = _w + 'px';
       pop.style.left = Math.max(10, Math.min(_r.left, innerWidth - _w - 10)) + 'px';
@@ -4830,7 +4851,7 @@ function main(){
     const url = `https://streamoverlay.io/ov/${encodeURIComponent(oveState.activeId || 'overlay')}`;
     const pop = oveShowPop(anchor, `<div class="pop-title">OBS Studio</div>
       <div class="ove-pop-block">
-        <div class="ove-pop-line"><span class="ove-dot"></span><b>Не подключён</b><span class="chip right">Оффлайн</span></div>
+        <div class="ove-pop-line"><span class="ove-dot"></span><b>Не подключён</b><span class="chip right">Офлайн</span></div>
         <p class="ove-pop-hint">Добавьте ссылку оверлея в источник «Браузер» (Browser Source) 1920 × 1080.</p>
         <div class="ove-copy-row">
           <input class="sc-input" id="oveObsLink" readonly value="${escapeHtml(url)}" aria-label="Ссылка для OBS">
@@ -4853,7 +4874,7 @@ function main(){
   function oveOpenStatusPop(anchor) {
     const streamer = S.own || S.sel || S.name || 'Стример';
     const pop = oveShowPop(anchor, `<div class="pop-title">Стример</div>
-      <div class="pop-item" style="pointer-events:none">${oveIcon('userFill', 18)}<span>${escapeHtml(streamer)}</span><span class="right chip">Оффлайн</span></div>
+      <div class="pop-item" style="pointer-events:none">${oveIcon('userFill', 18)}<span>${escapeHtml(streamer)}</span><span class="right chip">Офлайн</span></div>
       <div class="pop-sep"></div>
       <a class="pop-item" href="#home">${oveIcon('home', 18)}<span>Открыть дашборд</span></a>`, 280, 'left');
     if (!pop) return;
@@ -5046,11 +5067,21 @@ function main(){
       if (!sub) return;
       sub.classList.add('open'); trigger?.classList.add('open');
       const cr = ctx.getBoundingClientRect();
-      const sh = sub.offsetHeight || 0;
-      sub.style.top = Math.min(8, innerHeight - cr.top - sh - 8) + 'px';
+      sub.style.maxHeight = ''; sub.style.overflowY = '';
+      const natural = sub.scrollHeight || sub.offsetHeight || 0;
+      let st = 40;
+      if (cr.top + st + natural > innerHeight - 8) st = innerHeight - natural - 8 - cr.top;
+      if (cr.top + st < 8) st = 8 - cr.top;
+      if (cr.top + st + natural > innerHeight - 8) { sub.style.maxHeight = Math.max(140, innerHeight - (cr.top + st) - 16) + 'px'; sub.style.overflowY = 'auto'; }
+      sub.style.top = st + 'px';
     };
     trigger?.addEventListener('mouseenter', openSub);
-    trigger?.addEventListener('click', e => { e.stopPropagation(); const on = sub?.classList.toggle('open'); trigger.classList.toggle('open', !!on); });
+    trigger?.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = sub && !sub.classList.contains('open');
+      if (willOpen) openSub();
+      else { sub?.classList.remove('open'); trigger.classList.remove('open'); }
+    });
     const wb = sub?.querySelector('[data-ctx-add="widgets"]');
     let sub2Timer = 0;
     const closeSub2 = () => {
@@ -5061,10 +5092,13 @@ function main(){
     const placeSub2 = () => {
       if (!wb || !sub2 || !sub2.classList.contains('open')) return;
       const r = wb.getBoundingClientRect();
-      const sw = sub2.offsetWidth || 208, sh = sub2.offsetHeight || 280;
+      sub2.style.maxHeight = Math.max(140, innerHeight - 16) + 'px';
+      sub2.style.overflowY = 'auto';
+      const sw = sub2.offsetWidth || 178, sh = sub2.offsetHeight || 280;
       let sl = r.right + 8; if (sl + sw > innerWidth - 8) sl = r.left - sw - 8;
-      let st = Math.max(8, Math.min(r.top - 8, innerHeight - sh - 8));
-      sub2.style.left = Math.max(8, sl) + 'px'; sub2.style.top = st + 'px';
+      sl = Math.max(8, Math.min(sl, innerWidth - sw - 8));
+      const st = Math.max(8, Math.min(r.top - 8, innerHeight - sh - 8));
+      sub2.style.left = sl + 'px'; sub2.style.top = st + 'px';
     };
     const openSub2 = () => {
       if (!wb || !sub2) return;
@@ -5518,7 +5552,7 @@ function main(){
     /* ----- zoom cluster & dock ----- */
     on($('#oveZoomIn', root), 'click', () => oveSetZoom(oveState.zoom + 5));
     on($('#oveZoomOut', root), 'click', () => oveSetZoom(oveState.zoom - 5));
-    on($('#oveZoomVal', root), 'click', () => oveSetZoom(100));
+    on($('#oveZoomVal', root), 'click', () => oveResetView(true));
     on($('#oveRecenterBtn', root), 'click', () => { oveResetView(true); toast('Холст отцентрирован'); });
     const dock = root.querySelector('.ove-dock');
     on(dock, 'click', e => {
