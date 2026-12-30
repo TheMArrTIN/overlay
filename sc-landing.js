@@ -1,4 +1,4 @@
-/* StreamControl landing — interactions, liquid glass, feature tour, modal */
+/* Stream Overlay landing — interactions, liquid glass, feature tour, modal */
 (() => {
   'use strict';
 

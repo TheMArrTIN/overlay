@@ -1,4 +1,4 @@
-/* StreamControl landing — 12 feature-tour scenes (static demo markup) */
+/* Stream Overlay landing — 12 feature-tour scenes (static demo markup) */
 (() => {
   'use strict';
 
@@ -97,7 +97,7 @@
 
   const editorScene = (canvas, withChat = true) => `
     <div class="win">
-      ${winBar('app.streamcontrol.io')}
+      ${winBar('app.streamoverlay.io')}
       ${editorToolbar}
       <div class="editor-body">
         <div class="editor-canvas">${streamBg(canvas)}</div>
@@ -214,7 +214,7 @@
       desc: 'Чат, счётчик зрителей, таймер, донатофон и эффекты. Добавьте готовый виджет и настройте под свой стиль.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="widgets-body">
             <div class="widgets-side">
               <div class="widgets-title">Виджеты</div>
@@ -235,7 +235,7 @@
       desc: 'DonationAlerts, DonateX, DonatePay и Donli – в общей истории. Модератор пропускает и повторяет донаты прямо в редакторе оверлея.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="don-head">
             <h4>Донаты</h4>
             <div class="don-tabs">
@@ -283,7 +283,7 @@
       desc: 'Донаты превращаются в ставки, а лоты сами встают по местам. Победителя можно определить по ставкам или разыграть на колесе.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="auction-body">
             <div class="auction-main">
               <div class="auction-head">
@@ -314,7 +314,7 @@
       desc: 'Зритель пишет в чат, и его сообщение звучит в эфире. Выберите готовый голос или создайте свой.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="tts-body">
             <div class="tts-left">
               <div class="tts-msg">
@@ -369,7 +369,7 @@
       desc: 'Меняйте название, категорию и теги каналов Twitch прямо из редактора оверлея.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="channel-body">
             <div class="channel-form">
               <h4>${icon('twitch', 18)} Канал Twitch</h4>
@@ -392,7 +392,7 @@
       desc: 'Запустите трансляцию в OBS – и пост о начале стрима сам выйдет в вашем канале.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="tg-body">
             <div class="tg-flow">
               <div class="tg-node obs">${icon('monitor', 30)}<small>OBS запущен</small></div>
@@ -401,7 +401,7 @@
             </div>
             <div class="tg-phone">
               <div class="tg-screen">
-                <div class="tg-top"><span class="tg-ava">SC</span><span>StreamControl<small>канал · 12 480 подписчиков</small></span></div>
+                <div class="tg-top"><span class="tg-ava">SO</span><span>Stream Overlay<small>канал · 12 480 подписчиков</small></span></div>
                 <div class="tg-post">
                   <div class="tg-post-media">${streamBg('')}<span class="play">${icon('play', 16)}</span></div>
                   <p><b>Эфир начался!</b> Собираем ПК мечты и играем с чатом. Заходите — будет интересно.</p>
@@ -418,7 +418,7 @@
       desc: 'Для стримов с телефона и нестабильного интернета. Связь пропала – OBS на нашем сервере держит эфир, пока вы не вернётесь.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="cloud-body">
             <div class="cloud-side is-bad">
               <div class="cloud-ic">${icon('wifiOff', 24)}</div>
@@ -448,7 +448,7 @@
       desc: 'Оверлей добавляется прямо в OBS, а команда видит предпросмотр эфира без задержки платформы.',
       html: `
         <div class="win">
-          ${winBar('OBS Studio · StreamControl')}
+          ${winBar('OBS Studio · Stream Overlay')}
           <div class="obs-body">
             <div class="obs-panel">
               <h5>${icon('monitor', 12)} Предпросмотр эфира</h5>
@@ -460,7 +460,7 @@
               </div>
             </div>
             <div class="obs-dock">
-              <div class="obs-dock-head"><span class="dot"></span>StreamControl Dock<small>Задержка 0.2 сек</small></div>
+              <div class="obs-dock-head"><span class="dot"></span>Stream Overlay Dock<small>Задержка 0.2 сек</small></div>
               <div class="obs-thumbs">
                 <div class="obs-thumb">${streamBg('')}<span>Основной</span></div>
                 <div class="obs-thumb">${streamBg('')}<span>Чат</span></div>
@@ -477,7 +477,7 @@
       desc: 'Зрители, фолловеры и донаты за неделю, месяц или всё время – с ростом и рекордами. Каждый эфир в календаре, а модераторы получают оценку за скорость, активность и присутствие.',
       html: `
         <div class="win">
-          ${winBar('app.streamcontrol.io')}
+          ${winBar('app.streamoverlay.io')}
           <div class="stats-body">
             <div class="stats-top">
               <div class="stat-card"><small>Зрители за неделю</small><b>1 284</b><em>+18% к прошлой</em></div>
