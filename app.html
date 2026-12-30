@@ -160,17 +160,23 @@ body{background:#0a0a0a;font:400 16px/24px Inter,-apple-system,'Segoe UI',sans-s
 #app{grid-template-columns:300px 1fr}
 #sb{padding:12px;gap:8px;background:#1e1e1e;border-right:0;scrollbar-width:none}
 #sb::-webkit-scrollbar{width:0;height:0}
-.sel>button{background:rgba(20,20,20,.72);border-radius:16px;padding:4px 12px 4px 8px;gap:10px;border:0;min-height:48px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.sel>button:hover{background:rgba(255,255,255,.06)}
+.sel{display:flex;align-items:center;height:48px;border-radius:16px;background:rgba(20,20,20,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#selB{display:flex;align-items:center;flex:1 1 0%;width:auto;min-width:0;height:48px;padding:8px 6px 8px 8px;gap:10px;border:0;border-radius:16px;background:transparent;text-align:left;transition:background-color var(--d-fast) var(--e),transform var(--d-fast) var(--e)}
+#selB:hover{background:rgba(255,255,255,.06)}
+.selgear{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-right:6px;border-radius:12px;color:rgba(255,255,255,.6);transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}
+.selgear:hover{background:rgba(255,255,255,.08);color:#fff}
+.selgear svg{width:18px;height:18px}
 .sel .av{width:32px;height:32px;border-radius:8px;font-size:14px}
-.sel b{font-size:16px;line-height:24px;font-weight:500}
-.sel small{font-size:12px;line-height:16px;color:rgba(255,255,255,.6)}
-#selI{color:rgba(255,255,255,.6)}
+.sel .tx{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.sel b{flex:0 1 auto;min-width:0;font-size:16px;line-height:24px;font-weight:600;color:rgba(255,255,255,.9)}
+.sel small{flex:none;max-width:100%;min-width:0;padding:0 6px;border-radius:8px;background:rgba(255,255,255,.08);font-size:12px;line-height:24px;font-weight:600;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selI{display:none!important}
 .grp{margin-top:24px}
 .sel+.grp{margin-top:16px}
 .grp>button{height:28px;padding:2px 12px;font-size:14px;line-height:24px;font-weight:600;color:rgba(255,255,255,.8);border-radius:8px}
 .grp>button:hover{background:rgba(255,255,255,.08);color:#fff}
-.grp>button svg{width:16px;height:16px;color:rgba(255,255,255,.6)}
+.grp>button svg{width:16px;height:16px;color:rgba(255,255,255,.6);transform:rotate(180deg)}
+.grp.shut>button svg{transform:rotate(0)}
 .gi{gap:8px;padding:2px;margin:-2px}
 .gi a{height:40px;padding:8px 12px;gap:12px;border-radius:12px;font-size:16px;line-height:24px;font-weight:600;color:rgba(255,255,255,.8)}
 .gi a svg{width:24px;height:24px;color:rgba(255,255,255,.4);transition:color var(--d-fast) var(--e)}
@@ -181,10 +187,10 @@ body{background:#0a0a0a;font:400 16px/24px Inter,-apple-system,'Segoe UI',sans-s
 .gi a.on:hover{background:rgba(255,255,255,.08);color:#df3939}
 .gi a.on svg,.gi a[aria-current] svg{color:#df3939}
 .sbf{position:sticky;bottom:0;z-index:2;gap:8px;padding-top:8px;margin-top:auto;background:linear-gradient(#1e1e1e00,#1e1e1e 28%)}
-.dlb{height:48px;border-radius:16px;background:transparent;font-size:16px;line-height:24px;font-weight:500;color:rgba(255,255,255,.8);gap:8px;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}
-.dlb:hover{background:rgba(255,255,255,.08);color:#fff}
-.dlb svg{width:20px;height:20px;color:rgba(255,255,255,.6)}
-.sbrow{display:flex;align-items:center;gap:8px;min-width:0}
+.dlb{height:48px;border-radius:16px;background:transparent;font-size:16px;line-height:24px;font-weight:600;color:rgba(255,255,255,.6);gap:8px;transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e)}
+.dlb:hover{background:transparent;color:#fff}
+.dlb svg{display:none;width:20px;height:20px;color:rgba(255,255,255,.6)}
+.sbrow{display:flex;align-items:center;gap:8px;min-width:0;position:relative}
 .sbrow .usr{flex:1;min-width:0}
 .sbsq{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);transition:background-color var(--d-fast) var(--e),color var(--d-fast) var(--e),transform var(--d-fast) var(--e)}
 .sbsq:hover{background:rgba(255,255,255,.12);color:#fff}
@@ -192,10 +198,17 @@ body{background:#0a0a0a;font:400 16px/24px Inter,-apple-system,'Segoe UI',sans-s
 .sbsq svg{width:22px;height:22px}
 .usr{height:48px;padding:8px;border-radius:16px;background:rgba(255,255,255,.08);gap:8px}
 .usr:hover{background:rgba(255,255,255,.12)}
-.usr .av{width:32px;height:32px;border-radius:50%;font-size:13px}
-.usr b{font-size:16px;line-height:24px;font-weight:600;color:rgba(255,255,255,.9)}
+.usr .av{width:32px;height:32px;border-radius:50%;font-size:13px;box-shadow:0 0 0 2px #1b86fe}
+.usr b{font-size:16px;line-height:24px;font-weight:600;color:rgba(255,255,255,.8)}
 .usr>i{display:none}
-.usr .tag{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);border-radius:8px;font-size:12px;line-height:24px;font-weight:600;padding:0 6px;white-space:nowrap}
+.usr .tag{display:none}
+#usrM{gap:2px;padding:8px;max-height:none;background:#1b1b1c;border:1px solid rgba(255,255,255,.06);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.55)}
+#usrM a,#usrM button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:12px;background:transparent;text-align:left;font:600 15px/24px var(--font);color:rgba(255,255,255,.9);transition:background-color var(--d-fast) var(--e),transform var(--d-fast) var(--e)}
+#usrM a:hover,#usrM button:hover{background:rgba(255,255,255,.08)}
+#usrM a:active,#usrM button:active{transform:scale(.97)}
+#usrM svg{flex:none;width:20px;height:20px;color:rgba(255,255,255,.55)}
+#usrM .um-h{font-size:16px;font-weight:700;color:#fff}
+#usrM .um-h svg{color:rgba(255,255,255,.7)}
 /* main */
 #mn{background:#0a0a0a}
 #mn::before{content:"";position:absolute;top:0;left:0;right:0;height:72%;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 70% at 50% 0,rgba(223,57,57,.24),transparent 70%),radial-gradient(ellipse 9% 58% at 7% 0,rgba(223,57,57,.16),transparent 72%),radial-gradient(ellipse 10% 70% at 20% 0,rgba(223,57,57,.12),transparent 72%),radial-gradient(ellipse 9% 60% at 33% 0,rgba(223,57,57,.17),transparent 72%),radial-gradient(ellipse 10% 68% at 46% 0,rgba(223,57,57,.12),transparent 72%),radial-gradient(ellipse 10% 62% at 59% 0,rgba(223,57,57,.16),transparent 72%),radial-gradient(ellipse 9% 70% at 72% 0,rgba(223,57,57,.12),transparent 72%),radial-gradient(ellipse 10% 60% at 86% 0,rgba(223,57,57,.16),transparent 72%),radial-gradient(ellipse 9% 55% at 97% 0,rgba(223,57,57,.14),transparent 72%);-webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.55) 40%,transparent 94%);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.55) 40%,transparent 94%)}
@@ -268,10 +281,13 @@ h3.sh{margin:32px 0 4px;font:700 20px/28px Manrope,sans-serif;color:#fff}
 @media(min-width:861px){
  body.sbc #app{grid-template-columns:76px 1fr}
  body.sbc #sb{padding:12px 10px;gap:8px}
- body.sbc .sel>button{padding:8px;justify-content:center}
+ body.sbc .sel{width:48px;height:48px;margin:0 auto;border-radius:16px}
+ body.sbc .selgear{display:none}
+ body.sbc #selB{width:48px;flex:none;padding:8px;justify-content:center}
  body.sbc .sel .av{width:36px;height:36px}
  body.sbc .gi a{height:44px;padding:10px 0;justify-content:center}
  body.sbc .dlb{justify-content:center;padding:0}
+ body.sbc .dlb svg{display:inline-flex}
  body.sbc .sbrow{flex-direction:column;gap:8px}
  body.sbc .usr{width:48px;flex:none;padding:8px;justify-content:center}
  body.sbc .usr .av{width:32px;height:32px}
@@ -634,7 +650,7 @@ h3.sh{margin:32px 0 4px;font:700 20px/28px Manrope,sans-serif;color:#fff}
 <div id="app">
 <aside id="sb" aria-label="Меню панели" data-v2="1">
  <div class="sbt"><span>Stream Overlay</span><button class="ib" id="sbx" type="button" aria-label="Закрыть меню"><i data-ic="x"></i></button></div>
- <div class="sel"><button id="selB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="selM"><span id="selA"></span><span class="tx"><b id="selN">Загрузка…</b><small id="selS">Секунду</small></span><i id="selI"></i></button><div class="pop" id="selM"></div></div>
+ <div class="sel"><button id="selB" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="selM"><span id="selA"></span><span class="tx"><b id="selN">Загрузка…</b><small id="selS">Секунду</small></span><i id="selI"></i></button><a class="selgear" id="selG" href="#settings" aria-label="Настройки" title="Настройки"><i data-ic="gear" data-s="18"></i></a><div class="pop" id="selM"></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g1"><span>Дашборд</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g1"><div class="gi">
   <a href="#home" data-r="home"><i data-ic="home"></i><span class="lb">Главная</span></a><a href="studio.html" id="nStudio" data-st=""><i data-ic="grid"></i><span class="lb">Оверлеи</span></a><a href="#links" data-r="links"><i data-ic="link"></i><span class="lb">Ссылки для OBS</span></a><a href="#settings" data-r="settings"><i data-ic="gear"></i><span class="lb">Настройки</span></a></div></div></div>
  <div class="grp" id="gS"><button type="button" data-g aria-expanded="true" aria-controls="g3"><span>Сцена</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g3"><div class="gi">
@@ -643,9 +659,10 @@ h3.sh{margin:32px 0 4px;font:700 20px/28px Manrope,sans-serif;color:#fff}
   <a href="#widgets/tts" data-r="widgets" data-sub="tts"><i data-ic="mic"></i><span class="lb">TTS</span></a><a href="#bot/give" data-r="bot" data-sub="give"><i data-ic="smile"></i><span class="lb">Розыгрыш</span></a></div></div></div>
  <div class="grp"><button type="button" data-g aria-expanded="true" aria-controls="g4"><span>Бот</span><i data-ic="down" data-s="16"></i></button><div class="gw" id="g4"><div class="gi">
   <a href="#bot" data-r="bot"><i data-ic="chat"></i><span class="lb">Команды</span></a><a href="#bot/mods" data-r="bot" data-sub="mods"><i data-ic="bolt"></i><span class="lb">Модули</span></a></div></div></div>
- <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl"></i><span class="lb">Приложение для Windows</span></a>
-  <div class="sbrow"><button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b><span class="tag">Старт</span><i data-ic="gear" data-s="16"></i></button><button class="ib sbsq" id="sbc" type="button" aria-label="Свернуть меню" title="Свернуть меню"><i data-ic="menu"></i></button></div>
-  <div class="pop" id="usrM"><a href="index.html"><i data-ic="home" data-s="16"></i>На сайт</a><button type="button" id="out"><i data-ic="logout" data-s="16"></i>Выйти из аккаунта</button></div>
+ <div class="sbf"><a class="dlb" id="dl" href="https://github.com/themarrtin/overlay/releases/latest/download/Overlay-Studio-Setup.exe" rel="noopener"><i data-ic="dl" data-s="20"></i><span class="lb">Скачать приложение</span></a>
+  <div class="sbrow"><button class="usr" id="usrB" type="button" title="Настройки" aria-label="Настройки"><span id="usrA"></span><b id="usrN"></b></button><button class="ib sbsq" id="usrG" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="usrM" aria-label="Настройки аккаунта" title="Настройки аккаунта"><i data-ic="gear"></i></button><button class="ib sbsq" id="sbc" type="button" aria-label="Свернуть меню" title="Свернуть меню"><i data-ic="menu"></i></button>
+   <div class="pop um" id="usrM" role="dialog" aria-label="Настройки аккаунта"><a class="um-h" href="#settings"><i data-ic="gear" data-s="20"></i><span>Настройки</span></a><a href="index.html"><i data-ic="home" data-s="20"></i><span>На сайт</span></a><button type="button" id="out"><i data-ic="logout" data-s="20"></i><span>Выйти из аккаунта</span></button></div>
+  </div>
 </div>
 </aside>
 <div id="bd"></div>
@@ -859,7 +876,7 @@ async function delStreamer(n){
   }finally{delBusy.delete(n)}
 }
 /* popovers */
-const pops={selM:'selB'};
+const pops={selM:'selB',usrM:'usrG'};
 const isOpen=id=>$('#'+id).classList.contains('open');
 function setPop(id,open){const m=$('#'+id),b=$('#'+pops[id]);m.classList.toggle('open',open);b.setAttribute('aria-expanded',open)}
 function closePops(focus){let any=false;Object.keys(pops).forEach(id=>{if(isOpen(id)){any=true;setPop(id,false);if(focus)$('#'+pops[id]).focus()}});return any}
@@ -879,7 +896,7 @@ function renderSel(){
   const b=$('#selB'),ld=S.rowsState==='loading';
   const av=chAv(S.sel);av.id='selA';b.replaceChild(av,b.firstChild);
   $('#selN').textContent=S.sel||(S.list.length?'Выберите стримера':'Нет стримеров');
-  $('#selS').textContent=S.sel?'Выбран для студии и ссылок':'Добавьте первого стримера';
+  {const ss=$('#selS');ss.textContent=S.sel?'Выбран':'Нет стримера';ss.style.display=S.sel?'':'none'}
   const f=document.createDocumentFragment();
   S.list.forEach(n=>{const w=mk('div','pi'+(n===S.sel?' on':''));w.dataset.n=n;
     const x=mk('button','pk');x.type='button';x.dataset.act='pick';x.dataset.n=n;x.append(chAv(n),mk('span',0,n));w.append(x);const d=delBtn(n);if(d)w.append(d);f.append(w)});
@@ -1058,7 +1075,7 @@ function showFail(o){
   const b=mk('div','stb'),ic=mk('span','ic');ic.innerHTML=ico('alert',22);b.setAttribute('role','alert');
   const r=mk('div','rw');(o.actions||[]).forEach(a=>r.append(actBtn(a.cls||'bs',a.t,a.act,0,a.ic)));
   b.append(ic,mk('h2',0,o.title),mk('p',0,o.text),r);rc(p,b);
-  $('#selN').textContent='Нет данных';$('#selS').textContent='Панель не загрузилась';
+  $('#selN').textContent='Нет данных';$('#selS').textContent='Панель не загрузилась';$('#selS').style.display='none';
 }
 function setNv(o){
   const mob=MQ.matches;o=!!o&&mob;const was=document.body.classList.contains('nv');
@@ -2432,12 +2449,14 @@ function main(){
   $('#selI').innerHTML=ico('updown',16);$('#selI').style.display='inline-flex';
   $$('[data-g]').forEach(b=>b.addEventListener('click',()=>{const s=b.parentElement.classList.toggle('shut');b.setAttribute('aria-expanded',!s)}));
   $('#selB').onclick=e=>{e.stopPropagation();isOpen('selM')?setPop('selM',false):openPop('selM',0)};
+  $('#selG').addEventListener('click',()=>setNv(false));
   $('#usrB').onclick=e=>{e.stopPropagation();closePops(false);if(location.hash==='#settings')route(true);else location.hash='#settings'};
+  $('#usrG').onclick=e=>{e.stopPropagation();isOpen('usrM')?setPop('usrM',false):openPop('usrM',0)};
   Object.keys(pops).forEach(id=>{const tb=$('#'+pops[id]),m=$('#'+id);
     tb.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();openPop(id,'first')}else if(e.key==='ArrowUp'){e.preventDefault();openPop(id,'last')}});
     m.addEventListener('keydown',e=>popKeys(id,e));
     m.addEventListener('focusout',e=>{const t=e.relatedTarget;if(t&&!m.contains(t)&&t!==tb)setPop(id,false)});
-    m.addEventListener('click',e=>e.stopPropagation());});
+    m.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('a[href],#out'))setPop(id,false)});});
   document.addEventListener('click',()=>closePops(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open){if(closePops(true))return;if(document.body.classList.contains('nv'))setNv(false)}});
   $('#burger').addEventListener('click',e=>{e.stopPropagation();setNv(!document.body.classList.contains('nv'))});
