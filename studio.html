@@ -1318,15 +1318,7 @@ body.ed.mosaic-site .hd .hlbl{position:absolute;left:0;bottom:calc(100% + 6px*va
     <div class="tts-mb">
       <div class="tts-f">
         <label for="ttsVoice">Голос</label>
-        <select id="ttsVoice" class="tts-sel">
-          <option value="Вдумчивый женский голос">Вдумчивый женский голос</option>
-          <option value="Геральт из Ривии">Геральт из Ривии</option>
-          <option value="Гоблин Б">Гоблин Б</option>
-          <option value="Алиса">Алиса</option>
-          <option value="Махмут">Махмут</option>
-          <option value="Jane">Jane</option>
-          <option value="Олег">Олег</option>
-        </select>
+        <button id="ttsVoice" class="tts-sel tts-vbtn" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="tts-vname" id="ttsVoiceName">Голос</span><svg class="tts-vcaret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <div class="tts-f">
         <label for="ttsMsg">Сообщение</label>
@@ -1831,6 +1823,386 @@ function nttsAudio(text,speaker){
   if(nttsCache.size>30)nttsCache.delete(nttsCache.keys().next().value);
   return p;
 }
+  /* ---- голоса /N/TTS: общая библиотека с app.html (localStorage sc-voice-library-v1) ---- */
+  const SL_VL_KEY='sc-voice-library-v1';
+  const SL_VL_CACHE_KEY='sc-voice-library-catalog-v3';
+  const SL_VL_API_URL='https://ntts.fdev.team/api/v1/tts/speakers';
+  const SL_VOICE_ID_KEY='so-studio-tts-voice-v1';
+  const SL_IC={
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    mic:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>'
+  };
+  const SL_VL_FEATURED_POP={
+    kleiner:1100,glados:198,papich:175,puchkow:170,geralt:164,
+    trump:143,biden:136,obama:130,bebey:120,charlotte:112,
+    planya:105,mana:98,amina:92,moriarti:86,playboyztv:80,
+    threedog:74,mister_handy_fl3:68,sentrybot:62,serana:58,
+    cirilla:54,triss:50,dandelion:46,villager:42,soldier:38
+  };
+  const SL_VL_MEDIA_CATS={
+    papich:'streamers',bebey:'streamers',playboyztv:'streamers',
+    charlotte:'bloggers',planya:'bloggers',mana:'bloggers',amina:'bloggers',
+    dbkn2:'bloggers',xrenoid:'bloggers',
+    puchkow:'people',moriarti:'people',biden:'people',obama:'people',trump:'people'
+  };
+  const SL_API_SNAPSHOT=[["Папич","Голос популярного стримера Папича","Media","male","human","papich"],["Бэбэй","Голос популярного стримера Бэбэя","Media","male","human","bebey"],["Дмитрий Пучков","","Media","male","human","puchkow"],["Мориарти","","Media","male","human","moriarti"],["Шарлотта","Голос виртуального ютубера Charlotte Ch","Media","female","human","charlotte"],["Планя","Голос виртуального ютубера Planya Ch","Media","female","human","planya"],["Мана","Голос виртуального ютубера Mana Renewal","Media","female","human","mana"],["Амина","Голос виртуального ютубера St. Amina Renewal","Media","female","human","amina"],["Джо Байден","Голос американского президента Джо Байдена","Media","male","human","biden"],["Барак Обама","Голос американского президента Барака Обамы","Media","male","human","obama"],["Дональд Трамп","Голос американского президента Дональда Трампа","Media","male","human","trump"],["Добакин","Голос начинающего диктора Добакина","Media","male","human","dbkn2"],["Хреноид","Голос начинающего диктора Хреноида","Media","male","human","xrenoid"],["PlayBoyzTV","Голос канала PlayBoyzTV","Media","male","human","playboyztv"],["Уоллес Брин","Голос персонажа Уоллес Брин из игры Half-Life 2","Half-Life 2","male","human","briman"],["Отец Григорий","Голос персонажа Отец Григорий из игры Half-Life 2","Half-Life 2","male","human","father_grigori"],["Доктор Кляйнер","Голос персонажа Доктор Кляйнер из игры Half-Life 2","Half-Life 2","male","human","kleiner"],["Джудит Моссман","Голос персонажа Джудит Моссман из игры Half-Life 2","Half-Life 2","female","human","mossman"],["Илай Вэнс","Голос персонажа Илай Вэнс из игры Half-Life 2","Half-Life 2","male","human","vance"],["Аликс Вэнс","Голос персонажа Аликс Вэнс из игры Half-Life 2","Half-Life 2","female","human","alyx"],["G-Man","Голос персонажа G-Man из игры Half-Life 2","Half-Life 2","male","human","gman"],["Барни Калхун","Голос персонажа Барни Калхун из игры Half-Life 2","Half-Life 2","male","human","barni"],["Неко-Арк","Голос персонажа Неко-Арк из Fate","Fate","female","human","neco"],["Неко-Арк 2","Голос персонажа Неко-Арк из Fate","Fate","female","human","neco_arc_2"],["Злая Неко-Арк","Злой голос персонажа Неко-Арк из Fate","Fate","female","human","angry_neco_arc"],["Житель","Голос персонажа Житель из игры Minecraft","Minecraft","male","human","villager"],["Сквидвард","Голос персонажа Сквидвард из мультфильма Губка Боб","Sponge Bob","male","human","squidward"],["SentryBot","Голос персонажа SentryBot из Fallout 3","Fallout 3","male","silicon","sentrybot"],["Мойра Браун","Голос персонажа Мойра Браун из Fallout 3","Fallout 3","female","human","moira_brown"],["Робер МакКриди","Голос персонажа Робер МакКриди из Fallout 3","Fallout 3","male","human","robert_maccready"],["Тридогнайт","Голос персонажа Тридогнайт из Fallout 3","Fallout 3","male","human","threedog"],["Тридогнайт Радио","Голос персонажа Тридогнайт версия по радио из Fallout 3","Fallout 3","male","human","threedog_radio"],["Мистер Помощник","Голос персонажа Мистер Помощник из Fallout 3","Fallout 3","male","silicon","mister_handy_fl3"],["Мистер Храбрец","Голос персонажа Мистер Храбрец из Fallout 3","Fallout 3","male","silicon","mister_gutsy_fl3"],["Джерико","Голос персонажа Джерико из Fallout 3","Fallout 3","male","human","jericho_fl3"],["Старейшина Лайонс","Голос персонажа Старейшина Лайонс из Fallout 3","Fallout 3","male","human","elder_lyons_fl3"],["Сара Лайонс","Голос персонажа Сара Лайонс из Fallout 3","Fallout 3","female","human","sarah_lyons_fl3"],["Колин Мориарти","Голос персонажа Колин Мориарти из Fallout 3","Fallout 3","male","human","colin_moriarty_fl3"],["Джон Генри Эдем","Голос персонажа Джон Генри Эдем из Fallout 3","Fallout 3","male","human","john_henry_eden_fl3"],["Супер-Мутант","Голос персонажа Супер-Мутант из Fallout 3","Fallout 3","male","human","super_mutant_fl3"],["Полина Морозова","Голос персонажа Полина Морозова из игры Tiny Bunny","Tiny Bunny","female","human","polina"],["Рома Пятифанов","Голос персонажа Рома Пятифанов из игры Tiny Bunny","Tiny Bunny","male","human","romka"],["Борис Петров","Голос персонажа Борис Петров из игры Tiny Bunny","Tiny Bunny","male","human","boris_petrov_father_tb"],["Карина Петрова","Голос персонажа Карина Петрова из игры Tiny Bunny","Tiny Bunny","female","human","karina_petrova_tb"],["Катя Смирнова","Голос персонажа Катя Смирнова из игры Tiny Bunny","Tiny Bunny","female","human","kate_smirnova_tb"],["Семён Бабурин","Голос персонажа Семён Бабурин из игры Tiny Bunny","Tiny Bunny","male","human","semen_baburin_tb"],["Лейтенант Тихонов","Голос персонажа Лейтенант Тихонов из игры Tiny Bunny","Tiny Bunny","male","human","tihonov_tb"],["Цицерон","Голос персонажа Цицерон из игры TES 5 Skyrim","TES 5 Skyrim","male","human","cicero"],["Шеогорат","Голос персонажа Шеогорат из игры TES 5 Skyrim","TES 5 Skyrim","male","human","sheogorath"],["Кодлак Белая Грива","Голос персонажа Кодлак Белая Грива из игры TES 5 Skyrim","TES 5 Skyrim","male","human","kodlakwhitemane"],["Каджит","Голос персонажа Каджит из игры TES 5 Skyrim","TES 5 Skyrim","male","human","khajiit"],["Эленвен","Голос персонажа Эленвен из игры TES 5 Skyrim","TES 5 Skyrim","female","human","elenwen"],["Тит Мид II","Голос персонажа Тит Мид II из игры TES 5 Skyrim","TES 5 Skyrim","male","human","emperor"],["Стражник","Голос Стражников из игры TES 5 Skyrim","TES 5 Skyrim","male","human","guard"],["Ворожея","Голос Ворожей из игры TES 5 Skyrim","TES 5 Skyrim","male","human","hagraven"],["Хермеус Мора","Голос персонажа Хермеус Мора из игры TES 5 Skyrim","TES 5 Skyrim","male","human","hermaeus_mora"],["Норд","Голос Нордов из игры TES 5 Skyrim","TES 5 Skyrim","male","human","nord"],["Ульфрик Буревестник","Голос персонажа Ульфрик Буревестник из игры TES 5 Skyrim","TES 5 Skyrim","male","human","ulfric"],["Астрид","Голос персонажа Астрид из игры TES 5 Skyrim","TES 5 Skyrim","female","human","astrid"],["Мавен Чёрный Вереск","Голос персонажа Мавен Чёрный Вереск из игры TES 5 Skyrim","TES 5 Skyrim","female","human","maven"],["Назир","Голос персонажа Назир из игры TES 5 Skyrim","TES 5 Skyrim","male","human","nazir"],["Женщина командир","Голос женских персонажей командиров из игры TES 5 Skyrim","TES 5 Skyrim","female","human","female_commander"],["Лорд Харкон","Голос персонажа Лорд Харкон из игры TES 5 Skyrim","TES 5 Skyrim","male","human","lord_harkon"],["Серана","Голос персонажа Серана из игры TES 5 Skyrim","TES 5 Skyrim","female","human","serana"],["GLaDOS","Голос персонажа GLaDOS из игры Portal 2","Portal 2","female","silicon","glados"],["Модуль Приключений","Голос персонажа Модуль Приключений из игры Portal 2","Portal 2","male","silicon","adventure_core"],["Модуль Фактов","Голос персонажа Модуль Фактов из игры Portal 2","Portal 2","male","silicon","fact_core"],["Модуль Космоса","Голос персонажа Модуль Космоса из игры Portal 2","Portal 2","male","silicon","space_core"],["Турель","Голос персонажа Турель из игры Portal 2","Portal 2","female","silicon","turret_floor"],["Геральт из Ривии","Голос персонажа Геральт из Ривии из игры The Witcher 3","The Witcher 3","male","human","geralt"],["Цирилла","Голос персонажа Цирилла из игры The Witcher 3","The Witcher 3","female","human","cirilla"],["Керис ан Крайт","Голос персонажа Керис ан Крайт из игры The Witcher 3","The Witcher 3","female","human","cerys"],["Ламберт","Голос персонажа Ламберт из игры The Witcher 3","The Witcher 3","male","human","lambert"],["Трисс","Голос персонажа Трисс из игры The Witcher 3","The Witcher 3","female","human","triss"],["Ковир Ноблеман","Голос персонажа Ковир Ноблеман из игры The Witcher 3","The Witcher 3","male","human","kovir_nobleman"],["Золтан Хивай","Голос персонажа Золтан Хивай из игры The Witcher 3","The Witcher 3","male","human","zoltan_chivay"],["Весемир","Голос персонажа Весемир из игры The Witcher 3","The Witcher 3","male","human","vesemir"],["Гильом де Лонфаль","Голос персонажа Гильом де Лонфаль из игры The Witcher 3","The Witcher 3","male","human","guillaume_de_launfal"],["Филиппа Эйльхарт","Голос персонажа Филиппа Эйльхарт из игры The Witcher 3","The Witcher 3","female","human","philippa_eilhart"],["Эвальд Борсоди","Голос персонажа Эвальд Борсоди из игры The Witcher 3","The Witcher 3","male","human","ewald_borsodi"],["Лютик","Голос персонажа Лютик из игры The Witcher 3","The Witcher 3","male","human","dandelion"],["Шани","Голос персонажа Шани из игры The Witcher 3","The Witcher 3","female","human","shani"],["Азир","Голос персонажа Азир из игры League of Legends","League of Legends","male","human","azir"],["Экко","Голос персонажа Экко из игры League of Legends","League of Legends","male","human","ekko"],["Твич","Голос персонажа Твич из игры League of Legends","League of Legends","male","human","twitch"],["Зиггс","Голос персонажа Зиггс из игры League of Legends","League of Legends","male","human","ziggs"],["Кэйтлин","Голос персонажа Кэйтлин из игры League of Legends","League of Legends","female","human","caitlyn"],["Артас Менетил","Голос персонажа Артас Менетил из игры Warcraft 3","Warcraft 3","male","human","arthas"],["Иллидан Ярость Бури","Голос персонажа Иллидан Ярость Бури из игры Warcraft 3","Warcraft 3","male","human","illidan"],["Рексар","Голос персонажа Рексар из игры Warcraft 3","Warcraft 3","male","human","rexxar"],["Вол'джин","Голос персонажа Вол'джин из игры Warcraft 3","Warcraft 3","male","human","voljin"],["Бандит","Голос персонажа Бандита из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","bandit"],["Лесник","Голос персонажа Лесник из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","forester"],["Сидорович","Голос персонажа Сидорович из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","sidorovich"],["Стрелок","Голос персонажа Стрелок из игры S.T.A.L.K.E.R.","S.T.A.L.K.E.R.","male","human","strelok"],["Трэйсер","Голос персонажа Трэйсер из игры Overwatch","Overwatch","female","human","tracer"],["Солдат","Голос персонажа Солдат из Team Fortress 2 из английской озвучки","Team Fortress 2","male","human","soldier"],["Инженер","Голос персонажа Инженер из игры Team Fortress 2","Team Fortress 2","male","human","engineer"],["Хэви","Голос персонажа Хэви из игры Team Fortress 2","Team Fortress 2","male","human","heavy"],["Медик","Голос персонажа Медик из игры Team Fortress 2","Team Fortress 2","male","human","medic"],["Подрывник","Голос персонажа Подрывник из игры Team Fortress 2","Team Fortress 2","male","human","demoman"],["Снайпер","Голос персонажа Снайпер из игры Team Fortress 2","Team Fortress 2","male","human","sniper"],["Шпион","Голос персонажа Шпион из игры Team Fortress 2","Team Fortress 2","male","human","spy"],["Каратель","Голос персонажа Каратель из игры The Punisher","The Punisher","male","human","punisher"],["Джонни Сильверхенд","Голос персонажа Джонни Сильверхенд из игры Cyberpunk 2077","Cyberpunk 2077","male","human","johnny"],["Панам Палмер","Голос персонажа Панам Палмер из игры Cyberpunk 2077","Cyberpunk 2077","female","human","panam"],["Ви","Голос персонажа Ви из игры Cyberpunk 2077","Cyberpunk 2077","female","human","v_female"],["Джуди Альварес","Голос персонажа Джуди Альварес из игры Cyberpunk 2077","Cyberpunk 2077","female","human","judy"],["Митч Андерсон","Голос персонажа Митч Андерсон из игры Cyberpunk 2077","Cyberpunk 2077","male","human","mitch"],["Скиппи","Голос персонажа Скиппи из игры Cyberpunk 2077","Cyberpunk 2077","male","silicon","skippy"],["Джеки Уэллс","Голос персонажа Джеки Уэллс из игры Cyberpunk 2077","Cyberpunk 2077","male","human","jackie"],["Майко Маэда","Голос персонажа Майко Маэда из игры Cyberpunk 2077","Cyberpunk 2077","female","human","maiko"],["Брендан","Голос персонажа Брендан из игры Cyberpunk 2077","Cyberpunk 2077","male","silicon","brendan"],["Нэнси Хартли","Голос персонажа Нэнси Хартли из игры Cyberpunk 2077","Cyberpunk 2077","female","human","nancy_hartley"],["Освальд Форрест","Голос персонажа Освальд Форрест из игры Cyberpunk 2077","Cyberpunk 2077","male","human","oswald_forrest"],["Стив Санчес","Голос персонажа Стив Санчес из игры Cyberpunk 2077","Cyberpunk 2077","male","human","steve"],["Сержант Дорнан","Голос персонажа Сержант Дорнан из игры Fallout 2","Fallout 2","male","human","dornan"],["Офицер Анклава","Голос персонажа Офицер Анклава из игры Fallout 2","Fallout 2","male","human","officer_enclave"],["Дик Ричардсон","Голос персонажа Ричард «Дик» Ричардсон из игры Fallout 2","Fallout 2","male","human","richardson"],["Бутч Харрис","Голос персонажа Бутч Харрис из игры Fallout 2","Fallout 2","male","human","butch"],["Маркус","Голос персонажа Маркус из игры Fallout 2","Fallout 2","male","human","marcus"],["Сулик","Голос персонажа Сулик из игры Fallout 2","Fallout 2","male","human","sulik"],["Майрон","Голос персонажа Майрон из игры Fallout 2","Fallout 2","male","human","myron"],["Добрая Талия","Голос персонажа Добрая Талия из игры Dungeons 3","Dungeons 3","female","human","good_thalya"],["Злая Талия","Голос персонажа Злая Талия из игры Dungeons 3","Dungeons 3","female","human","evil_thalya"],["Рассказчик","Голос персонажа Рассказчик из игры Dungeons 3","Dungeons 3","male","human","narrator_d3"],["Чувак","Голос персонажа Чувак из игры Postal 2","Postal 2","male","human","dude"],["Андуин Ринн","Голос персонажа Андуин Ринн из игры Hearthstone","Hearthstone","male","human","anduin"],["Бру'кан","Голос персонажа Бру'кан из игры Hearthstone","Hearthstone","male","human","brukan"],["Гаррош Адский Крик","Голос персонажа Гаррош Адский Крик из игры Hearthstone","Hearthstone","male","human","garrosh"],["Джайна Праудмур","Голос персонажа Джайна Праудмур из игры Hearthstone","Hearthstone","female","human","jaina"],["Утер Светоносный","Голос персонажа Утер Светоносный из игры Hearthstone","Hearthstone","male","human","uther_hs"],["Адъютант","Голос персонажа Адъютант из игры StarCraft 2","StarCraft 2","female","silicon","adjutant"],["Ариэль Хэнсон","Голос персонажа Ариэль Хэнсон из игры StarCraft 2","StarCraft 2","female","human","hanson"],["Бралик","Голос персонажа Бралик из игры StarCraft 2","StarCraft 2","male","human","bralik"],["Мэтт Хорнер","Голос персонажа Мэтт Хорнер из игры StarCraft 2","StarCraft 2","male","human","horner"],["Габриэль Тош","Голос персонажа Габриэль Тош из игры StarCraft 2","StarCraft 2","male","human","tosh"],["Тайкус Финдли","Голос персонажа Тайкус Финдли из игры StarCraft 2","StarCraft 2","male","human","tychus"],["Амит Таккар","Голос персонажа Амит Таккар из игры Hogwarts Legacy","Hogwarts Legacy","male","human","amitkakkar"],["Элеазар Фиг","Голос персонажа Элеазар Фиг из игры Hogwarts Legacy","Hogwarts Legacy","male","human","eleazarfig"],["Эрни Ларк","Голос персонажа Эрни Ларк из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ernielark"],["Игнатия Уайлдсмит","Голос персонажа Игнатия Уайлдсмит из игры Hogwarts Legacy","Hogwarts Legacy","female","human","ignatiaflootravel"],["Лодгок","Голос персонажа Лодгок из игры Hogwarts Legacy","Hogwarts Legacy","male","human","lodgok"],["Финеас Найджелус Блэк","Голос персонажа Финеас Найджелус Блэк из игры Hogwarts Legacy","Hogwarts Legacy","male","human","phineasblack"],["Ранрок","Голос персонажа Ранрок из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ranrak"],["Виктор Руквуд","Голос персонажа Виктор Руквуд из игры Hogwarts Legacy","Hogwarts Legacy","male","human","victorrookwood"],["Зенобия Ноук","Голос персонажа Зенобия Ноук из игры Hogwarts Legacy","Hogwarts Legacy","female","human","zenobianoke"],["Глэдвин Мун","Голос персонажа Глэдвин Мун из игры Hogwarts Legacy","Hogwarts Legacy","male","human","gladwinmoon"],["Матильда Уизли","Голос персонажа Матильда Уизли из игры Hogwarts Legacy","Hogwarts Legacy","female","human","matildaweasley"],["Натсай Онай","Голос персонажа Натсай Онай из игры Hogwarts Legacy","Hogwarts Legacy","female","human","natsaionai"],["Оминис Мракс","Голос персонажа Оминис Мракс из игры Hogwarts Legacy","Hogwarts Legacy","male","human","ominisgaunt"],["Поппи Добринг","Голос персонажа Поппи Добринг из игры Hogwarts Legacy","Hogwarts Legacy","female","human","poppysweeting"],["Гоблин В","Голос персонажа Гоблин В из игры Hogwarts Legacy","Hogwarts Legacy","male","human","generic_goblin_c"],["Дина Гекат","Голос персонажа Дина Гекат из игры Hogwarts Legacy","Hogwarts Legacy","female","human","dinah_hecat"],["Эзоп Шарп","Голос персонажа Эзоп Шарп из игры Hogwarts Legacy","Hogwarts Legacy","male","human","aesop_sharp"],["Абрахам Ронен","Голос персонажа Абрахам Ронен из игры Hogwarts Legacy","Hogwarts Legacy","male","human","abraham_ronen"],["Саманта Дейл","Голос персонажа Саманта Дейл из игры Hogwarts Legacy","Hogwarts Legacy","female","human","samantha_dale"],["Сирона Райан","Голос персонажа Сирона Райан из игры Hogwarts Legacy","Hogwarts Legacy","female","human","sirona_ryan"],["Софрония Франклин","Голос персонажа Софрония Франклин из игры Hogwarts Legacy","Hogwarts Legacy","female","human","sophronia_franklin"],["Эверетт Клоптон","Голос персонажа Эверетт Клоптон из игры Hogwarts Legacy","Hogwarts Legacy","male","human","everett_clopton"],["Гоблин Б","Голос персонажа Гоблин Б из игры Hogwarts Legacy","Hogwarts Legacy","male","human","generic_goblin_b"],["Домовой эльф из святилища","Голос персонажа Домовой эльф из святилища из игры Hogwarts Legacy","Hogwarts Legacy","male","human","sanctuary_house_elf"],["Abaddon","Голос персонажа Abaddon из игры Dota 2","Dota 2","male","human","abaddon_dota_2"],["Achemist","Голос персонажа Achemist из игры Dota 2","Dota 2","male","human","alchemist_dota_2"],["Anti-Mage","Голос персонажа Anti-Mage из игры Dota 2","Dota 2","male","human","anti-mage_dota_2"],["Arc Warden","Голос персонажа Arc Warden из игры Dota 2","Dota 2","male","human","arc_warden_dota_2"],["Batrider","Голос персонажа Batrider из игры Dota 2","Dota 2","male","human","batrider_dota_2"],["Bloodseeker","Голос персонажа Bloodseeker из игры Dota 2","Dota 2","male","human","bloodseeker_dota_2"],["Bounty Hunter","Голос персонажа Bounty Hunter из игры Dota 2","Dota 2","male","human","bounty_hunter_dota_2"],["Bristleback","Голос персонажа Bristleback из игры Dota 2","Dota 2","male","human","bristleback_dota_2"],["Broodmother","Голос персонажа Broodmother из игры Dota 2","Dota 2","female","human","broodmother_dota_2"],["Centaur Warrunner","Голос персонажа Centaur Warrunner из игры Dota 2","Dota 2","male","human","centaur_warrunner_dota_2"],["Clinkz","Голос персонажа Clinkz из игры Dota 2","Dota 2","male","human","clinkz_dota_2"],["Clockwerk","Голос персонажа Clockwerk из игры Dota 2","Dota 2","male","human","clockwerk_dota_2"],["Crystal Maiden","Голос персонажа Crystal Maiden из игры Dota 2","Dota 2","female","human","crystal_maiden_dota_2"],["Dazzle","Голос персонажа Dazzle из игры Dota 2","Dota 2","male","human","dazzle_dota_2"],["Disruptor","Голос персонажа Disruptor из игры Dota 2","Dota 2","male","human","disruptor_dota_2"],["Doom","Голос персонажа Doom из игры Dota 2","Dota 2","male","human","doom_dota_2"],["Dragon Knight","Голос персонажа Dragon Knight из игры Dota 2","Dota 2","male","human","dragon_knight_dota_2"],["Dragon Knight Dragon","Голос персонажа Dragon Knight Dragon из игры Dota 2","Dota 2","male","human","dragon_knight_dragon_dota_2"],["Drow Ranger","Голос персонажа Drow Ranger из игры Dota 2","Dota 2","female","human","drow_ranger_dota_2"],["Earthshaker","Голос персонажа Earthshaker из игры Dota 2","Dota 2","male","human","earthshaker_dota_2"],["Ember Spirit","Голос персонажа Ember Spirit из игры Dota 2","Dota 2","male","human","ember_spirit_dota_2"],["Enigma","Голос персонажа Enigma из игры Dota 2","Dota 2","male","human","enigma_dota_2"],["Gyrocopter","Голос персонажа Gyrocopter из игры Dota 2","Dota 2","male","human","gyrocopter_dota_2"],["Huskar","Голос персонажа Huskar из игры Dota 2","Dota 2","male","human","huskar_dota_2"],["Invoker","Голос персонажа Invoker из игры Dota 2","Dota 2","male","human","invoker_dota_2"],["Juggernaut","Голос персонажа Juggernaut из игры Dota 2","Dota 2","male","human","juggernaut_dota_2"],["Keeper Of The Light","Голос персонажа Keeper Of The Light из игры Dota 2","Dota 2","male","human","keeper_of_the_light_dota_2"],["Kunkka","Голос персонажа Kunkka из игры Dota 2","Dota 2","male","human","kunkka_dota_2"],["Legion Commander Demon","Голос персонажа Legion Commander Demon из игры Dota 2","Dota 2","female","human","legion_commander_demon_dota_2"],["Legion Commander","Голос персонажа Legion Commander из игры Dota 2","Dota 2","female","human","legion_commander_dota_2"],["Lich","Голос персонажа Lich из игры Dota 2","Dota 2","male","human","lich_dota_2"],["Lina","Голос персонажа Lina из игры Dota 2","Dota 2","female","human","lina_dota_2"],["Luna","Голос персонажа Luna из игры Dota 2","Dota 2","female","human","luna_dota_2"],["Lycan","Голос персонажа Lycan из игры Dota 2","Dota 2","male","human","lycan_dota_2"],["Lycan Wolf","Голос персонажа Lycan Wolf из игры Dota 2","Dota 2","male","human","lycan_wolf_dota_2"],["Meepo","Голос персонажа Meepo из игры Dota 2","Dota 2","male","human","meepo_dota_2"],["Mirana","Голос персонажа Mirana из игры Dota 2","Dota 2","female","human","mirana_dota_2"],["Monkey King Crown","Голос персонажа Monkey King Crown из игры Dota 2","Dota 2","male","human","monkey_king_crown_dota_2"],["Monkey King","Голос персонажа Monkey King из игры Dota 2","Dota 2","male","human","monkey_king_dota_2"],["Necrophos","Голос персонажа Necrophos из игры Dota 2","Dota 2","male","human","necrophos_dota_2"],["Nyx Assassin","Голос персонажа Nyx Assassin из игры Dota 2","Dota 2","male","human","nyx_assassin_dota_2"],["Omniknight","Голос персонажа Omniknight из игры Dota 2","Dota 2","male","human","omniknight_dota_2"],["Outworld Destroyer","Голос персонажа Outworld Destroyer из игры Dota 2","Dota 2","male","human","outworld_destroyer_dota_2"],["Phantom Assassin Arcana","Голос персонажа Phantom Assassin Arcana из игры Dota 2","Dota 2","female","human","phantom_assassin_arcana_dota_2"],["Phantom Assassin","Голос персонажа Phantom Assassin из игры Dota 2","Dota 2","female","human","phantom_assassin_dota_2"],["Phantom Lancer","Голос персонажа Phantom Lancer из игры Dota 2","Dota 2","male","human","phantom_lancer_dota_2"],["Pudge","Голос персонажа Pudge из игры Dota 2","Dota 2","male","human","pudge_dota_2"],["Queen Of Pain","Голос персонажа Queen Of Pain из игры Dota 2","Dota 2","female","human","queen_of_pain_dota_2"],["Razor","Голос персонажа Razor из игры Dota 2","Dota 2","male","human","razor_dota_2"],["Riki","Голос персонажа Riki из игры Dota 2","Dota 2","male","human","riki_dota_2"],["Rubick","Голос персонажа Rubick из игры Dota 2","Dota 2","male","human","rubick_dota_2"],["Sand King","Голос персонажа Sand King из игры Dota 2","Dota 2","male","human","sand_king_dota_2"],["Shadow Fiend","Голос персонажа Shadow Fiend из игры Dota 2","Dota 2","male","human","shadow_fiend_dota_2"],["Shadow Shaman","Голос персонажа Shadow Shaman из игры Dota 2","Dota 2","male","human","shadow_shaman_dota_2"],["Skywrath Mage","Голос персонажа Skywrath Mage из игры Dota 2","Dota 2","male","human","skywrath_mage_dota_2"],["Slardar","Голос персонажа Slardar из игры Dota 2","Dota 2","male","human","slardar_dota_2"],["Slark","Голос персонажа Slark из игры Dota 2","Dota 2","male","human","slark_dota_2"],["Spirit Breaker","Голос персонажа Spirit Breaker из игры Dota 2","Dota 2","male","human","spirit_breaker_dota_2"],["Storm Spirit","Голос персонажа Storm Spirit из игры Dota 2","Dota 2","male","human","storm_spirit_dota_2"],["Sven","Голос персонажа Sven из игры Dota 2","Dota 2","male","human","sven_dota_2"],["Templar Assassin","Голос персонажа Templar Assassin из игры Dota 2","Dota 2","female","human","templar_assassin_dota_2"],["Tidehunter","Голос персонажа Tidehunter из игры Dota 2","Dota 2","male","human","tidehunter_dota_2"],["Treant Protector","Голос персонажа Treant Protector из игры Dota 2","Dota 2","male","human","treant_protector_dota_2"],["Underlord","Голос персонажа Underlord из игры Dota 2","Dota 2","male","human","underlord_dota_2"],["Ursa","Голос персонажа Ursa из игры Dota 2","Dota 2","male","human","ursa_dota_2"],["Windranger","Голос персонажа Windranger из игры Dota 2","Dota 2","female","human","windranger_dota_2"],["Winter Wyvern","Голос персонажа Winter Wyvern из игры Dota 2","Dota 2","female","human","winter_wyvern_dota_2"],["Witch Doctor","Голос персонажа Witch Doctor из игры Dota 2","Dota 2","male","human","witch_doctor_dota_2"],["Wraith King","Голос персонажа Wraith King из игры Dota 2","Dota 2","male","human","wraith_king_dota_2"],["Zeus","Голос персонажа Zeus из игры Dota 2","Dota 2","male","human","zeus_dota_2"],["Мита","Голос персонажа Мита из игры MiSide","MiSide","female","human","mita"],["Сонная Мита","Голос персонажа Сонная Мита из игры MiSide","MiSide","female","human","mitadream"],["Мита Призрак","Голос персонажа Мита Призрак из игры MiSide","MiSide","female","human","mitaghost"],["Добрая Мита","Голос персонажа Добрая Мита из игры MiSide","MiSide","female","human","mitakind"],["Коротковолосая Мита","Голос персонажа Коротковолосая Мита из игры MiSide","MiSide","female","human","mitashorthairs"],["Культисты Хаоса","Голос юнита Культисты Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_cultists_dow"],["Космодесантники Хаоса","Голос юнита Космодесантники Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_dow"],["Лорд Хаоса","Голос юнита Лорд Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_lord_dow"],["Колдун Хаоса","Голос юнита Колдун Хаоса из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","chaos_marines_sorceror_dow"],["Архон Тёмных Эльдар","Голос юнита Архон Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_archon_dow"],["Мандрагор Тёмных Эльдар","Голос юнита Мандрагор Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_mandrake_dow"],["Воин Тёмных Эльдар","Голос юнита Воин Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","dark_eldar_warrior_dow"],["Ведьма Тёмных Эльдар","Голос юнита Ведьма Тёмных Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","dark_eldar_wych_dow"],["Стражи Эльдар","Голос юнита Стражи Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_dow"],["Провидец Эльдар","Голос юнита Провидец Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_farseer_dow"],["Огненный Дракон Эльдар","Голос юнита Огненный Дракон Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_fire_dragon_dow"],["Колдун Эльдар","Голос юнита Колдун Эльдар из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","eldar_warlock_dow"],["Ассасин Имперской Гвардии","Голос юнита Ассасин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_assassin_dow"],["Капитан Имперской Гвардии","Голос юнита Капитан Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_captain_dow"],["Комиссар Имперской Гвардии","Голос юнита Комиссар Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_commissar_dow"],["Техножрец Имперской Гвардии","Голос юнита Техножрец Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_enginseer_dow"],["Сержант Имперской Гвардии","Голос юнита Сержант Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_guardsman_sergeant_dow"],["Команда тяжёлого оружия Имперской Гвардии","Голос юнита Команда тяжёлого оружия Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_heavy_weapons_platoon_dow"],["Касркин Имперской Гвардии","Голос юнита Касркин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_karskin_dow"],["Огрин Имперской Гвардии","Голос юнита Огрин Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_ogryn_dow"],["Священник Имперской Гвардии","Голос юнита Священник Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_priest_dow"],["Псайкер Имперской Гвардии","Голос юнита Псайкер Имперской Гвардии из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","guard_psyker_dow"],["Бойзы Орков","Голос юнита Бойзы Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_dow"],["Флэш Гитз и Нобы Орков","Голос юнитов Флэш Гитз и Нобы Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_flashgitznobs_dow"],["Гретчины Орков","Голос юнита Гретчины Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_grots_dow"],["Варбосс Орков","Голос юнита Варбосс Орков из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","orks_warboss_dow"],["Сестры Битвы","Голос юнита Сестры Битвы из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","sisters_battle_sister_dow"],["Миссионер Сестёр Битвы","Голос юнита Миссионер Сестёр Битвы из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","sisters_missionary_dow"],["Космодесантники 2","Голос юнита Космодесантники 2 из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_2_dow"],["Капеллан Космодесантников","Голос юнита Капеллан Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_chaplain_dow"],["Космодесантники","Голос юнита Космодесантники из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_dow"],["Командир Сил Космодесантников","Голос юнита Командир Сил Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_force_commander_dow"],["Библиарий Космодесантников","Голос юнита Библиарий Космодесантников из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","space_marines_librarian_dow"],["Эфирный Тау","Голос юнита Эфирный Тау из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tau_ethereal_dow"],["Крууты Тау","Голос юнита Крууты Тау из игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tau_kroot_dow"],["Инструкторша DOW","Женский голос инструктора из туториала игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","female","human","tutorial_f_dow"],["Инструктор DOW","Мужской голос из туториала игры Warhammer 40,000: Dawn of War","Warhammer 40,000: Dawn of War","male","human","tutorial_m_dow"],["Кингпин","Голос Кингпина из игры Kingpin: Life of Crime","Kingpin: Life of Crime","male","human","kingpin"]];
+  function slBannedName(name,id){
+    const n=String(name==null?'':name).trim().toLowerCase();
+    const i=String(id==null?'':id).trim().toLowerCase();
+    return n==='старый бог'||n==='staryi-bog'||n==='staryi_bog'||
+      i==='staryi-bog'||i==='ntts-staryi-bog'||i==='staryi_bog'||i==='ntts-staryi_bog'||
+      i.includes('staryi-bog')||i.includes('staryi_bog');
+  }
+  function slEsc(v){
+    return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function slMapApiVoice(v,i){
+    const speakers=Array.isArray(v.speakers)?v.speakers:(v.speaker?[v.speaker]:[]);
+    const speaker=String(speakers[0]||'').trim();
+    if(!speaker)return null;
+    const source=String(v.source||'Media');
+    const gender=v.gender==='female'?'female':'male';
+    const silicon=v.voice_type==='silicon';
+    let cat;
+    if(source==='Media')cat=SL_VL_MEDIA_CATS[speaker]||'bloggers';
+    else if(silicon)cat='neural';
+    else cat='games';
+    const rawDesc=String(v.description||'').trim();
+    const desc=source==='Media'?(rawDesc||(gender==='female'?'Женский голос':'Мужской голос')):(gender==='female'?'Женский голос':'Мужской голос');
+    const pop=SL_VL_FEATURED_POP[speaker]||Math.max(1,180-i);
+    return {
+      id:'ntts-'+speaker,speaker,
+      name:String(v.name||speaker),
+      desc,
+      author:source==='Media'?'/N/TTS · Media':('/N/TTS · '+source),
+      source,gender,silicon,pop,cat
+    };
+  }
+  function slParseCatalog(d){
+    const voices=Array.isArray(d&&d.voices)?d.voices:(Array.isArray(d)?d:[]);
+    const out=[],seen=new Set();
+    voices.forEach((v,i)=>{
+      const m=slMapApiVoice(v,i);
+      if(m&&!slBannedName(m.name,m.id)&&!seen.has(m.speaker)){seen.add(m.speaker);out.push(m)}
+    });
+    return out;
+  }
+  let slCatalog=null,slCatalogPromise=null;
+  function slSeedCatalog(){
+    try{
+      const cached=JSON.parse(localStorage.getItem(SL_VL_CACHE_KEY)||'null');
+      if(Array.isArray(cached)&&cached.length){
+        const clean=cached.filter(x=>x&&x.speaker&&x.id&&!slBannedName(x.name,x.id));
+        if(clean.length)return clean;
+      }
+    }catch(_){}
+    return SL_API_SNAPSHOT.map((r,i)=>slMapApiVoice({
+      name:r[0],description:r[1],source:r[2],gender:r[3],voice_type:r[4],speakers:[r[5]]
+    },i)).filter(v=>v&&!slBannedName(v.name,v.id));
+  }
+  function slCatalogData(){
+    if(!slCatalog)slCatalog=slSeedCatalog();
+    return slCatalog;
+  }
+  function slLoadCatalog(){
+    if(slCatalogPromise)return slCatalogPromise;
+    slCatalogPromise=fetch(SL_VL_API_URL,{cache:'no-store'})
+      .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+      .then(d=>{
+        const list=slParseCatalog(d);
+        if(!list.length)throw new Error('Пустой список голосов');
+        slCatalog=list;
+        try{localStorage.setItem(SL_VL_CACHE_KEY,JSON.stringify(list))}catch(_){}
+        return list;
+      })
+      .catch(()=>null)
+      .finally(()=>{slCatalogPromise=null});
+    return slCatalogPromise;
+  }
+  function slReadState(){
+    const base={enabled:{},custom:[],settings:{defaultVoice:'random'}};
+    try{
+      const raw=localStorage.getItem(SL_VL_KEY);
+      if(!raw)return base;
+      const d=JSON.parse(raw)||{};
+      let changed=false;
+      const enabled={};
+      if(d.enabled&&typeof d.enabled==='object'){
+        for(const k of Object.keys(d.enabled)){
+          const kl=String(k).toLowerCase();
+          if(kl.includes('staryi-bog')||kl.includes('staryi_bog')||kl.includes('старый бог')){changed=true;continue}
+          enabled[k]=d.enabled[k];
+        }
+      }
+      const customRaw=Array.isArray(d.custom)?d.custom:[];
+      const custom=customRaw.filter(v=>{
+        const ok=!!v&&!slBannedName(v.name,v.id);
+        if(!ok)changed=true;
+        return ok;
+      });
+      const settings=(d.settings&&typeof d.settings==='object')?{...d.settings}:{defaultVoice:'random'};
+      if(slBannedName('',settings.defaultVoice)){settings.defaultVoice='random';changed=true}
+      const st={enabled,custom,settings};
+      if(changed){try{localStorage.setItem(SL_VL_KEY,JSON.stringify({...d,...st}))}catch(_){}}
+      return st;
+    }catch(_){return base}
+  }
+  function slAllVoices(){
+    const st=slReadState();
+    const seen=new Set(),out=[];
+    for(const v of [...(Array.isArray(st.custom)?st.custom:[]),...slCatalogData()]){
+      if(!v||slBannedName(v.name,v.id))continue;
+      const id=String(v.id||('ntts-'+v.speaker));
+      if(seen.has(id))continue;
+      seen.add(id);
+      out.push(v);
+    }
+    return out;
+  }
+  function slUsableVoices(){
+    const st=slReadState();
+    return slAllVoices().filter(v=>v&&v.speaker&&!slBannedName(v.name,v.id)&&st.enabled[v.id]!==false);
+  }
+  let slSelVoice=null,slVoicePop=null,slVoicePopAnchor=null,slPickerBound=false;
+  let slPreviewAudio=null,slPreviewId='';
+  function slSavedVoiceId(){
+    try{
+      const id=localStorage.getItem(SL_VOICE_ID_KEY)||'';
+      return slBannedName('',id)?'':id;
+    }catch(_){return ''}
+  }
+  function slSaveVoiceId(id){
+    try{
+      if(id&&!slBannedName('',id))localStorage.setItem(SL_VOICE_ID_KEY,id);
+      else localStorage.removeItem(SL_VOICE_ID_KEY);
+    }catch(_){}
+  }
+  function slCurrentVoice(){
+    const list=slUsableVoices();
+    if(!list.length){slSelVoice=null;return null}
+    let v=slSelVoice?list.find(x=>x.id===slSelVoice.id):null;
+    if(!v){
+      const saved=slSavedVoiceId();
+      if(saved)v=list.find(x=>x.id===saved);
+      if(!v){
+        const st=slReadState();
+        const dv=st.settings&&st.settings.defaultVoice;
+        if(dv&&dv!=='random')v=list.find(x=>x.id===dv);
+      }
+      if(!v){
+        for(const n of ['Шарлотта','Амина','Мана','Мориарти']){
+          v=list.find(x=>x.name===n);
+          if(v)break;
+        }
+      }
+      if(!v)v=list[0];
+    }
+    if(v){
+      slSelVoice=v;
+      slSaveVoiceId(v.id);
+    }
+    return v||null;
+  }
+  function slSyncVoiceBtn(){
+    const v=slCurrentVoice();
+    const nm=$('#ttsVoiceName');
+    if(nm)nm.textContent=v?v.name:'Нет доступных голосов';
+    const b=$('#ttsVoice');
+    if(b){
+      b.disabled=!v;
+      b.setAttribute('aria-expanded',slVoicePop?'true':'false');
+      b.title=v?('Голос: '+v.name):'Нет доступных голосов';
+    }
+    return v;
+  }
+  function slStopPreviewAudio(){
+    if(slPreviewAudio){
+      try{slPreviewAudio.pause()}catch(_){}
+      slPreviewAudio.onended=slPreviewAudio.onerror=null;
+      slPreviewAudio=null;
+    }
+    slPreviewId='';
+    if(slVoicePop)slVoicePop.querySelectorAll('[data-sl-play]').forEach(b=>b.classList.remove('playing'));
+  }
+  function slPreviewVoice(v){
+    if(!v||!v.speaker){toast('У этого голоса пока нет образца речи');return}
+    if(slPreviewId===v.id){slStopPreviewAudio();return}
+    slStopPreviewAudio();
+    const id=v.id;
+    slPreviewId=id;
+    if(slVoicePop)slVoicePop.querySelectorAll('[data-sl-play]').forEach(b=>b.classList.toggle('playing',b.getAttribute('data-sl-play')===id));
+    const text=('Привет! Это голос '+v.name+'.').slice(0,170);
+    nttsWithTimeout(nttsAudio(text,v.speaker),15000).then(url=>{
+      if(slPreviewId!==id)return;
+      const a=new Audio(url);
+      a.volume=0.85;
+      slPreviewAudio=a;
+      const done=()=>{
+        if(slPreviewAudio===a)slPreviewAudio=null;
+        if(slPreviewId===id)slPreviewId='';
+        if(slVoicePop)slVoicePop.querySelectorAll('[data-sl-play]').forEach(b=>b.classList.toggle('playing',b.getAttribute('data-sl-play')===slPreviewId));
+      };
+      a.onended=done;
+      a.onerror=done;
+      return a.play();
+    }).catch(err=>{
+      if(slPreviewId===id)slPreviewId='';
+      if(slVoicePop)slVoicePop.querySelectorAll('[data-sl-play]').forEach(b=>b.classList.remove('playing'));
+      toast('N/TTS: '+((err&&err.message)||'ошибка синтеза'));
+    });
+  }
+  function slPlaceVoicePop(){
+    if(!slVoicePop||!slVoicePopAnchor)return;
+    const r=slVoicePopAnchor.getBoundingClientRect();
+    const w=Math.max(260,Math.min(Math.round(r.width)||302,innerWidth-20));
+    slVoicePop.style.width=w+'px';
+    const h=slVoicePop.offsetHeight||300;
+    const left=Math.max(10,Math.min(r.left,innerWidth-w-10));
+    let top=r.bottom+4;
+    if(top+h>innerHeight-10)top=Math.max(10,r.top-h-4);
+    slVoicePop.style.left=Math.round(left)+'px';
+    slVoicePop.style.top=Math.round(top)+'px';
+  }
+  function slRenderVoicePop(q){
+    if(!slVoicePop)return;
+    const list=$('#ttsVoicePopList');
+    if(!list)return;
+    const query=String(q||'').trim().toLowerCase();
+    const all=slUsableVoices();
+    const cur=slCurrentVoice();
+    const out=query?all.filter(v=>`${v.name} ${v.desc||''} ${v.author||''} ${v.source||''} ${v.speaker||''} ${v.id}`.toLowerCase().includes(query)):all;
+    if(!out.length){
+      list.innerHTML='<div class="tts-vpop-empty">Ничего не найдено</div>';
+      slPlaceVoicePop();
+      return;
+    }
+    list.innerHTML=out.map(v=>{
+      const on=cur&&v.id===cur.id;
+      const source=String(v.source||v.author||'N/TTS').replace(/^\/N\/TTS · /,'');
+      return `<div class="tts-vrow${on?' on':''}" role="option" aria-selected="${on?'true':'false'}" tabindex="0" data-sl-voice="${slEsc(v.id)}">
+        <span class="tts-vrow-ic">${SL_IC.mic}</span>
+        <span class="tts-vrow-info"><span class="tts-vrow-name">${slEsc(v.name)}</span><span class="tts-vrow-meta">${slEsc(source)}</span></span>
+        <button type="button" class="tts-vrow-play${slPreviewId===v.id?' playing':''}" data-sl-play="${slEsc(v.id)}" title="Прослушать" aria-label="Прослушать голос «${slEsc(v.name)}»">${SL_IC.play}</button>
+        ${on?`<span class="tts-vrow-check">${SL_IC.check}</span>`:''}
+      </div>`;
+    }).join('');
+    slPlaceVoicePop();
+  }
+  function slPickVoice(id){
+    const v=slUsableVoices().find(x=>x.id===id);
+    if(!v||slBannedName(v.name,v.id))return;
+    slSelVoice=v;
+    slSaveVoiceId(v.id);
+    slSyncVoiceBtn();
+    slCloseVoicePop();
+    try{const m=$('#ttsMsg');if(m)m.focus()}catch(_){}
+  }
+  function slCloseVoicePop(){
+    if(!slVoicePop)return false;
+    try{slVoicePop.remove()}catch(_){}
+    slVoicePop=null;
+    slVoicePopAnchor=null;
+    const b=$('#ttsVoice');
+    if(b)b.setAttribute('aria-expanded','false');
+    slStopPreviewAudio();
+    return true;
+  }
+  function slOpenVoicePop(){
+    const anchor=$('#ttsVoice');
+    if(!anchor)return;
+    if(slVoicePop){slCloseVoicePop();return}
+    slStopPreviewAudio();
+    const pop=document.createElement('div');
+    pop.id='ttsVoicePop';
+    pop.className='tts-vpop';
+    pop.setAttribute('role','listbox');
+    pop.setAttribute('aria-label','Голос');
+    pop.style.visibility='hidden';
+    pop.innerHTML=`<div class="tts-vpop-search">${SL_IC.search}<input id="ttsVoiceSearch" type="search" placeholder="Поиск голоса..." autocomplete="off" spellcheck="false" aria-label="Поиск голоса"></div><div class="tts-vpop-list" id="ttsVoicePopList" role="listbox"></div>`;
+    document.body.appendChild(pop);
+    slVoicePop=pop;
+    slVoicePopAnchor=anchor;
+    anchor.setAttribute('aria-expanded','true');
+    const input=$('#ttsVoiceSearch',pop),list=$('#ttsVoicePopList',pop);
+    if(input){
+      input.addEventListener('input',()=>slRenderVoicePop(input.value));
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){
+          e.preventDefault();
+          const first=list&&list.querySelector('[data-sl-voice]');
+          if(first)slPickVoice(first.getAttribute('data-sl-voice'));
+        }else if(e.key==='ArrowDown'){
+          e.preventDefault();
+          const first=list&&list.querySelector('[data-sl-voice]');
+          if(first){try{first.focus()}catch(_){}}
+        }
+      });
+    }
+    if(list){
+      list.addEventListener('click',e=>{
+        const play=e.target.closest('[data-sl-play]');
+        if(play){
+          e.preventDefault();
+          e.stopPropagation();
+          const v=slUsableVoices().find(x=>x.id===play.getAttribute('data-sl-play'));
+          if(v)slPreviewVoice(v);
+          return;
+        }
+        const row=e.target.closest('[data-sl-voice]');
+        if(row)slPickVoice(row.getAttribute('data-sl-voice'));
+      });
+      list.addEventListener('keydown',e=>{
+        if(e.key!=='Enter'&&e.key!==' ')return;
+        if(e.target.closest('[data-sl-play]'))return;
+        const row=e.target.closest('[data-sl-voice]');
+        if(row){e.preventDefault();slPickVoice(row.getAttribute('data-sl-voice'))}
+      });
+    }
+    slRenderVoicePop('');
+    slPlaceVoicePop();
+    pop.style.visibility='visible';
+    slLoadCatalog().then(()=>{
+      if(!slVoicePop)return;
+      const inp=$('#ttsVoiceSearch');const q=inp?inp.value:'';
+      slRenderVoicePop(q);
+      slSyncVoiceBtn();
+    });
+    setTimeout(()=>{const i=$('#ttsVoiceSearch');if(i)try{i.focus()}catch(_){}},30);
+  }
+  function slInitVoicePicker(){
+    if(slPickerBound)return;
+    slPickerBound=true;
+    const b=$('#ttsVoice');
+    if(b)b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();slOpenVoicePop()});
+    document.addEventListener('pointerdown',e=>{
+      if(slVoicePop&&!slVoicePop.contains(e.target)&&!e.target.closest('#ttsVoice'))slCloseVoicePop();
+    },true);
+    window.addEventListener('resize',()=>slCloseVoicePop());
+    document.addEventListener('scroll',e=>{
+      if(slVoicePop&&!slVoicePop.contains(e.target))slCloseVoicePop();
+    },true);
+    slLoadCatalog().then(()=>slSyncVoiceBtn());
+    slSyncVoiceBtn();
+  }
+  function ttsCfgFor(voice,speaker){
+    const c=ttsVoiceCfg(voice,speaker);
+    if(c&&c.ntts)return Object.assign({},TTS_VOICE_MAP['Гоблин Б'],c);
+    return c||TTS_VOICE_MAP['Гоблин Б'];
+  }
+  function ttsVoiceCfg(voice,speaker){
+    const sp=String(speaker||'').trim();
+    if(sp&&!slBannedName('',sp))return {ntts:sp};
+    const v=String(voice||'').trim();
+    if(v&&TTS_VOICE_MAP[v])return TTS_VOICE_MAP[v];
+    const key=v.toLowerCase();
+    const cat=slCatalogData();
+    const hit=cat.find(x=>x&&(x.name===v||x.id===v||x.speaker===v||String(x.name||'').toLowerCase()===key||String(x.speaker||'').toLowerCase()===key));
+    if(hit&&hit.speaker&&!slBannedName(hit.name,hit.id))return {ntts:hit.speaker};
+    return TTS_VOICE_MAP['Гоблин Б'];
+  }
+
 // Прямой приём TTS из чата Twitch (IRC) в оверлее. Это убирает задержку
 // Supabase-функции: сообщение приходит в OBS почти сразу. Если прямой канал
 // недоступен, остаётся старый путь через broadcast функции.
@@ -1933,16 +2305,16 @@ function ttsStatus(t){
     el.textContent='[tts] '+t;
   }catch(_){}
 }
-function ttsAudioUrl(text,voice,rate){
-  const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
+function ttsAudioUrl(text,voice,rate,speaker){
+  const cfg=ttsCfgFor(voice,speaker);
   const r=Number(rate);
   const speed=Number.isFinite(r)&&r>=0.3&&r<=1.5?r:cfg.rate;
   return 'https://code.responsivevoice.org/getvoice.php?t='+encodeURIComponent(text)+
     '&tl='+encodeURIComponent(cfg.tl)+'&sv=g1&vn=&pitch='+cfg.pitch+'&rate='+speed+'&vol=1';
 }
 // запасной источник mp3: у него нет выбора тембра, но он стабильно отдаёт звук
-function ttsGoogleUrl(text,voice){
-  const cfg=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
+function ttsGoogleUrl(text,voice,speaker){
+  const cfg=ttsCfgFor(voice,speaker);
   return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+
     encodeURIComponent(cfg.tl.slice(0,2))+'&q='+encodeURIComponent(text);
 }
@@ -1968,10 +2340,10 @@ function nttsWithTimeout(p,ms){
 }
 function ttsWarmNext(){
   const n=ttsQueue[0];if(!n||n.pause)return;
-  const c=TTS_VOICE_MAP[n.voice]||TTS_VOICE_MAP['Гоблин Б'];
+  const c=ttsCfgFor(n.voice,n.speaker);
   try{
     if(c.ntts)nttsAudio(n.text,c.ntts).catch(()=>{});
-    else ttsPrefetch(ttsAudioUrl(n.text,n.voice,n.rate));
+    else ttsPrefetch(ttsAudioUrl(n.text,n.voice,n.rate,n.speaker));
   }catch(_){}
 }
 function ttsSkipLocal(){
@@ -2004,13 +2376,13 @@ function ttsPump(){
   const done=()=>{if(myJob!==ttsJob)return;ttsBusy=false;ttsPump()};
   ttsWarmNext();
   const want=num(job.rate,0,0.3,1.5)||0;
-  const cfg=TTS_VOICE_MAP[job.voice]||TTS_VOICE_MAP['Гоблин Б'];
+  const cfg=ttsCfgFor(job.voice,job.speaker);
   // Голоса персонажей: ждём готовый ogg от /N/TTS, при сбое — Google.
   if(cfg.ntts){
     const gRate=1;
     const fallback=()=>{
       if(gen!==ttsGen)return Promise.resolve();
-      return ttsPlayRace([{url:ttsGoogleUrl(job.text,job.voice),pbr:gRate}],job.vol,4500)
+      return ttsPlayRace([{url:ttsGoogleUrl(job.text,job.voice,job.speaker),pbr:gRate}],job.vol,4500)
         .then(ok=>{if(gen!==ttsGen)return;if(!ok)ttsFallback(job.text,job.voice,job.vol,job.rate)})
         .catch(()=>{});
     };
@@ -2021,7 +2393,7 @@ function ttsPump(){
       .finally(done);
     return;
   }
-  const rv=ttsAudioUrl(job.text,job.voice,want),g=ttsGoogleUrl(job.text,job.voice);
+  const rv=ttsAudioUrl(job.text,job.voice,want,job.speaker),g=ttsGoogleUrl(job.text,job.voice,job.speaker);
   // Google не умеет менять скорость в адресе, поэтому ему задаём playbackRate.
   const gRate=want||cfg.rate||0.62;
   ttsPrefetch(rv);
@@ -2045,14 +2417,15 @@ function playOverlayTTS(p){
   const rate=num(p.rate,0,0.3,1.5)||0;
   // Готовим текст: теги, ссылки, эмодзи; режем по предложениям, чтобы mp3 не
   // обрезался на лимите сервиса. [break]/[long-break] — паузы в очереди.
-  const cfgVoice=TTS_VOICE_MAP[voice]||TTS_VOICE_MAP['Гоблин Б'];
+  const speaker=String(p.speaker||'');
+  const cfgVoice=ttsCfgFor(voice,speaker);
   const maxLen=cfgVoice.ntts?150:180;
   const parts=ttsPrepareParts(raw,maxLen);
   if(!parts.length)return;
   parts.forEach(t=>{
     if(t.pause){ttsQueue.push({pause:t.pause});return}
-    ttsQueue.push({text:t.text,voice,vol,rate});
-    if(!cfgVoice.ntts)ttsPrefetch(ttsAudioUrl(t.text,voice,rate));
+    ttsQueue.push({text:t.text,voice,vol,rate,speaker:cfgVoice.ntts||''});
+    if(!cfgVoice.ntts)ttsPrefetch(ttsAudioUrl(t.text,voice,rate,cfgVoice.ntts||''));
   });
   ttsPump();
 }
@@ -3566,8 +3939,10 @@ if(ov){
   ttsSyncBtn();
   $('#aTts').onclick=()=>ttsOpen(TTS.hidden);
   $('#ttsX').onclick=()=>ttsOpen(false);
+  try{slInitVoicePicker()}catch(e){console.warn('[tts-voice]',e)}
   const ttsPv=$('#ttsPrev');if(ttsPv)ttsPv.onclick=()=>{
-    playOverlayTTS({text:'Привет! Так звучит выбранный голос.',voice:TTS_VOICE.value,vol:num(TTS_VOL.value,75,0,100)});
+    const v=slCurrentVoice();if(!v){toast('Нет доступных голосов');return}
+    playOverlayTTS({text:'Привет! Так звучит выбранный голос.',voice:v.name,speaker:v.speaker||'',vol:num(TTS_VOL.value,75,0,100)});
   };
   const ttsCtlId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   $('#ttsSkip')&&($('#ttsSkip').onclick=()=>{
@@ -3582,10 +3957,11 @@ if(ov){
   });
   $('#ttsSend').onclick=()=>{
     const msg=TTS_MSG.value.trim();if(!msg){toast('Введите текст');return}
-    const name=TTS_VOICE.value,vol=TTS_VOL.value,by=myLogin||'',rate=ttsRateVal(),auto=TTS_AUTO?TTS_AUTO.classList.contains('on'):true;
+    const v=slCurrentVoice();if(!v){toast('Нет доступных голосов');return}
+    const name=v.name,speaker=v.speaker||'',vol=TTS_VOL.value,by=myLogin||'',rate=ttsRateVal(),auto=TTS_AUTO?TTS_AUTO.classList.contains('on'):true;
     let sent=false;
-    if(!DEMO&&ch&&chReady){try{ch.send({type:'broadcast',event:'tts',payload:{text:msg,voice:name,vol:Number(vol),rate:rate,auto:auto,manual:true,author:by}});sent=true}catch(_){sent=false}}
-    if(!sent)ttsSpeak(msg,name,vol);
+    if(!DEMO&&ch&&chReady){try{ch.send({type:'broadcast',event:'tts',payload:{text:msg,voice:name,speaker:speaker,vol:Number(vol),rate:rate,auto:auto,manual:true,author:by}});sent=true}catch(_){sent=false}}
+    if(!sent){try{playOverlayTTS({text:msg,voice:name,speaker:speaker,vol:num(vol,80,0,100),rate:rate})}catch(_){ttsSpeak(msg,name,vol)}}
     ttsAddHistory(msg,name,vol+'%',by);
     TTS_MSG.value='';try{TTS_MSG.focus()}catch(_){}
     ttsSyncBtn();
@@ -5460,6 +5836,39 @@ html.ov body #rail,html.ov body #brand,html.ov body #scTopRow,html.ov body #tl,h
 html.ov,html.ov body{background:transparent!important;overflow:hidden!important}
 html.ov body #ovz{display:block!important}
 
+</style>
+
+<style id="tts-voice-picker-css">
+body #ttsMo #ttsVoice.tts-vbtn{position:relative!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;height:42px!important;padding:0 12px 0 14px!important;box-sizing:border-box!important;border:1px solid transparent!important;border-radius:10px!important;background-color:rgba(255,255,255,.075)!important;background-image:none!important;color:#fff!important;font:600 14px/1 Inter,sans-serif!important;text-align:left!important;cursor:pointer!important;outline:none!important;appearance:none!important;box-shadow:none!important;clip-path:none!important;text-transform:none!important;letter-spacing:0!important;margin:0!important;min-height:0!important}
+body #ttsMo #ttsVoice.tts-vbtn:hover{background-color:rgba(255,255,255,.115)!important}
+body #ttsMo #ttsVoice.tts-vbtn[aria-expanded="true"]{background-color:rgba(255,255,255,.13)!important;border-color:rgba(223,57,57,.55)!important}
+body #ttsMo #ttsVoice.tts-vbtn:disabled{opacity:.55!important;cursor:default!important}
+body #ttsMo #ttsVoice.tts-vbtn .tts-vname{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;line-height:1.2!important}
+body #ttsMo #ttsVoice.tts-vbtn .tts-vcaret{flex:none!important;width:14px!important;height:14px!important;color:#bdbdc1!important;transition:transform .15s!important}
+body #ttsMo #ttsVoice.tts-vbtn[aria-expanded="true"] .tts-vcaret{transform:rotate(180deg)!important}
+#ttsVoicePop{position:fixed!important;z-index:400!important;display:flex!important;flex-direction:column!important;max-height:min(340px,calc(100vh - 20px))!important;background:rgba(40,40,43,.98)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)!important;overflow:hidden!important;pointer-events:auto!important;box-sizing:border-box!important;font-family:Inter,Manrope,sans-serif!important;color:#f2f2f3!important;padding:0!important}
+#ttsVoicePop .tts-vpop-search{display:flex!important;align-items:center!important;gap:8px!important;flex:none!important;padding:9px 10px!important;border-bottom:1px solid rgba(255,255,255,.08)!important;background:rgba(255,255,255,.03)!important;box-sizing:border-box!important}
+#ttsVoicePop .tts-vpop-search svg{flex:none!important;width:16px!important;height:16px!important;color:#8f8f98!important}
+#ttsVoicePop .tts-vpop-search input{flex:1!important;min-width:0!important;height:28px!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;background:transparent!important;color:#f2f2f3!important;font:500 13px/28px Inter,sans-serif!important;box-shadow:none!important}
+#ttsVoicePop .tts-vpop-search input::placeholder{color:#77777f!important}
+#ttsVoicePop .tts-vpop-list{flex:1!important;min-height:0!important;overflow-y:auto!important;padding:5px!important;display:flex!important;flex-direction:column!important;gap:1px!important;box-sizing:border-box!important;scrollbar-width:thin!important;scrollbar-color:#555558 transparent!important}
+#ttsVoicePop .tts-vrow{display:flex!important;align-items:center!important;gap:8px!important;min-height:38px!important;padding:5px 6px 5px 8px!important;border-radius:8px!important;cursor:pointer!important;outline:none!important;min-width:0!important;box-sizing:border-box!important;background:transparent!important;border:0!important;box-shadow:none!important;clip-path:none!important}
+#ttsVoicePop .tts-vrow:hover,#ttsVoicePop .tts-vrow:focus-visible{background:rgba(255,255,255,.08)!important}
+#ttsVoicePop .tts-vrow.on{background:rgba(223,57,57,.16)!important}
+#ttsVoicePop .tts-vrow-ic{flex:none!important;width:24px!important;height:24px!important;display:grid!important;place-items:center!important;border-radius:7px!important;background:rgba(255,255,255,.07)!important;color:#cfcfd4!important}
+#ttsVoicePop .tts-vrow-ic svg{width:14px!important;height:14px!important}
+#ttsVoicePop .tts-vrow-info{flex:1!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:1px!important}
+#ttsVoicePop .tts-vrow-name{font:600 13px/1.25 Inter,sans-serif!important;color:#f2f2f3!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ttsVoicePop .tts-vrow-meta{font:500 10.5px/1.2 Inter,sans-serif!important;color:#8c8c94!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#ttsVoicePop .tts-vrow-play{flex:none!important;width:26px!important;height:26px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.06)!important;color:#d8d8dc!important;cursor:pointer!important;box-shadow:none!important;clip-path:none!important}
+#ttsVoicePop .tts-vrow-play:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+#ttsVoicePop .tts-vrow-play.playing{background:#df3939!important;color:#fff!important}
+#ttsVoicePop .tts-vrow-play svg{width:12px!important;height:12px!important}
+#ttsVoicePop .tts-vrow-check{flex:none!important;width:16px!important;height:16px!important;color:#ff5a5a!important;display:grid!important;place-items:center!important}
+#ttsVoicePop .tts-vrow-check svg{width:16px!important;height:16px!important}
+#ttsVoicePop .tts-vpop-empty{padding:22px 12px!important;text-align:center!important;font:500 12px/1.4 Inter,sans-serif!important;color:#888890!important}
+body.ed.mosaic-site .tts-mo,body.ed.mosaic-site .mo.tts-mo{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important}
+body.ed.mosaic-site .tts-mo .tts-md{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(33,33,35,.94)!important}
 </style>
 
 </body>
