@@ -2957,11 +2957,15 @@ function loop(now){
   if(!loopRunning)return;
   for(let j=0;j<els.length;j++){
     const el=els[j],t=el._t;if(!t)continue;
-    // без сглаживания/задержек: элемент сразу в целевой позиции, масштабе и повороте
-    el._cx=t.x;el._cy=t.y;el._cs=t.s;el._cr=t.rot||0;
-    const tr='translate('+el._cx+'px,'+el._cy+'px) rotate('+el._cr+'deg) scale('+(el._cs*(t.flipX?-1:1))+','+(el._cs*(t.flipY?-1:1))+')';
-    if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
-    if(!ov&&t.id===sel){const hs=(1/(view.k*t.s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
+    // без сглаживания/задержек: transform пересчитываем только изменившимся элементам
+    const rot=t.rot||0,s=t.s;
+    if(el._lx!==t.x||el._ly!==t.y||el._ls!==s||el._lr!==rot||el._lfx!==t.flipX||el._lfy!==t.flipY){
+      el._lx=t.x;el._ly=t.y;el._ls=s;el._lr=rot;el._lfx=t.flipX;el._lfy=t.flipY;
+      el._cx=t.x;el._cy=t.y;el._cs=s;el._cr=rot;
+      const tr='translate('+t.x+'px,'+t.y+'px) rotate('+rot+'deg) scale('+(s*(t.flipX?-1:1))+','+(s*(t.flipY?-1:1))+')';
+      if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
+    }
+    if(!ov&&t.id===sel){const hs=(1/(view.k*s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
     if(t.type==='widget'&&(!el._wt||now-el._wt>200)){el._wt=now;const v=fmt(t.t0);if(el.firstChild.textContent!==v)el.firstChild.textContent=v}
     if(t.type==='give'&&(!el._gt||now-el._gt>300)){el._gt=now;giveTimer(el)}
   }
@@ -3041,7 +3045,7 @@ if(ov){
   const vpRect=()=>vp.getBoundingClientRect();
   const screenToWorld=(cx,cy)=>{const r=vpRect();return {x:(cx-r.left-view.x)/view.k,y:(cy-r.top-view.y)/view.k}};
   const worldToScreen=(x,y)=>{const r=vpRect();return {x:r.left+view.x+x*view.k,y:r.top+view.y+y*view.k}};
-  let bgOn=false,myLogin='',drag=null,modOf={},userView=false;
+  let bgOn=false,myLogin='',drag=null,dragCls=[],modOf={},userView=false;
   const hist=mkHist(50);
   const mkEl=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const setBtn=(el,icon,label)=>{const k=icon+'|'+label;if(el._k===k)return;el._k=k;el.innerHTML=ico(icon)+'<span>'+label+'</span>'};
@@ -4045,8 +4049,10 @@ if(ov){
     world.querySelectorAll('.it').forEach(el=>{const q=el.getBoundingClientRect();if(q.right>=l&&q.left<=r&&q.bottom>=t&&q.top<=b)ids.push(el.dataset.id)});
     if(ids.length)selectMany(ids);else select(null);
   }
+  const markDrag=ids=>{clearDrag();ids.forEach(id=>{const el=world.querySelector('[data-id="'+id+'"]');if(el){el.classList.add('dragging');dragCls.push(el)}})};
+  const clearDrag=()=>{if(dragCls.length){dragCls.forEach(el=>el.classList.remove('dragging'));dragCls=[]}};
   function finishDrag(){
-    if(!drag)return;const d=drag;drag=null;dragFast=false;vp.classList.remove('pan');setMoving(false);
+    if(!drag)return;const d=drag;drag=null;clearDrag();dragFast=false;vp.classList.remove('pan');setMoving(false);
     if(d.m==='marquee'){mqHide();pickMarquee(d.sx,d.sy,d.cx,d.cy);return}
     if(d.m==='rs'){const it=d.it;it.x=Math.round(it.x);it.y=Math.round(it.y);it.s=Math.round(it.s*100)/100;
       if(it.type==='web'||it.type==='twitch'){it.w=Math.round(it.w);it.h=Math.round(it.h)}
@@ -4084,16 +4090,17 @@ if(ov){
           drag={m:'crop',d:hd.dataset.d,it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,os:it.s,fw:n._fw,fh:n._fh,ocx:num(it.cx,0,0,1),ocy:num(it.cy,0,0,1),ocw:num(it.cw,1,.02,1),och:num(it.ch,1,.02,1),pre:pre()};
         else
           drag={m:'rs',d:hd.dataset.d,it,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,os:it.s,ow:it.w,oh:it.h,bw:n.offsetWidth,bh:n.offsetHeight,pre:pre()};
+        markDrag([it.id]);
       }return}
     const rh=middle?null:e.target.closest('.rh');
     if(rh){const e2=rh.closest('.it'),it=e2&&items.find(i=>i.id===e2.dataset.id);if(!it)return;dragFast=false;
       if(!it.locked){const a=worldToScreen(it.x,it.y),ax=a.x,ay=a.y;
-        drag={m:'rot',it,ax,ay,a0:Math.atan2(e.clientY-ay,e.clientX-ax),or:it.rot||0,pre:pre()}}
+        drag={m:'rot',it,ax,ay,a0:Math.atan2(e.clientY-ay,e.clientX-ax),or:it.rot||0,pre:pre()};markDrag([it.id])}
       return}
     const el=middle?null:e.target.closest('.it');
     if(el){const it=items.find(i=>i.id===el.dataset.id);if(!it)return;if(!isSel(it.id))select(it.id);
       if(!it.locked){dragFast=true;const group=items.filter(i=>isSel(i.id)).map(o=>({it:o,x:o.x,y:o.y}));
-        drag={m:'item',it,group,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,pre:pre()}}}
+        drag={m:'item',it,group,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,pre:pre()};markDrag(group.map(g=>g.it.id))}}
     else if(middle||e.pointerType!=='mouse'){if(!middle&&sel)select(null);dragFast=false;drag={m:'pan',sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y};vp.classList.add('pan');setMoving(true)}
     else{if(sel)select(null);dragFast=false;drag={m:'marquee',sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY};mqShow(e.clientX,e.clientY,e.clientX,e.clientY)}
   });
@@ -5869,6 +5876,46 @@ body #ttsMo #ttsVoice.tts-vbtn[aria-expanded="true"] .tts-vcaret{transform:rotat
 #ttsVoicePop .tts-vpop-empty{padding:22px 12px!important;text-align:center!important;font:500 12px/1.4 Inter,sans-serif!important;color:#888890!important}
 body.ed.mosaic-site .tts-mo,body.ed.mosaic-site .mo.tts-mo{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important}
 body.ed.mosaic-site .tts-mo .tts-md{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(33,33,35,.94)!important}
+
+/* ===== performance: no backdrop blur over the canvas in editor =====
+   Blurred fixed panels are recomputed on every drag/zoom frame and make the scene lag.
+   Keep the same look with slightly denser translucent backgrounds. */
+body.ed #rail,body.ed #top,body.ed #tl .scpill,body.ed #bar,body.ed #panel,body.ed .scpanel,
+body.ed #dbar,body.ed .tts-md,body.ed #zm,body.ed #tl #menuB,body.ed #zw #helpB,body.ed #zw #aCur,
+body.ed #ctx,body.ed #ctx .sub,body.ed #toast,body.ed #scChatP,body.ed #scWsPop,body.ed #scWidgetsP,
+body.ed #scMixP,body.ed #scLeft,body.ed .sc-side,body.ed .cur-card,body.ed .cur-mo,body.ed .mo,
+body.ed #mn,body.ed .md,body.ed dialog,body.ed .acard,body.ed .tts-mo,body.ed #scPrev,body.ed #tCard,body.ed #cpC,
+body.ed.mosaic-site #rail,body.ed.mosaic-site #top,body.ed.mosaic-site #tl .scpill,body.ed.mosaic-site #bar,
+body.ed.mosaic-site #panel,body.ed.mosaic-site .scpanel,body.ed.mosaic-site #dbar,body.ed.mosaic-site .tts-md,
+body.ed.mosaic-site #zm,body.ed.mosaic-site #tl #menuB,body.ed.mosaic-site #zw #helpB,body.ed.mosaic-site #zw #aCur,
+body.ed.mosaic-site #ctx,body.ed.mosaic-site #ctx .sub,body.ed.mosaic-site #toast,body.ed.mosaic-site #scChatP,
+body.ed.mosaic-site #scWsPop,body.ed.mosaic-site #scWidgetsP,body.ed.mosaic-site #scMixP,body.ed.mosaic-site #scLeft,
+body.ed.mosaic-site .sc-side,body.ed.mosaic-site .cur-card,body.ed.mosaic-site .cur-mo,body.ed.mosaic-site .mo,
+body.ed.mosaic-site #mn,body.ed.mosaic-site .md,body.ed.mosaic-site dialog,body.ed.mosaic-site .acard,
+body.ed.mosaic-site .tts-mo,body.ed.mosaic-site #scPrev,body.ed.mosaic-site #tCard,body.ed.mosaic-site #cpC{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body.ed.mosaic-site #rail{background-color:rgba(21,21,23,.97)!important}
+body.ed.mosaic-site #top,body.ed.mosaic-site #tl .scpill,body.ed.mosaic-site #bar,body.ed.mosaic-site #panel,
+body.ed.mosaic-site .scpanel,body.ed.mosaic-site #dbar,body.ed.mosaic-site #zm,body.ed.mosaic-site #scChatP{
+  background-color:rgba(26,26,28,.94)!important;
+}
+body.ed.mosaic-site #tl #menuB,body.ed.mosaic-site #zw #helpB,body.ed.mosaic-site #zw #aCur{
+  background-color:rgba(28,28,30,.94)!important;
+}
+body.ed.mosaic-site #scLeft{background-color:rgba(20,20,22,.98)!important}
+body.ed.mosaic-site #scWsPop{background-color:rgba(20,20,22,.96)!important}
+body.ed.mosaic-site #scWidgetsP.sc-side{background-color:rgba(15,15,17,.96)!important}
+body.ed.mosaic-site #scMixP{background-color:rgba(22,22,24,.96)!important}
+body.ed.mosaic-site #ctx,body.ed.mosaic-site #ctx .sub{background-color:rgba(22,23,22,.97)!important}
+body.ed.mosaic-site #toast{background-color:rgba(30,30,32,.96)!important}
+body.ed.mosaic-site .md,body.ed.mosaic-site dialog,body.ed.mosaic-site .cur-card,body.ed.mosaic-site .acard,
+body.ed.mosaic-site #mn,body.ed.mosaic-site #cpC,body.ed.mosaic-site #tCard{
+  background-color:rgba(20,20,22,.96)!important;
+}
+body.ed.mosaic-site .mo,body.ed.mosaic-site .cur-mo{background-color:rgba(8,8,9,.58)!important}
+body.ed .it.dragging{will-change:transform}
 </style>
 
 </body>
