@@ -61,8 +61,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:po
 #mn{position:relative;overflow:auto;background:radial-gradient(ellipse 70% 38% at 50% -8%,rgba(223,57,57,.22),transparent 70%),var(--bg)}
 .mh{display:none;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ln)}.mh button{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--s1)}
 #bd{display:none}
-#stf{display:none;flex:1;min-height:0;width:100%;border:0;background:var(--bg)}
-#mn.st{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}#mn.st #pg{display:none}#mn.st #stf{display:block}
+#mn.st{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}#mn.st #pg{display:none}
 #pg{max-width:984px;margin:0 auto;padding:32px 24px 64px;min-width:0}
 h1{margin:0 0 24px;font:500 20px/28px Manrope,sans-serif}h1 b{font-weight:600}h1 span{color:var(--t2)}
 h3.sh{display:flex;align-items:baseline;gap:8px;margin:40px 0 4px;font:600 16px/24px Manrope,sans-serif}.cnt{font-weight:500;font-size:13px;color:var(--t3)}.cnt.bump{animation:bump var(--d-base) var(--e)}
@@ -690,7 +689,7 @@ body.ove-mode .toasts { bottom: 96px; }
 }
 .ove-canvas.zanim { transition: transform .22s var(--ease); }
 .ove-ink { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
-.ove.brush-on .ove-workspace { cursor: crosshair; }
+.ove.brush-on .ove-workspace { cursor: default; }
 .ove.brush-on .ove-workspace.grabbing { cursor: grabbing; }
 .ove.brush-on .ove-el { pointer-events: none; }
 
@@ -1483,7 +1482,7 @@ body.ove-mode #app{visibility:hidden}
 </div>
 </aside>
 <div id="bd"></div>
-<main id="mn"><div class="mh"><button id="burger" type="button" aria-expanded="false" aria-controls="sb" aria-label="Открыть меню"><i data-ic="menu"></i>Меню</button><b>Stream Overlay</b></div><div id="pg" aria-live="polite"></div><iframe id="stf" title="Студия оверлея" allow="clipboard-write; fullscreen" referrerpolicy="same-origin"></iframe></main>
+<main id="mn"><div class="mh"><button id="burger" type="button" aria-expanded="false" aria-controls="sb" aria-label="Открыть меню"><i data-ic="menu"></i>Меню</button><b>Stream Overlay</b></div><div id="pg" aria-live="polite"></div></main>
 </div>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -1904,10 +1903,11 @@ function setNv(o){
 const TITLES={home:'Панель · Stream Overlay',links:'Ссылки для OBS · Stream Overlay',bot:'Чат-бот · Stream Overlay',settings:'Настройки · Stream Overlay',widgets:'TTS · Stream Overlay'};
 const SBK='hs-sbc';let stAuto=false;
 function setSbc(c,keep){document.body.classList.toggle('sbc',c);const b=$('#sbc');if(b){b.title=c?'Развернуть меню':'Свернуть меню';b.setAttribute('aria-label',b.title)}if(!keep)try{localStorage.setItem(SBK,c?'1':'0')}catch(e){}}
-let stKey='';
+let stKey='',pendingStudioCmd='';
 const embedUrl=u=>u+(u.includes('?')?'&':'?')+'embed=1';
-function openStudio(s,add){
+function openStudio(s,add,cmd){
   if(s&&!canStudio(s)){toast('Автор канала не дал доступ к студии');return}
+  if(cmd)pendingStudioCmd=cmd;
   if(location.hash!=='#studio')location.hash='#studio';else route(true);
 }
 function route(still){
@@ -1919,6 +1919,7 @@ function route(still){
   if(stOn&&!stAuto){stAuto=true;try{if(localStorage.getItem(SBK)===null)setSbc(true,true)}catch(e){}}
   if(stOn){
     if(!oveRoot())oveEnterStudio();
+    if(pendingStudioCmd){const cmd=pendingStudioCmd;pendingStudioCmd='';requestAnimationFrame(()=>{if(oveRoot())oveRunLegacyCommand(cmd)});}
     $$('[data-r]').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-current')});
     ns.classList.add('on');ns.setAttribute('aria-current','page');document.title=(oveActive()?oveActive().name+' — студия':'Студия')+' · Stream Overlay';
     if(document.body.classList.contains('nv'))setNv(false);
@@ -2209,10 +2210,13 @@ const ttsIconT = (n, s = 20, cls = '') => {
       if (!raw) { vlState = base; return vlState; }
       const d = JSON.parse(raw) || {};
       const s = d.settings || {};
+      const enabled = d.enabled && typeof d.enabled === 'object' ? { ...d.enabled } : {};
+      delete enabled['staryi-bog'];
+      const keepCustom = v => !!v && v.id !== 'staryi-bog' && String(v.name || '').trim().toLowerCase() !== 'старый бог';
       vlState = {
-        enabled: d.enabled && typeof d.enabled === 'object' ? d.enabled : {},
+        enabled,
         // демо-голос «Старый бог» больше не нужен — вычищаем его и из старых сохранений
-        custom: Array.isArray(d.custom) ? d.custom.filter(v => v && v.id !== 'staryi-bog') : base.custom,
+        custom: Array.isArray(d.custom) ? d.custom.filter(keepCustom) : base.custom,
         settings: {
           ...base.settings, ...s,
           autoRoles: { ...base.settings.autoRoles, ...(s.autoRoles || {}) },
@@ -2232,6 +2236,8 @@ const ttsIconT = (n, s = 20, cls = '') => {
     } catch (_) {
       vlState = base;
     }
+    // сразу сохраняем очищенное состояние, чтобы удалённый голос не оставался в localStorage
+    try { if (localStorage.getItem(VL_STORAGE_KEY)) localStorage.setItem(VL_STORAGE_KEY, JSON.stringify(vlState)); } catch (_) {}
     return vlState;
   }
 
@@ -3097,6 +3103,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') ttsClosePopo
 window.addEventListener('resize', ttsClosePopover);
 
 function main(){
+  try{vlGetState()}catch(e){}
   try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce'}})}catch(e){}
   $$('[data-ic]').forEach(e=>{e.innerHTML=ico(e.dataset.ic,+e.dataset.s||18);e.style.display='inline-flex'});
   $('#selI').innerHTML=ico('updown',16);$('#selI').style.display='inline-flex';
@@ -3140,16 +3147,12 @@ function main(){
   addEventListener('hashchange',()=>route(false));
   try{if(localStorage.getItem(SBK)==='1')setSbc(true,true)}catch(e){}
   $('#sbc').addEventListener('click',e=>{e.stopPropagation();setSbc(!document.body.classList.contains('sbc'))});
-  $('#sb').addEventListener('click',e=>{const l=e.target.closest('a[data-sc]');if(!l)return;e.preventDefault();const w=$('#stf').contentWindow;if(w)w.postMessage({type:'so-cmd',cmd:l.dataset.sc},location.origin);setNv(false)});
-  /* Студия открывается внутри панели (iframe), без перехода на другую страницу */
+  $('#sb').addEventListener('click',e=>{const l=e.target.closest('a[data-sc]');if(!l)return;e.preventDefault();setNv(false);openStudio('','',l.dataset.sc)});
+  /* Студия открывается внутри панели, без перехода на другую страницу */
   document.addEventListener('click',e=>{
     const l=e.target.closest('a[href^="studio.html"]');if(!l||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
     const q=new URL(l.href).searchParams;if(q.has('o')||q.has('demo')||q.has('next'))return;
     e.preventDefault();openStudio(q.get('s')||'',q.get('add')||'');
-  });
-  addEventListener('message',e=>{
-    if(e.origin!==location.origin||e.source!==$('#stf').contentWindow)return;
-    if(e.data&&e.data.type==='so-nav')location.hash='#home';
   });
   if(window.__TAURI_INTERNALS__)$('#dl').style.display='none';
   $('#out').addEventListener('click',e=>logout(e.currentTarget));
@@ -3369,6 +3372,7 @@ function main(){
     oveState.tts.history.forEach(h => {
       if (oveBanned(h.voice, h.voiceId)) { h.voice = ''; h.voiceId = ''; }
     });
+    oveSaveNow();
   }
   function oveSaveNow() {
     clearTimeout(oveSaveTimer); oveSaveTimer = 0;
@@ -4691,6 +4695,12 @@ function main(){
     toast(`Элемент «${nm}» удалён`);
   }
 
+  function oveRunLegacyCommand(cmd) {
+    if (!oveRoot()) return;
+    const map = { ws: '#oveOverlayBtn', layers: '#oveLayerBtn', link: '#oveObsBtn', fit: '#ovePreviewBtn' };
+    const target = map[cmd] && $(map[cmd]);
+    if (target) target.click();
+  }
   function oveEnterStudio() {
     if (oveRoot()) { oveSyncHeader(); return; }
     oveLoadState();
