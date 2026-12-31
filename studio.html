@@ -1506,7 +1506,7 @@ function mkHist(max){
 /*PURE:end*/
 
 let items=[],sel=null,view={x:322,y:303,k:.4},bc=null,ch=null,chReady=false,sess=null,myKey='';
-let loopId=0,loopRunning=false;
+let loopId=0,loopRunning=false,loopTimer=0;
 let dragFast=false,multi=new Set();
 try{bc=new BroadcastChannel('hs-scene')}catch(e){}
 const base={ak:'all',ad:6,av:.6,w:800,h:450,mute:'true',url:'',channel:'',rot:0,op:1,font:'Manrope',weight:800,stroke:0,strokeC:'#000000',glow:0,radius:0,anim:'',fx:'fade',dur:450,s:1,visible:true,locked:false,lw:6,pt:[],cx:0,cy:0,cw:1,ch:1,name:'',flipX:false,flipY:false};
@@ -1662,13 +1662,14 @@ function onMsg(e,p){
   if(!ov||!p)return;
   if(e==='scene'){lastLive=Date.now();items=clean(p);sync($('#ovz'))}
   else if(e==='refresh'){if(keyed)queueFetch()}
-  else if(e==='pos'){lastLive=Date.now();const it=items.find(i=>i.id===p.id);if(it){it.x=num(p.x,it.x,-20000,20000);it.y=num(p.y,it.y,-20000,20000)}}
+  else if(e==='pos'){lastLive=Date.now();const it=items.find(i=>i.id===p.id);if(it){it.x=num(p.x,it.x,-20000,20000);it.y=num(p.y,it.y,-20000,20000);paintBy(it.id)}}
   else if(e==='geo'){lastLive=Date.now();const it=items.find(i=>i.id===p.id);if(it){
     it.x=num(p.x,it.x,-20000,20000);it.y=num(p.y,it.y,-20000,20000);it.s=num(p.s,it.s,.05,20);
     let need=false;
     if(p.cw!=null){it.cx=num(p.cx,it.cx||0,0,1);it.cy=num(p.cy,it.cy||0,0,1);it.cw=num(p.cw,it.cw||1,.02,1);it.ch=num(p.ch,it.ch||1,.02,1);need=true}
     if(it.type==='web'||it.type==='twitch'){it.w=num(p.w,it.w,60,4000);it.h=num(p.h,it.h,40,4000);need=true}
-    if(need){const el=$('#ovz').querySelector('[data-id="'+it.id+'"]');if(el)fill(el,it)}}}
+    if(need){const el=ovQuery(it.id);if(el)fill(el,it)}
+    paintBy(it.id)}}
   else if(e==='cur'){lastLive=Date.now();curShow(p)}
   else if(e==='alert'){fireAlert(p)}
   else if(e==='tts'){ttsSay(p)}
@@ -2949,8 +2950,11 @@ function giveTimer(el){
     const lb=num.querySelector('.give-lbl');const pl=givePlural(cnt);if(lb&&lb.textContent!==pl)lb.textContent=pl;
   }
 }
+function ovQuery(id){const z=document.getElementById('ovz');return z?z.querySelector('[data-id="'+id+'"]'):null}
+function paintBy(id){if(!ov)return;const el=ovQuery(id);if(el)paintItem(el,Date.now())}
 async function fetchGive(){
   if(DEMO||!keyed)return;
+  if(!els.some(el=>el._t&&el._t.type==='give'))return;
   try{
     const r=await ovRpc('get_overlay_give',{k:OKEY});
     if(r.error)return;
@@ -3120,28 +3124,32 @@ function sync(c){
   });
   Object.values(have).forEach(e=>{e._t=null;e.remove()});
   els=[...c.children].filter(e=>e.classList.contains('it'));
+  if(ov){const now=Date.now();for(let j=0;j<els.length;j++)paintItem(els[j],now)}
 }
 const fmt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
+// Один элемент: transform только при изменении, таймеры не чаще 200–300 мс
+function paintItem(el,now){
+  const t=el&&el._t;if(!t)return;
+  const rot=t.rot||0,s=t.s;
+  if(el._lx!==t.x||el._ly!==t.y||el._ls!==s||el._lr!==rot||el._lfx!==t.flipX||el._lfy!==t.flipY){
+    el._lx=t.x;el._ly=t.y;el._ls=s;el._lr=rot;el._lfx=t.flipX;el._lfy=t.flipY;
+    el._cx=t.x;el._cy=t.y;el._cs=s;el._cr=rot;
+    const tr='translate('+t.x+'px,'+t.y+'px) rotate('+rot+'deg) scale('+(s*(t.flipX?-1:1))+','+(s*(t.flipY?-1:1))+')';
+    if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
+  }
+  if(!ov&&t.id===sel){const hs=(1/(view.k*s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
+  if(t.type==='widget'&&(!el._wt||now-el._wt>200)){el._wt=now;const v=fmt(t.t0);if(el.firstChild.textContent!==v)el.firstChild.textContent=v}
+  if(t.type==='give'&&(!el._gt||now-el._gt>300)){el._gt=now;giveTimer(el)}
+}
 function loop(now){
   if(!loopRunning)return;
-  for(let j=0;j<els.length;j++){
-    const el=els[j],t=el._t;if(!t)continue;
-    // без сглаживания/задержек: transform пересчитываем только изменившимся элементам
-    const rot=t.rot||0,s=t.s;
-    if(el._lx!==t.x||el._ly!==t.y||el._ls!==s||el._lr!==rot||el._lfx!==t.flipX||el._lfy!==t.flipY){
-      el._lx=t.x;el._ly=t.y;el._ls=s;el._lr=rot;el._lfx=t.flipX;el._lfy=t.flipY;
-      el._cx=t.x;el._cy=t.y;el._cs=s;el._cr=rot;
-      const tr='translate('+t.x+'px,'+t.y+'px) rotate('+rot+'deg) scale('+(s*(t.flipX?-1:1))+','+(s*(t.flipY?-1:1))+')';
-      if(el._tr!==tr){el._tr=tr;el.style.transform=tr}
-    }
-    if(!ov&&t.id===sel){const hs=(1/(view.k*s)).toFixed(4);if(el._hs!==hs){el._hs=hs;el.style.setProperty('--hs',hs)}}
-    if(t.type==='widget'&&(!el._wt||now-el._wt>200)){el._wt=now;const v=fmt(t.t0);if(el.firstChild.textContent!==v)el.firstChild.textContent=v}
-    if(t.type==='give'&&(!el._gt||now-el._gt>300)){el._gt=now;giveTimer(el)}
-  }
+  for(let j=0;j<els.length;j++)paintItem(els[j],now);
   loopId=requestAnimationFrame(loop);
 }
-function stopLoop(){loopRunning=false;if(loopId){cancelAnimationFrame(loopId);loopId=0}}
-function startLoop(){if(!loopRunning){loopRunning=true;loopId=requestAnimationFrame(loop)}}
+function stopLoop(){loopRunning=false;if(loopId){cancelAnimationFrame(loopId);loopId=0}if(loopTimer){clearTimeout(loopTimer);loopTimer=0}}
+function startLoop(){if(loopRunning)return;loopRunning=true;if(ov)ovTick();else loopId=requestAnimationFrame(loop)}
+// Оверлей в OBS: вместо постоянного rAF — редкий таймер только для таймеров/розыгрышей (движение приходит по realtime и рисуется сразу)
+function ovTick(){if(!loopRunning)return;const now=Date.now();for(let j=0;j<els.length;j++)paintItem(els[j],now);loopTimer=setTimeout(ovTick,200)}
 
 // ---- модальные окна (порт modal из app.html): prompt / confirm / copy / info ----
 const modal=(()=>{
@@ -3209,6 +3217,7 @@ if(ov){
   fit();addEventListener('resize',fit);sync(z);startLoop();if(keyed)connectOverlay();
   addEventListener('pagehide',stopLoop);
   addEventListener('pageshow',()=>{if(document.visibilityState==='visible')startLoop()});
+  addEventListener('visibilitychange',()=>{if(document.hidden)stopLoop();else if(keyed)startLoop()});
 }else{
   const vp=$('#vp'),world=$('#world');
   const vpRect=()=>vp.getBoundingClientRect();
